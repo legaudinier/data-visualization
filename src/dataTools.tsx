@@ -1,6 +1,7 @@
 import { allDataSets } from "./orderedData";
 
-export type ChartType = 'scatterplot' | 'p' | 'totals' | 'bHeatmap' | 'bubble' | 'pHeatmap';
+export type ChartType =
+    'scatterplot' | 'p' | 'totals' | 'bHeatmap' | 'bubble' | 'pHeatmap';
 
 export const MODAL_TITLES: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
@@ -24,10 +25,10 @@ const filterData = (data: any, eventName: string, dataSet: string) => {
     return data.filter((x: any) => x.event === eventName && x.dataSet === dataSet);
 };
 
-export const allBData = filterData(allDataSets, 'B', 'M');
-export const allPData = filterData(allDataSets, 'P', 'M');
-export const allBDataH = filterData(allDataSets, 'B', 'H');
-export const allPDataH = filterData(allDataSets, 'P', 'H')
+export const allDataBM = filterData(allDataSets, 'B', 'M');
+export const allDataPM = filterData(allDataSets, 'P', 'M');
+export const allDataBH = filterData(allDataSets, 'B', 'H');
+export const allDataPH = filterData(allDataSets, 'P', 'H')
 
 const calculateAllTotals = (data: any[], dataSet: string) => {
     return data.reduce((accumulator: any, currentItem: any) => {
@@ -48,11 +49,10 @@ const calculateAllTotals = (data: any[], dataSet: string) => {
     }, {});
 };
 
-
-const allTotals = calculateAllTotals(allDataSets, 'M');
+const allTotalsM = calculateAllTotals(allDataSets, 'M');
 const allTotalsH = calculateAllTotals(allDataSets, 'H');
 
-export const allTotalsArray: any[] = Object.values(allTotals);
+export const allTotalsArrayM: any[] = Object.values(allTotalsM);
 export const allTotalsArrayH: any[] = Object.values(allTotalsH);
 
 const combinedMapBCalculation = (data: any) => {
@@ -88,10 +88,10 @@ const combinedMapPCalculation = (data: any) => {
 }
 
 // Combine all B and P events items and sum their values
-export const combinedMap = combinedMapBCalculation(allBData);
-export const combinedMapH = combinedMapBCalculation(allBDataH)
-export const pCombinedMap = combinedMapPCalculation(allPData);
-export const pCombinedMapH = combinedMapPCalculation(allPDataH);
+export const combinedMap = combinedMapBCalculation(allDataBM);
+export const combinedMapH = combinedMapBCalculation(allDataBH)
+export const pCombinedMap = combinedMapPCalculation(allDataPM);
+export const pCombinedMapH = combinedMapPCalculation(allDataPH);
 
 // Convert the grouped object values back into an array of objects
 export const resultB = Object.values(combinedMap);

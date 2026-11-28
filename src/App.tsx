@@ -6,9 +6,9 @@ import { BarChart } from "./barChart/barChart";
 import { Heatmap } from './heatmap/Heatmap';
 import { BubblePlot } from './bubblePlot/bubblePlot';
 import {
-  allBData,
-  allPData,
-  allBDataH,
+  allDataBM,
+  allDataPM,
+  allDataBH,
   allPDataH,
   allTotalsArray,
   bColor,
@@ -156,17 +156,17 @@ function App() {
                   marginBottom: '12px',
                 }}
               >
-                {allBData.length + allPData.length + allBDataH.length + allPDataH.length}
+                {allDataBM.length + allDataPM.length + allDataBH.length + allPDataH.length}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                  B-M: {allBData.length}
+                  B-M: {allDataBM.length}
                 </span>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColorH}`, color: bColorH }}>
-                  B-H: {allBDataH.length}
+                  B-H: {allDataBH.length}
                 </span>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                  P-M: {allPData.length}
+                  P-M: {allDataPM.length}
                 </span>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColorH}`, color: pColorH }}>
                   P-H: {allPDataH.length}
@@ -311,7 +311,7 @@ function App() {
                   heatmapVersion={'p'} />
               </div>
             </>}
-            {pressedH &&
+          {pressedH &&
             <>
               <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
                 className="svgContainer">
