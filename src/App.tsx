@@ -288,26 +288,52 @@ function App() {
               height={300}
               hideData={true} />
           </div>
-          <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'b'} />
-          </div>
-          <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'p'} />
-          </div>
+          {pressedM &&
+            <>
+              <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
+                className="svgContainer">
+                <Heatmap
+                  dataToggleM={pressedM}
+                  dataToggleH={false}
+                  width={375}
+                  height={300}
+                  hideTooltip={true}
+                  heatmapVersion={'b'} />
+              </div>
+              <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
+                className="svgContainer">
+                <Heatmap
+                  dataToggleM={pressedM}
+                  dataToggleH={false}
+                  width={375}
+                  height={300}
+                  hideTooltip={true}
+                  heatmapVersion={'p'} />
+              </div>
+            </>}
+            {pressedH &&
+            <>
+              <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
+                className="svgContainer">
+                <Heatmap
+                  dataToggleM={false}
+                  dataToggleH={pressedH}
+                  width={375}
+                  height={300}
+                  hideTooltip={true}
+                  heatmapVersion={'b'} />
+              </div>
+              <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
+                className="svgContainer">
+                <Heatmap
+                  dataToggleM={false}
+                  dataToggleH={pressedH}
+                  width={375}
+                  height={300}
+                  hideTooltip={true}
+                  heatmapVersion={'p'} />
+              </div>
+            </>}
         </div>
         {/* donut chart all the breadown */}
         {/* <PieChart data={data} width={400} height={400} /> */}
