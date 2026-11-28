@@ -7,7 +7,7 @@ import {
     pColor,
     bColorH,
     pColorH,
-    combinedResults,
+    combinedResultsM,
     combinedResultsH
 } from '../dataTools'
 
@@ -37,7 +37,7 @@ export const LineChart = ({
     const dateTicks: number[] = [];
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
-    const data = dataToggleM ? combinedResults : [];
+    const data = dataToggleM ? combinedResultsM : [];
     const dataH = dataToggleH ? combinedResultsH : [];
     const activeData = [...data, ...dataH];
 

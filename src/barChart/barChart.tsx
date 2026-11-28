@@ -4,10 +4,10 @@ import {
     pColor,
     bColorH,
     pColorH,
-    combinedResults,
+    combinedResultsM,
     combinedResultsH,
-    combinedMap,
-    combinedMapH
+    combinedMapBM,
+    combinedMapBH
 } from '../dataTools';
 
 const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
@@ -27,8 +27,8 @@ export const BarChart = ({
     dataToggleM,
     dataToggleH,
 }: BarplotProps) => {
-    const resultM = dataToggleM ? Object.values(combinedMap) : [];
-    const resultH = dataToggleH ? Object.values(combinedMapH) : [];
+    const resultM = dataToggleM ? Object.values(combinedMapBM) : [];
+    const resultH = dataToggleH ? Object.values(combinedMapBH) : [];
     // Because data set M actually doesn't start from 0, need to start with H
     // eventually maybe just one data set but differentiate between M/H
     const activeData = [...resultH, ...resultM];
@@ -110,7 +110,7 @@ export const BarChart = ({
         );
     };
 
-    const mByDate = new Map((dataToggleM ? combinedResults : []).map((d: any) => [d.date, d]));
+    const mByDate = new Map((dataToggleM ? combinedResultsM : []).map((d: any) => [d.date, d]));
     const hByDate = new Map((dataToggleH ? combinedResultsH : []).map((d: any) => [d.date, d]));
 
     const allShapes = dateGroups.map((date: any) => {

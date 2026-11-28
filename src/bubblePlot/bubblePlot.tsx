@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as d3 from "d3";
-import { resultB, bColor, resultBH, bColorH } from "../dataTools";
+import { resultBM, bColor, resultBH, bColorH } from "../dataTools";
 
 const MARGIN = { top: 30, right: 0, bottom: 50, left: 100 }
 
@@ -20,7 +20,7 @@ export const BubblePlot = ({ width, height, hideData, dataToggleM, dataToggleH }
     const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
 
-    const data = dataToggleM ? resultB : []
+    const data = dataToggleM ? resultBM : []
     const dataH = dataToggleH ? resultBH : []
     const activeData = [...data, ...dataH];
 

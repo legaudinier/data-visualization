@@ -88,22 +88,22 @@ const combinedMapPCalculation = (data: any) => {
 }
 
 // Combine all B and P events items and sum their values
-export const combinedMap = combinedMapBCalculation(allDataBM);
-export const combinedMapH = combinedMapBCalculation(allDataBH)
-export const pCombinedMap = combinedMapPCalculation(allDataPM);
-export const pCombinedMapH = combinedMapPCalculation(allDataPH);
+export const combinedMapBM = combinedMapBCalculation(allDataBM);
+export const combinedMapBH = combinedMapBCalculation(allDataBH)
+const combinedMapPM = combinedMapPCalculation(allDataPM);
+const combinedMapPH = combinedMapPCalculation(allDataPH);
 
 // Convert the grouped object values back into an array of objects
-export const resultB = Object.values(combinedMap);
-export const resultP = Object.values(pCombinedMap);
+export const resultBM = Object.values(combinedMapBM);
+export const resultPM = Object.values(combinedMapPM);
 
-export const resultBH = Object.values(combinedMapH);
-export const resultPH = Object.values(pCombinedMapH);
+export const resultBH = Object.values(combinedMapBH);
+export const resultPH = Object.values(combinedMapPH);
 
 // Combine both resultB and resultP based on their similar date values
 // This is for the line chart and bar chart
-export const combinedResults = Object.values(
-    [...resultB as any, ...resultP as any].reduce((acc: any, current: any) => {
+export const combinedResultsM = Object.values(
+    [...resultBM as any, ...resultPM as any].reduce((acc: any, current: any) => {
         const key: any = current['date'];
         acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
         return acc;
@@ -135,7 +135,7 @@ for (let x = 0; x < 22; x++) {
 }
 
 for (let z = 25; z < HeatmapDataB.length; z++) {
-    HeatmapDataB[z].value = combinedMap[z].totals
+    HeatmapDataB[z].value = combinedMapBM[z].totals
 }
 
 export { HeatmapDataB }
@@ -153,7 +153,7 @@ for (let x = 0; x < 22; x++) {
 }
 
 for (let z = 0; z < HeatmapDataBH.length; z++) {
-    HeatmapDataBH[z].value = combinedMapH[z]?.totals
+    HeatmapDataBH[z].value = combinedMapBH[z]?.totals
 }
 
 export { HeatmapDataBH }
@@ -171,7 +171,7 @@ for (let x = 0; x < 12; x++) {
 }
 
 for (let z = 25; z < HeatmapDataP.length; z++) {
-    HeatmapDataP[z].value = pCombinedMap[z]?.pTotals
+    HeatmapDataP[z].value = combinedMapPM[z]?.pTotals
 }
 
 export { HeatmapDataP }
@@ -189,7 +189,7 @@ for (let x = 0; x < 12; x++) {
 }
 
 for (let z = 0; z < HeatmapDataPH.length; z++) {
-    HeatmapDataPH[z].value = pCombinedMapH[z]?.pTotals
+    HeatmapDataPH[z].value = combinedMapPH[z]?.pTotals
 }
 
 export { HeatmapDataPH }
