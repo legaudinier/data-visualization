@@ -7,13 +7,16 @@ export type OrderedDataType = {
 
 import rawDataM from './orderedDataM.json';
 import rawDataH from './orderedDataH.json';
+import rawDataAll from './consolidatedData.json';
 
 export const orderedDataM = rawDataM as OrderedDataType[];
 export const orderedDataH = rawDataH as OrderedDataType[];
+export const allDataSets = rawDataAll as OrderedDataType[];
+
 export const emptyData: OrderedDataType[] = [
     {
-        "date": 1,
-        "time": "1:00",
+        "date": 0,
+        "time": ":00",
         "event": "B",
         "totals": 0
     },
