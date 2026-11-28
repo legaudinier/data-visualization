@@ -1,4 +1,4 @@
-import { orderedDataM, orderedDataH, allDataSets } from "./orderedData";
+import { allDataSets } from "./orderedData";
 
 export type ChartType = 'scatterplot' | 'p' | 'totals' | 'bHeatmap' | 'bubble' | 'pHeatmap';
 
@@ -20,17 +20,20 @@ export const pColorH = '#fda532'
 export const bColorH = '#d84832'
 export const allColor = '#0b7028'
 
-
 const filterData = (data: any, eventName: string, dataSet: string) => {
     return data.filter((x: any) => x.event === eventName && x.dataSet === dataSet);
 };
+
 export const allBData = filterData(allDataSets, 'B', 'M');
 export const allPData = filterData(allDataSets, 'P', 'M');
 export const allBDataH = filterData(allDataSets, 'B', 'H');
 export const allPDataH = filterData(allDataSets, 'P', 'H')
 
-const calculateAllTotals = (data: any[]) => {
+const calculateAllTotals = (data: any[], dataSet: string) => {
     return data.reduce((accumulator: any, currentItem: any) => {
+        if (currentItem.dataSet !== dataSet) {
+            return accumulator;
+        }
         const key = currentItem.event;
 
         // If the category does not exist in our accumulator, initialize it
@@ -45,8 +48,9 @@ const calculateAllTotals = (data: any[]) => {
     }, {});
 };
 
-const allTotals = calculateAllTotals(orderedDataM);
-const allTotalsH = calculateAllTotals(orderedDataH);
+
+const allTotals = calculateAllTotals(allDataSets, 'M');
+const allTotalsH = calculateAllTotals(allDataSets, 'H');
 
 export const allTotalsArray: any[] = Object.values(allTotals);
 export const allTotalsArrayH: any[] = Object.values(allTotalsH);
