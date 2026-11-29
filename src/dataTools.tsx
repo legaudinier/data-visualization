@@ -3,7 +3,7 @@ import { allDataSets } from "./orderedData";
 export type ChartType =
     'scatterplot' | 'p' | 'totals' | 'bHeatmap' | 'bubble' | 'pHeatmap';
 
-export const MODAL_TITLES: Record<ChartType, string> = {
+export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     p: 'Daily Line Plot',
     totals: 'Bar Chart Totals',

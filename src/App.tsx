@@ -9,24 +9,37 @@ import {
   allDataBM,
   allDataPM,
   allDataBH,
-  allPDataH,
-  allTotalsArray,
+  allDataPH,
+  allTotalsArrayM,
   bColor,
   bColorH,
   pColor,
   pColorH,
   allColor,
-  MODAL_TITLES,
+  modalTitles,
   type ChartType
 } from './dataTools'
 import { Modal } from './modal'
 import './App.css'
+import DatasetFilters, {
+  type DatasetFilterState,
+  type DatasetKey,
+} from './dataSetFilters';
 
 function App() {
   const [active, setActive] = useState('')
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [pressedM, setPressedM] = useState(true);
   const [pressedH, setPressedH] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
+    M: true,
+    M_b: false,
+    M_p: false,
+    H: true,
+    H_b: false,
+    H_p: false,
+  });
+
 
   const handleClickM = () => {
     const nextState = !pressedM;
@@ -38,9 +51,27 @@ function App() {
     setPressedH(nextState);
   };
 
+  const handleToggle = (key: DatasetKey) => {
+    setSelectedFilters((prev) => {
+      const isSelected = !prev[key];
+
+      if (key === 'M') {
+        return { ...prev, M: isSelected, M_b: isSelected, M_p: isSelected };
+      }
+
+      if (key === 'H') {
+        return { ...prev, H: isSelected, H_b: isSelected, H_p: isSelected };
+      }
+
+      // Otherwise, an individual B or P button was clicked
+      const updated = { ...prev, [key]: isSelected };
+      updated.M = updated.M_b && updated.M_p;
+      updated.H = updated.H_b && updated.H_p;
+      return updated;
+    });
+  };
+
   // To Do
-  // Update H data on all charts
-  // Update H data on the top totals
   // donut charts for the totals in the top
   // legends in the charts
   // tooltips working on all charts
@@ -76,7 +107,13 @@ function App() {
                 Data Visualization Project
               </h1>
             </div>
-
+            <div>
+              <DatasetFilters
+                selected={selectedFilters}
+                onToggle={handleToggle}
+                title="Filters"
+              />
+            </div>
             <div style={{ display: 'flex', gap: '10px' }}>
               <button
                 type="button"
@@ -156,7 +193,7 @@ function App() {
                   marginBottom: '12px',
                 }}
               >
-                {allDataBM.length + allDataPM.length + allDataBH.length + allPDataH.length}
+                {allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
@@ -169,7 +206,7 @@ function App() {
                   P-M: {allDataPM.length}
                 </span>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColorH}`, color: pColorH }}>
-                  P-H: {allPDataH.length}
+                  P-H: {allDataPH.length}
                 </span>
               </div>
             </div>
@@ -200,15 +237,15 @@ function App() {
                   marginBottom: '12px',
                 }}
               >
-                {(((allTotalsArray[0].totals + allTotalsArray[1].totals) / 60) / 60 / 24).toFixed(2)}{' '}
+                {(((allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}{' '}
                 <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                  B: {(((allTotalsArray[1].totals) / 60) / 60 / 24).toFixed(2)}d
+                  B: {(((allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}d
                 </span>
                 <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                  P: {(((allTotalsArray[0].totals) / 60) / 60 / 24).toFixed(2)}d
+                  P: {(((allTotalsArrayM[0].totals) / 60) / 60 / 24).toFixed(2)}d
                 </span>
               </div>
             </div>
@@ -340,7 +377,7 @@ function App() {
         <Modal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          title={MODAL_TITLES[active as ChartType] ?? 'HeatMap - P Data'}
+          title={modalTitles[active as ChartType] ?? 'HeatMap - P Data'}
         >
           {active === 'scatterplot' &&
             <Scatterplot
