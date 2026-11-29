@@ -29,8 +29,8 @@ import DatasetFilters, {
 function App() {
   const [active, setActive] = useState('')
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [pressedM, setPressedM] = useState(true);
-  const [pressedH, setPressedH] = useState(false);
+  // const [pressedM, setPressedM] = useState(true);
+  // const [pressedH, setPressedH] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
     M_b: false,
@@ -40,16 +40,15 @@ function App() {
     H_p: false,
   });
 
+  // const handleClickM = () => {
+  //   const nextState = !pressedM;
+  //   setPressedM(nextState);
+  // };
 
-  const handleClickM = () => {
-    const nextState = !pressedM;
-    setPressedM(nextState);
-  };
-
-  const handleClickH = () => {
-    const nextState = !pressedH;
-    setPressedH(nextState);
-  };
+  // const handleClickH = () => {
+  //   const nextState = !pressedH;
+  //   setPressedH(nextState);
+  // };
 
   const handleToggle = (key: DatasetKey) => {
     setSelectedFilters((prev) => {
@@ -96,7 +95,6 @@ function App() {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
               paddingBottom: '20px',
               marginBottom: '20px',
               borderBottom: '1px solid #f1f5f9',
@@ -107,54 +105,13 @@ function App() {
                 Data Visualization Project
               </h1>
             </div>
-            <div>
-              <DatasetFilters
-                selected={selectedFilters}
-                onToggle={handleToggle}
-                title="Filters"
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                type="button"
-                aria-pressed={pressedM}
-                onClick={handleClickM}
-                style={{
-                  padding: '10px 20px',
-                  borderRadius: '10px',
-                  border: `2px solid ${bColor}`,
-                  backgroundColor: pressedM ? bColor : '#ffffff',
-                  color: pressedM ? '#ffffff' : bColor,
-                  fontWeight: 700,
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  boxShadow: pressedM ? '0 2px 8px rgba(0, 0, 0, 0.12)' : 'none',
-                }}
-              >
-                M
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={pressedH}
-                onClick={handleClickH}
-                style={{
-                  padding: '10px 20px',
-                  borderRadius: '10px',
-                  border: `2px solid ${bColorH}`,
-                  backgroundColor: pressedH ? bColorH : '#ffffff',
-                  color: pressedH ? '#ffffff' : bColorH,
-                  fontWeight: 700,
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  boxShadow: pressedH ? '0 2px 8px rgba(0, 0, 0, 0.12)' : 'none',
-                }}
-              >
-                H
-              </button>
-            </div>
+          </div>
+          <div style={{marginBottom: '20px'}}>
+            <DatasetFilters
+              selected={selectedFilters}
+              onToggle={handleToggle}
+              title="Filters"
+            />
           </div>
 
           {/* Bottom Row: 3 Metric Cards */}
@@ -290,8 +247,8 @@ function App() {
           {/* Smaller charts to click to maximize up */}
           <div onClick={() => { setActive('scatterplot'); setIsModalOpen(true) }} className="svgContainer">
             <Scatterplot
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={375}
               height={300}
               circleSize={1}
@@ -300,8 +257,8 @@ function App() {
           <div onClick={() => { setActive('p'); setIsModalOpen(true) }}
             className="svgContainer">
             <LineChart
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={375}
               height={300}
               circleSize={1}
@@ -310,8 +267,8 @@ function App() {
           <div onClick={() => { setActive('totals'); setIsModalOpen(true) }}
             className="svgContainer">
             <BarChart
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={375}
               height={300}
               hideData={true} />
@@ -319,18 +276,18 @@ function App() {
           <div onClick={() => { setActive('bubble'); setIsModalOpen(true) }}
             className="svgContainer">
             <BubblePlot
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={375}
               height={300}
               hideData={true} />
           </div>
-          {pressedM &&
+          {selectedFilters.M &&
             <>
               <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
                 className="svgContainer">
                 <Heatmap
-                  dataToggleM={pressedM}
+                  dataToggleM={selectedFilters.M}
                   dataToggleH={false}
                   width={375}
                   height={300}
@@ -340,7 +297,7 @@ function App() {
               <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
                 className="svgContainer">
                 <Heatmap
-                  dataToggleM={pressedM}
+                  dataToggleM={selectedFilters.M}
                   dataToggleH={false}
                   width={375}
                   height={300}
@@ -348,13 +305,13 @@ function App() {
                   heatmapVersion={'p'} />
               </div>
             </>}
-          {pressedH &&
+          {selectedFilters.H &&
             <>
               <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
                 className="svgContainer">
                 <Heatmap
                   dataToggleM={false}
-                  dataToggleH={pressedH}
+                  dataToggleH={selectedFilters.H}
                   width={375}
                   height={300}
                   hideTooltip={true}
@@ -364,7 +321,7 @@ function App() {
                 className="svgContainer">
                 <Heatmap
                   dataToggleM={false}
-                  dataToggleH={pressedH}
+                  dataToggleH={selectedFilters.H}
                   width={375}
                   height={300}
                   hideTooltip={true}
@@ -382,23 +339,23 @@ function App() {
           {active === 'scatterplot' &&
             <Scatterplot
               width={20000}
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               height={500}
               circleSize={10}
               hideToolTip={false} />}
           {active === 'p' &&
             <LineChart
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={8000}
               height={500}
               circleSize={8}
               hideToolTip={false} />}
           {active === 'totals' &&
             <BarChart
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               width={20000}
               height={500}
               hideData={false} />}
@@ -407,23 +364,23 @@ function App() {
               width={1000}
               height={500}
               hideTooltip={false}
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               heatmapVersion={'b'} />}
           {active === 'pHeatmap' &&
             <Heatmap
               width={1000}
               height={500}
               hideTooltip={false}
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               heatmapVersion={'p'} />}
           {active === 'bubble' &&
             <BubblePlot
               width={10000}
               height={500}
-              dataToggleM={pressedM}
-              dataToggleH={pressedH}
+              dataToggleM={selectedFilters.M}
+              dataToggleH={selectedFilters.H}
               hideData={false} />}
         </Modal>
       </div>

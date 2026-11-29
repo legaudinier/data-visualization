@@ -1,7 +1,10 @@
+import {
+    bColor,
+    bColorH,
+} from './dataTools'
+
 export type DatasetKey = 'M' | 'M_b' | 'M_p' | 'H' | 'H_b' | 'H_p';
-
 export type DatasetFilterState = Record<DatasetKey, boolean>;
-
 export interface DatasetFiltersProps {
     selected: DatasetFilterState;
     onToggle: (key: DatasetKey) => void;
@@ -16,13 +19,13 @@ interface FilterOption {
 }
 
 const mFilter: FilterOption[] = [
-    { key: 'M', label: 'M', variant: 'm', ariaLabel: 'Dataset M' },
+    { key: 'M', label: 'All', variant: 'm', ariaLabel: 'Dataset M' },
     { key: 'M_b', label: 'B', variant: 'm', ariaLabel: 'Dataset M - B' },
     { key: 'M_p', label: 'P', variant: 'm', ariaLabel: 'Dataset M - P' },
 ];
 
 const hFilter: FilterOption[] = [
-    { key: 'H', label: 'H', variant: 'h', ariaLabel: 'Dataset H' },
+    { key: 'H', label: 'All', variant: 'h', ariaLabel: 'Dataset H' },
     { key: 'H_b', label: 'B', variant: 'h', ariaLabel: 'Dataset H - B' },
     { key: 'H_p', label: 'P', variant: 'h', ariaLabel: 'Dataset H - P' },
 ];
@@ -34,14 +37,12 @@ export const DatasetFilters = ({ selected, onToggle, title = 'Filters' }: Datase
         const colors =
             option.variant === 'm'
                 ? {
-                    border: '#0c4a6e',
-                    text: '#0c4a6e',
-                    activeBg: '#e0f2fe',
+                    text: bColor,
+                    activeBg: bColor,
                 }
                 : {
-                    border: '#f08762',
-                    text: '#e06d44',
-                    activeBg: '#fff1eb',
+                    text: bColorH,
+                    activeBg: bColorH,
                 };
 
         return (
@@ -53,12 +54,11 @@ export const DatasetFilters = ({ selected, onToggle, title = 'Filters' }: Datase
                 onClick={() => onToggle(option.key)}
                 style={{
                     flex: 1,
-                    minWidth: '80px',
+                    maxWidth: '50px',
                     height: '46px',
                     borderRadius: '8px',
-                    border: `1.5px solid ${colors.border}`,
                     backgroundColor: isActive ? colors.activeBg : '#ffffff',
-                    color: colors.text,
+                    color: isActive ? '#FFFFFF' : colors.activeBg,
                     fontSize: '18px',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -78,24 +78,9 @@ export const DatasetFilters = ({ selected, onToggle, title = 'Filters' }: Datase
                 backgroundColor: '#ffffff',
                 borderRadius: '12px',
                 maxWidth: '520px',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
             }}
         >
-            {title && (
-                <div
-                    style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        letterSpacing: '0.05em',
-                        color: '#0369a1',
-                        marginBottom: '14px',
-                        textTransform: 'uppercase',
-                    }}
-                >
-                    {title}
-                </div>
-            )}
-
+            {title}
             <div
                 role="group"
                 aria-label="Dataset M filters"
