@@ -29,8 +29,6 @@ import DatasetFilters, {
 function App() {
   const [active, setActive] = useState('')
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  // const [pressedM, setPressedM] = useState(true);
-  // const [pressedH, setPressedH] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
     M_b: false,
@@ -39,16 +37,6 @@ function App() {
     H_b: false,
     H_p: false,
   });
-
-  // const handleClickM = () => {
-  //   const nextState = !pressedM;
-  //   setPressedM(nextState);
-  // };
-
-  // const handleClickH = () => {
-  //   const nextState = !pressedH;
-  //   setPressedH(nextState);
-  // };
 
   const handleToggle = (key: DatasetKey) => {
     setSelectedFilters((prev) => {
@@ -110,8 +98,9 @@ function App() {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              paddingBottom: '20px',
-              borderBottom: '1px solid #f1f5f9',
+              paddingBottom: '10px',
+              marginBottom: '20px',
+              borderBottom: '1px solid gray',
             }}
           >
             <div>
@@ -120,7 +109,7 @@ function App() {
               </h1>
             </div>
           </div>
-          <div style={{ display: 'flex' }}>
+          <div>
             <div
               style={{
                 display: 'flex',
@@ -132,13 +121,10 @@ function App() {
                 onToggle={handleToggle}
                 title="Filters"
               />
-              <div
-                style={{
-                  padding: '16px 20px',
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
+              <div style={{
+                padding: '0px 20px',
+                borderLeft: '1px solid gray'
+              }}>
                 <div
                   style={{
                     fontSize: '12px',
@@ -147,6 +133,7 @@ function App() {
                     letterSpacing: '0.05em',
                     color: '#64748b',
                     marginBottom: '6px',
+
                   }}
                 >
                   Total Events
@@ -178,9 +165,10 @@ function App() {
               </div>
               <div
                 style={{
-                  padding: '16px 20px',
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
+                  padding: '0px 20px',
+                  borderLeft: '1px solid gray',
+                  borderRight: '1px solid gray',
+                  height: '120px'
                 }}
               >
                 <div
@@ -217,9 +205,9 @@ function App() {
               </div>
               <div
                 style={{
-                  padding: '16px 20px',
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
+                  padding: '0px 20px',
+                  height: '120px'
+
                 }}
               >
                 <div

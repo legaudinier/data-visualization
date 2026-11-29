@@ -79,6 +79,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
             style={{
                 padding: '10px',
                 margin: 0,
+                border: 'none'
             }}
         >
             {/* Parent Checkbox */}
@@ -111,7 +112,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                 <span>{group.parentLabel}</span>
             </label>
 
-            {/* Indented Child Checkboxes */}
+            {/* Child Checkboxes */}
             <div
                 style={{
                     display: 'flex',
@@ -159,14 +160,7 @@ export const DatasetFilters = ({
     title = 'Filters',
 }: DatasetFiltersProps) => {
     return (
-        <div
-            style={{
-                borderRadius: '12px',
-                maxWidth: '520px',
-                border: '1px solid rgb(226, 232, 240)',
-                padding: '16px 20px'
-            }}
-        >
+        <div>
             <div
                 style={{
                     fontSize: '12px',
@@ -180,12 +174,7 @@ export const DatasetFilters = ({
                 {title}
             </div>
 
-            <div
-                style={{
-                    display: 'flex',
-                    gap: '16px',
-                }}
-            >
+            <div style={{display: 'flex'}}>
                 {filterGroups.map((group) => (
                     <NestedCheckboxGroup
                         key={group.parentKey}
