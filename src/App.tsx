@@ -52,21 +52,36 @@ function App() {
 
   const handleToggle = (key: DatasetKey) => {
     setSelectedFilters((prev) => {
-      const isSelected = !prev[key];
+      const next = { ...prev };
 
+      // 1. Handle Parent 'M' Click
       if (key === 'M') {
-        return { ...prev, M: isSelected, M_b: isSelected, M_p: isSelected };
+        const allMSelected = prev.M_b && prev.M_p;
+        const targetState = !allMSelected;
+        next.M = targetState;
+        next.M_b = targetState;
+        next.M_p = targetState;
+        return next;
       }
 
+      // 2. Handle Parent 'H' Click
       if (key === 'H') {
-        return { ...prev, H: isSelected, H_b: isSelected, H_p: isSelected };
+        const allHSelected = prev.H_b && prev.H_p;
+        const targetState = !allHSelected;
+        next.H = targetState;
+        next.H_b = targetState;
+        next.H_p = targetState;
+        return next;
       }
 
-      // Otherwise, an individual B or P button was clicked
-      const updated = { ...prev, [key]: isSelected };
-      updated.M = updated.M_b && updated.M_p;
-      updated.H = updated.H_b && updated.H_p;
-      return updated;
+      // 3. Handle Individual Child Click (M_b, M_p, H_b, H_p)
+      next[key] = !prev[key];
+
+      // Keep parent keys in sync with their children
+      next.M = next.M_b && next.M_p;
+      next.H = next.H_b && next.H_p;
+
+      return next;
     });
   };
 
@@ -96,7 +111,6 @@ function App() {
               display: 'flex',
               justifyContent: 'space-between',
               paddingBottom: '20px',
-              marginBottom: '20px',
               borderBottom: '1px solid #f1f5f9',
             }}
           >
@@ -106,134 +120,130 @@ function App() {
               </h1>
             </div>
           </div>
-          <div style={{marginBottom: '20px'}}>
-            <DatasetFilters
-              selected={selectedFilters}
-              onToggle={handleToggle}
-              title="Filters"
-            />
-          </div>
-
-          {/* Bottom Row: 3 Metric Cards */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '16px',
-            }}
-          >
-            {/* Card 1: Events */}
+          <div style={{ display: 'flex' }}>
             <div
               style={{
-                padding: '16px 20px',
-                borderRadius: '12px',
-                border: '1px solid #e2e8f0',
+                display: 'flex',
+                gap: '16px',
               }}
             >
+              <DatasetFilters
+                selected={selectedFilters}
+                onToggle={handleToggle}
+                title="Filters"
+              />
               <div
                 style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#64748b',
-                  marginBottom: '6px',
+                  padding: '16px 20px',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
                 }}
               >
-                Total Events
-              </div>
-              <div
-                style={{
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: allColor,
-                  marginBottom: '12px',
-                }}
-              >
-                {allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length}
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                  B-M: {allDataBM.length}
-                </span>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColorH}`, color: bColorH }}>
-                  B-H: {allDataBH.length}
-                </span>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                  P-M: {allDataPM.length}
-                </span>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColorH}`, color: pColorH }}>
-                  P-H: {allDataPH.length}
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                padding: '16px 20px',
-                borderRadius: '12px',
-                border: '1px solid #e2e8f0',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#64748b',
-                  marginBottom: '6px',
-                }}
-              >
-                Total Duration
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    color: '#64748b',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Total Events
+                </div>
+                <div
+                  style={{
+                    fontSize: '28px',
+                    fontWeight: 800,
+                    color: allColor,
+                    marginBottom: '12px',
+                  }}
+                >
+                  {allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
+                    B-M: {allDataBM.length}
+                  </span>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColorH}`, color: bColorH }}>
+                    B-H: {allDataBH.length}
+                  </span>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
+                    P-M: {allDataPM.length}
+                  </span>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColorH}`, color: pColorH }}>
+                    P-H: {allDataPH.length}
+                  </span>
+                </div>
               </div>
               <div
                 style={{
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: allColor,
-                  marginBottom: '12px',
+                  padding: '16px 20px',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
                 }}
               >
-                {(((allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}{' '}
-                <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    color: '#64748b',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Total Duration
+                </div>
+                <div
+                  style={{
+                    fontSize: '28px',
+                    fontWeight: 800,
+                    color: allColor,
+                    marginBottom: '12px',
+                  }}
+                >
+                  {(((allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}{' '}
+                  <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
+                    B: {(((allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}d
+                  </span>
+                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
+                    P: {(((allTotalsArrayM[0].totals) / 60) / 60 / 24).toFixed(2)}d
+                  </span>
+                </div>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                  B: {(((allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}d
-                </span>
-                <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                  P: {(((allTotalsArrayM[0].totals) / 60) / 60 / 24).toFixed(2)}d
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                padding: '16px 20px',
-                borderRadius: '12px',
-                border: '1px solid #e2e8f0',
-              }}
-            >
               <div
                 style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#64748b',
-                  marginBottom: '6px',
+                  padding: '16px 20px',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
                 }}
               >
-                Total Amount
-              </div>
-              <div
-                style={{
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: pColor,
-                  marginBottom: '12px',
-                }}
-              >
-                P <span style={{ fontSize: '15px', fontWeight: 600 }}>oz</span>
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    color: '#64748b',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Total Amount
+                </div>
+                <div
+                  style={{
+                    fontSize: '28px',
+                    fontWeight: 800,
+                    color: pColor,
+                    marginBottom: '12px',
+                  }}
+                >
+                  P <span style={{ fontSize: '15px', fontWeight: 600 }}>oz</span>
+                </div>
               </div>
             </div>
           </div>
