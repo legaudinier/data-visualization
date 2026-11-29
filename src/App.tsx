@@ -31,11 +31,11 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
-    M_b: false,
-    M_p: false,
+    M_b: true,
+    M_p: true,
     H: true,
-    H_b: false,
-    H_p: false,
+    H_b: true,
+    H_p: true,
   });
 
   const handleToggle = (key: DatasetKey) => {
