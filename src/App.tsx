@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react';
 import { Scatterplot } from "./scatterplot/Scatterplot";
 import { LineChart } from './lineChart/LineChart';
 import { BarChart } from "./barChart/barChart";
@@ -18,17 +18,20 @@ import {
   allColor,
   modalTitles,
   type ChartType
-} from './dataTools'
-import { Modal } from './modal'
-import './App.css'
+} from './dataTools';
+import { Modal } from './modal';
+import './App.css';
 import DatasetFilters, {
   type DatasetFilterState,
   type DatasetKey,
 } from './dataSetFilters';
 
 function App() {
-  const [active, setActive] = useState('')
+  const [active, setActive] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
     M_b: true,
@@ -43,6 +46,33 @@ function App() {
   const activeDataBH = selectedFilters.H_b ? allDataBH : [];
   const activeDataPH = selectedFilters.H_p ? allDataPH : [];
 
+  const totalEventsCount =
+    allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length;
+
+  const totalDurationDays = (
+    (allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60 / 60 / 24
+  ).toFixed(2);
+
+  const bDurationDays = (allTotalsArrayM[1].totals / 60 / 60 / 24).toFixed(2);
+  const pDurationDays = (allTotalsArrayM[0].totals / 60 / 60 / 24).toFixed(2);
+
+  const handleOpenChart = (
+    chartKey: string,
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    lastTriggerRef.current = event.currentTarget;
+    setActive(chartKey);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    // Return keyboard focus to the button that opened the modal
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  };
+
   const handleToggle = (key: DatasetKey) => {
     setSelectedFilters((prev) => {
       const next = { ...prev };
@@ -54,6 +84,9 @@ function App() {
         next.M = targetState;
         next.M_b = targetState;
         next.M_p = targetState;
+        setFilterAnnouncement(
+          `Dataset M ${targetState ? 'enabled' : 'disabled'}.`
+        );
         return next;
       }
 
@@ -64,6 +97,9 @@ function App() {
         next.H = targetState;
         next.H_b = targetState;
         next.H_p = targetState;
+        setFilterAnnouncement(
+          `Dataset H ${targetState ? 'enabled' : 'disabled'}.`
+        );
         return next;
       }
 
@@ -74,190 +110,334 @@ function App() {
       next.M = next.M_b && next.M_p;
       next.H = next.H_b && next.H_p;
 
+      setFilterAnnouncement(
+        `Filter ${key.replace('_', ' ')} ${next[key] ? 'enabled' : 'disabled'}.`
+      );
+
       return next;
     });
   };
 
-  // To Do
-  // donut charts for the totals in the top
-  // legends in the charts
-  // tooltips working on all charts
-  // brush and zoom?
-
   return (
-    <>
+    <div
+      style={{
+        width: '95%',
+        margin: '0 auto',
+        paddingTop: '20px',
+        fontFamily: 'Arial, Helvetica, sans-serif',
+      }}
+    >
+      {/* Visually hidden live region for filter status updates */}
       <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         style={{
-          width: '95%',
-          paddingTop: '20px',
-          fontFamily: 'Arial, Helvetica, sans-serif'
-        }}>
+          position: 'absolute',
+          width: '1px',
+          height: '1px',
+          padding: 0,
+          margin: '-1px',
+          overflow: 'hidden',
+          clip: 'rect(0, 0, 0, 0)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }}
+      >
+        {filterAnnouncement}
+      </div>
+
+      {/* Page Header & Controls */}
+      <header
+        style={{
+          margin: '0 auto 24px auto',
+          padding: '24px 28px',
+          backgroundColor: '#ffffff',
+        }}
+      >
         <div
           style={{
-            margin: '0 auto 24px auto',
-            padding: '24px 28px',
-            backgroundColor: '#ffffff',
+            display: 'flex',
+            justifyContent: 'space-between',
+            paddingBottom: '10px',
+            marginBottom: '20px',
+            borderBottom: '1px solid #64748b',
           }}
         >
-          <div
+          <h1
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              paddingBottom: '10px',
-              marginBottom: '20px',
-              borderBottom: '1px solid gray',
+              margin: 0,
+              fontSize: '24px',
+              fontWeight: 700,
+              color: '#0f172a',
             }}
           >
-            <div>
-              <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 700, color: '#0f172a' }}>
-                Data Visualization Project
-              </h1>
-            </div>
-          </div>
-          <div>
+            Data Visualization Project
+          </h1>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '16px',
+            alignItems: 'stretch',
+          }}
+        >
+          <DatasetFilters
+            selected={selectedFilters}
+            onToggle={handleToggle}
+            title="Filters"
+          />
+
+          {/* Summary KPI Region */}
+          <section
+            aria-label="Dataset Summary Metrics"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+            }}
+          >
+            {/* Total Events */}
             <div
               style={{
-                display: 'flex',
-                gap: '16px',
+                padding: '0px 20px',
+                borderLeft: '1px solid #64748b',
               }}
             >
-              <DatasetFilters
-                selected={selectedFilters}
-                onToggle={handleToggle}
-                title="Filters"
-              />
-              <div style={{
-                padding: '0px 20px',
-                borderLeft: '1px solid gray'
-              }}>
-                <div
-                  style={{
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: '#64748b',
-                    marginBottom: '6px',
-
-                  }}
-                >
-                  Total Events
-                </div>
-                <div
-                  style={{
-                    fontSize: '28px',
-                    fontWeight: 800,
-                    color: allColor,
-                    marginBottom: '12px',
-                  }}
-                >
-                  {allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                    B-M: {allDataBM.length}
-                  </span>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColorH}`, color: bColorH }}>
-                    B-H: {allDataBH.length}
-                  </span>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                    P-M: {allDataPM.length}
-                  </span>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColorH}`, color: pColorH }}>
-                    P-H: {allDataPH.length}
-                  </span>
-                </div>
-              </div>
-              <div
+              <h2
                 style={{
-                  padding: '0px 20px',
-                  borderLeft: '1px solid gray',
-                  borderRight: '1px solid gray',
-                  height: '120px'
+                  margin: '0 0 6px 0',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: '#475569',
                 }}
               >
-                <div
-                  style={{
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: '#64748b',
-                    marginBottom: '6px',
-                  }}
-                >
-                  Total Duration
-                </div>
-                <div
-                  style={{
-                    fontSize: '28px',
-                    fontWeight: 800,
-                    color: allColor,
-                    marginBottom: '12px',
-                  }}
-                >
-                  {(((allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}{' '}
-                  <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${bColor}`, color: bColor }}>
-                    B: {(((allTotalsArrayM[1].totals) / 60) / 60 / 24).toFixed(2)}d
-                  </span>
-                  <span style={{ padding: '3px 8px', borderRadius: '6px', backgroundColor: '#ffffff', border: `1px solid ${pColor}`, color: pColor }}>
-                    P: {(((allTotalsArrayM[0].totals) / 60) / 60 / 24).toFixed(2)}d
-                  </span>
-                </div>
-              </div>
-              <div
+                Total Events
+              </h2>
+              <p
                 style={{
-                  padding: '0px 20px',
-                  height: '120px'
-
+                  margin: '0 0 12px 0',
+                  fontSize: '28px',
+                  fontWeight: 800,
+                  color: allColor,
                 }}
               >
-                <div
+                {totalEventsCount}
+              </p>
+              <ul
+                aria-label="Event breakdown by dataset"
+                style={{
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
+                <li
+                  aria-label={`B M: ${allDataBM.length} events`}
                   style={{
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: '#64748b',
-                    marginBottom: '6px',
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${bColor}`,
+                    color: bColor,
                   }}
                 >
-                  Total Amount
-                </div>
-                <div
+                  B-M: {allDataBM.length}
+                </li>
+                <li
+                  aria-label={`B H: ${allDataBH.length} events`}
                   style={{
-                    fontSize: '28px',
-                    fontWeight: 800,
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${bColorH}`,
+                    color: bColorH,
+                  }}
+                >
+                  B-H: {allDataBH.length}
+                </li>
+                <li
+                  aria-label={`P M: ${allDataPM.length} events`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${pColor}`,
                     color: pColor,
-                    marginBottom: '12px',
                   }}
                 >
-                  P <span style={{ fontSize: '15px', fontWeight: 600 }}>oz</span>
-                </div>
-              </div>
+                  P-M: {allDataPM.length}
+                </li>
+                <li
+                  aria-label={`P H: ${allDataPH.length} events`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${pColorH}`,
+                    color: pColorH,
+                  }}
+                >
+                  P-H: {allDataPH.length}
+                </li>
+              </ul>
             </div>
-          </div>
+
+            {/* Total Duration */}
+            <div
+              style={{
+                padding: '0px 20px',
+                borderLeft: '1px solid #64748b',
+                borderRight: '1px solid #64748b',
+                minHeight: '120px',
+              }}
+            >
+              <h2
+                style={{
+                  margin: '0 0 6px 0',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: '#475569',
+                }}
+              >
+                Total Duration
+              </h2>
+              <p
+                style={{
+                  margin: '0 0 12px 0',
+                  fontSize: '28px',
+                  fontWeight: 800,
+                  color: allColor,
+                }}
+              >
+                {totalDurationDays}{' '}
+                <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
+              </p>
+              <ul
+                aria-label="Duration breakdown"
+                style={{
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
+                <li
+                  aria-label={`B: ${bDurationDays} days`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${bColor}`,
+                    color: bColor,
+                  }}
+                >
+                  B: {bDurationDays}d
+                </li>
+                <li
+                  aria-label={`P: ${pDurationDays} days`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${pColor}`,
+                    color: pColor,
+                  }}
+                >
+                  P: {pDurationDays}d
+                </li>
+              </ul>
+            </div>
+
+            {/* Total Amount */}
+            <div
+              style={{
+                padding: '0px 20px',
+                minHeight: '120px',
+              }}
+            >
+              <h2
+                style={{
+                  margin: '0 0 6px 0',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: '#475569',
+                }}
+              >
+                Total Amount
+              </h2>
+              <p
+                style={{
+                  margin: '0 0 12px 0',
+                  fontSize: '28px',
+                  fontWeight: 800,
+                  color: pColor,
+                }}
+              >
+                P{' '}
+                <span style={{ fontSize: '15px', fontWeight: 600 }}>
+                  <abbr title="ounces" style={{ textDecoration: 'none' }}>
+                    oz
+                  </abbr>
+                </span>
+              </p>
+            </div>
+          </section>
         </div>
-        <div style={{
+      </header>
+
+      {/* Main Content Area: Interactive Chart Grid */}
+      <main
+        aria-label="Data Visualizations"
+        style={{
           display: 'flex',
           flexDirection: 'row',
-          flexWrap: 'wrap'
-        }}>
-          {/* Smaller charts to click to maximize up */}
-          <div onClick={() => { setActive('scatterplot'); setIsModalOpen(true) }} className="svgContainer">
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => handleOpenChart('scatterplot', e)}
+          aria-label={`Expand ${modalTitles.scatterplot ?? 'Scatterplot'} in full view`}
+          className="svgContainer"
+          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        >
+          <div aria-hidden="true">
             <Scatterplot
               dataToggleM={selectedFilters.M}
               dataToggleH={selectedFilters.H}
               width={375}
               height={300}
               circleSize={1}
-              hideToolTip={true} />
+              hideToolTip={true}
+            />
           </div>
-          <div onClick={() => { setActive('p'); setIsModalOpen(true) }}
-            className="svgContainer">
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => handleOpenChart('p', e)}
+          aria-label={`Expand ${modalTitles.p ?? 'Line Chart'} in full view`}
+          className="svgContainer"
+          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        >
+          <div aria-hidden="true">
             <LineChart
               dataBM={activeDataBM}
               dataPM={activeDataPM}
@@ -266,148 +446,221 @@ function App() {
               width={375}
               height={300}
               circleSize={1}
-              hideToolTip={true} />
+              hideToolTip={true}
+            />
           </div>
-          <div onClick={() => { setActive('totals'); setIsModalOpen(true) }}
-            className="svgContainer">
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => handleOpenChart('totals', e)}
+          aria-label={`Expand ${modalTitles.totals ?? 'Bar Chart'} in full view`}
+          className="svgContainer"
+          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        >
+          <div aria-hidden="true">
             <BarChart
               dataToggleM={selectedFilters.M}
               dataToggleH={selectedFilters.H}
               width={375}
               height={300}
-              hideData={true} />
+              hideData={true}
+            />
           </div>
-          <div onClick={() => { setActive('bubble'); setIsModalOpen(true) }}
-            className="svgContainer">
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => handleOpenChart('bubble', e)}
+          aria-label={`Expand ${modalTitles.bubble ?? 'Bubble Plot'} in full view`}
+          className="svgContainer"
+          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        >
+          <div aria-hidden="true">
             <BubblePlot
               dataToggleM={selectedFilters.M}
               dataToggleH={selectedFilters.H}
               width={375}
               height={300}
-              hideData={true} />
+              hideData={true}
+            />
           </div>
-          {selectedFilters.M_b &&
-            <div onClick={() => { setActive('bHeatmapM'); setIsModalOpen(true) }}
-              className="svgContainer">
+        </button>
+
+        {selectedFilters.M_b && (
+          <button
+            type="button"
+            onClick={(e) => handleOpenChart('bHeatmapM', e)}
+            aria-label={`Expand ${modalTitles.bHeatmapM ?? 'B Heatmap M'} in full view`}
+            className="svgContainer"
+            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          >
+            <div aria-hidden="true">
               <Heatmap
                 dataToggleM={selectedFilters.M_b}
                 dataToggleH={false}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'b'} />
-            </div>}
-          {selectedFilters.M_p &&
-            <div onClick={() => { setActive('pHeatmapM'); setIsModalOpen(true) }}
-              className="svgContainer">
+                heatmapVersion={'b'}
+              />
+            </div>
+          </button>
+        )}
+
+        {selectedFilters.M_p && (
+          <button
+            type="button"
+            onClick={(e) => handleOpenChart('pHeatmapM', e)}
+            aria-label={`Expand ${modalTitles.pHeatmapM ?? 'P Heatmap M'} in full view`}
+            className="svgContainer"
+            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          >
+            <div aria-hidden="true">
               <Heatmap
                 dataToggleM={selectedFilters.M_p}
                 dataToggleH={false}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'p'} />
-            </div>}
-          {selectedFilters.H_b &&
-            <div onClick={() => { setActive('bHeatmapH'); setIsModalOpen(true) }}
-              className="svgContainer">
+                heatmapVersion={'p'}
+              />
+            </div>
+          </button>
+        )}
+
+        {selectedFilters.H_b && (
+          <button
+            type="button"
+            onClick={(e) => handleOpenChart('bHeatmapH', e)}
+            aria-label={`Expand ${modalTitles.bHeatmapH ?? 'B Heatmap H'} in full view`}
+            className="svgContainer"
+            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          >
+            <div aria-hidden="true">
               <Heatmap
                 dataToggleM={false}
                 dataToggleH={selectedFilters.H_b}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'b'} />
+                heatmapVersion={'b'}
+              />
             </div>
-          }
-          {selectedFilters.H_p &&
-            <div onClick={() => { setActive('pHeatmapH'); setIsModalOpen(true) }}
-              className="svgContainer">
+          </button>
+        )}
+
+        {selectedFilters.H_p && (
+          <button
+            type="button"
+            onClick={(e) => handleOpenChart('pHeatmapH', e)}
+            aria-label={`Expand ${modalTitles.pHeatmapH ?? 'P Heatmap H'} in full view`}
+            className="svgContainer"
+            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          >
+            <div aria-hidden="true">
               <Heatmap
                 dataToggleM={false}
                 dataToggleH={selectedFilters.H_p}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'p'} />
+                heatmapVersion={'p'}
+              />
             </div>
-          }
-        </div>
-        {/* donut chart all the breadown */}
-        {/* <PieChart data={data} width={400} height={400} /> */}
-        <Modal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          title={modalTitles[active as ChartType] ?? 'HeatMap - P Data'}
-        >
-          {active === 'scatterplot' &&
-            <Scatterplot
-              width={20000}
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
-              height={500}
-              circleSize={10}
-              hideToolTip={false} />}
-          {active === 'p' &&
-            <LineChart
-              dataBM={activeDataBM}
-              dataPM={activeDataPM}
-              dataBH={activeDataBH}
-              dataPH={activeDataPH}
-              width={18000}
-              height={500}
-              circleSize={8}
-              hideToolTip={false} />}
-          {active === 'totals' &&
-            <BarChart
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
-              width={20000}
-              height={500}
-              hideData={false} />}
-          {active === 'bHeatmapM' &&
-            <Heatmap
-              width={1000}
-              height={500}
-              hideTooltip={false}
-              dataToggleM={selectedFilters.M_b}
-              dataToggleH={false}
-              heatmapVersion={'b'} />}
-          {active === 'pHeatmapM' &&
-            <Heatmap
-              width={1000}
-              height={500}
-              hideTooltip={false}
-              dataToggleM={selectedFilters.M_p}
-              dataToggleH={false}
-              heatmapVersion={'p'} />}
-          {active === 'bHeatmapH' &&
-            <Heatmap
-              width={1000}
-              height={500}
-              hideTooltip={false}
-              dataToggleM={false}
-              dataToggleH={selectedFilters.H_b}
-              heatmapVersion={'b'} />}
-          {active === 'pHeatmapH' &&
-            <Heatmap
-              width={1000}
-              height={500}
-              hideTooltip={false}
-              dataToggleM={false}
-              dataToggleH={selectedFilters.H_p}
-              heatmapVersion={'p'} />}
-          {active === 'bubble' &&
-            <BubblePlot
-              width={10000}
-              height={500}
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
-              hideData={false} />}
-        </Modal>
-      </div>
-    </>
-  )
+          </button>
+        )}
+      </main>
+
+      {/* Expanded Chart Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        title={modalTitles[active as ChartType] ?? 'HeatMap - P Data'}
+      >
+        {active === 'scatterplot' && (
+          <Scatterplot
+            width={20000}
+            dataToggleM={selectedFilters.M}
+            dataToggleH={selectedFilters.H}
+            height={500}
+            circleSize={10}
+            hideToolTip={false}
+          />
+        )}
+        {active === 'p' && (
+          <LineChart
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
+            width={18000}
+            height={500}
+            circleSize={8}
+            hideToolTip={false}
+          />
+        )}
+        {active === 'totals' && (
+          <BarChart
+            dataToggleM={selectedFilters.M}
+            dataToggleH={selectedFilters.H}
+            width={20000}
+            height={500}
+            hideData={false}
+          />
+        )}
+        {active === 'bHeatmapM' && (
+          <Heatmap
+            width={1000}
+            height={500}
+            hideTooltip={false}
+            dataToggleM={selectedFilters.M_b}
+            dataToggleH={false}
+            heatmapVersion={'b'}
+          />
+        )}
+        {active === 'pHeatmapM' && (
+          <Heatmap
+            width={1000}
+            height={500}
+            hideTooltip={false}
+            dataToggleM={selectedFilters.M_p}
+            dataToggleH={false}
+            heatmapVersion={'p'}
+          />
+        )}
+        {active === 'bHeatmapH' && (
+          <Heatmap
+            width={1000}
+            height={500}
+            hideTooltip={false}
+            dataToggleM={false}
+            dataToggleH={selectedFilters.H_b}
+            heatmapVersion={'b'}
+          />
+        )}
+        {active === 'pHeatmapH' && (
+          <Heatmap
+            width={1000}
+            height={500}
+            hideTooltip={false}
+            dataToggleM={false}
+            dataToggleH={selectedFilters.H_p}
+            heatmapVersion={'p'}
+          />
+        )}
+        {active === 'bubble' && (
+          <BubblePlot
+            width={10000}
+            height={500}
+            dataToggleM={selectedFilters.M}
+            dataToggleH={selectedFilters.H}
+            hideData={false}
+          />
+        )}
+      </Modal>
+    </div>
+  );
 }
 
-export default App
+export default App;
