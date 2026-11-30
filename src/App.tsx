@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Scatterplot } from "./scatterplot/Scatterplot";
 import { LineChart } from './lineChart/LineChart';
 import { BarChart } from "./barChart/barChart";
@@ -37,6 +37,11 @@ function App() {
     H_b: true,
     H_p: true,
   });
+
+  const activeDataBM = selectedFilters.M_b ? allDataBM : [];
+  const activeDataPM = selectedFilters.M_p ? allDataPM : [];
+  const activeDataBH = selectedFilters.H_b ? allDataBH : [];
+  const activeDataPH = selectedFilters.H_p ? allDataPH : [];
 
   const handleToggle = (key: DatasetKey) => {
     setSelectedFilters((prev) => {
@@ -255,8 +260,10 @@ function App() {
           <div onClick={() => { setActive('p'); setIsModalOpen(true) }}
             className="svgContainer">
             <LineChart
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
+              dataBM={activeDataBM}
+              dataPM={activeDataPM}
+              dataBH={activeDataBH}
+              dataPH={activeDataPH}
               width={375}
               height={300}
               circleSize={1}
@@ -344,9 +351,11 @@ function App() {
               hideToolTip={false} />}
           {active === 'p' &&
             <LineChart
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
-              width={8000}
+              dataBM={activeDataBM}
+              dataPM={activeDataPM}
+              dataBH={activeDataBH}
+              dataPH={activeDataPH}
+              width={18000}
               height={500}
               circleSize={8}
               hideToolTip={false} />}
