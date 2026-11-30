@@ -241,7 +241,6 @@ function App() {
             </div>
           </div>
         </div>
-
         <div style={{
           display: 'flex',
           flexDirection: 'row',
@@ -287,46 +286,52 @@ function App() {
               height={300}
               hideData={true} />
           </div>
-          {/* <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={selectedFilters.M_b}
-              dataToggleH={false}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'b'} />
-          </div>
-          <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={selectedFilters.M_p}
-              dataToggleH={false}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'p'} />
-          </div>
-          <div onClick={() => { setActive('bHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={false}
-              dataToggleH={selectedFilters.H_b}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'b'} />
-          </div>
-          <div onClick={() => { setActive('pHeatmap'); setIsModalOpen(true) }}
-            className="svgContainer">
-            <Heatmap
-              dataToggleM={false}
-              dataToggleH={selectedFilters.H_b}
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'p'} />
-          </div> */}
+          {selectedFilters.M_b &&
+            <div onClick={() => { setActive('bHeatmapM'); setIsModalOpen(true) }}
+              className="svgContainer">
+              <Heatmap
+                dataToggleM={selectedFilters.M_b}
+                dataToggleH={false}
+                width={375}
+                height={300}
+                hideTooltip={true}
+                heatmapVersion={'b'} />
+            </div>}
+          {selectedFilters.M_p &&
+            <div onClick={() => { setActive('pHeatmapM'); setIsModalOpen(true) }}
+              className="svgContainer">
+              <Heatmap
+                dataToggleM={selectedFilters.M_p}
+                dataToggleH={false}
+                width={375}
+                height={300}
+                hideTooltip={true}
+                heatmapVersion={'p'} />
+            </div>}
+          {selectedFilters.H_b &&
+            <div onClick={() => { setActive('bHeatmapH'); setIsModalOpen(true) }}
+              className="svgContainer">
+              <Heatmap
+                dataToggleM={false}
+                dataToggleH={selectedFilters.H_b}
+                width={375}
+                height={300}
+                hideTooltip={true}
+                heatmapVersion={'b'} />
+            </div>
+          }
+          {selectedFilters.H_p &&
+            <div onClick={() => { setActive('pHeatmapH'); setIsModalOpen(true) }}
+              className="svgContainer">
+              <Heatmap
+                dataToggleM={false}
+                dataToggleH={selectedFilters.H_p}
+                width={375}
+                height={300}
+                hideTooltip={true}
+                heatmapVersion={'p'} />
+            </div>
+          }
         </div>
         {/* donut chart all the breadown */}
         {/* <PieChart data={data} width={400} height={400} /> */}
@@ -360,21 +365,37 @@ function App() {
               width={20000}
               height={500}
               hideData={false} />}
-          {active === 'bHeatmap' &&
+          {active === 'bHeatmapM' &&
             <Heatmap
               width={1000}
               height={500}
               hideTooltip={false}
-              dataToggleM={selectedFilters.M}
+              dataToggleM={selectedFilters.M_b}
               dataToggleH={false}
               heatmapVersion={'b'} />}
-          {active === 'pHeatmap' &&
+          {active === 'pHeatmapM' &&
             <Heatmap
               width={1000}
               height={500}
               hideTooltip={false}
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
+              dataToggleM={selectedFilters.M_p}
+              dataToggleH={false}
+              heatmapVersion={'p'} />}
+          {active === 'bHeatmapH' &&
+            <Heatmap
+              width={1000}
+              height={500}
+              hideTooltip={false}
+              dataToggleM={false}
+              dataToggleH={selectedFilters.H_b}
+              heatmapVersion={'b'} />}
+          {active === 'pHeatmapH' &&
+            <Heatmap
+              width={1000}
+              height={500}
+              hideTooltip={false}
+              dataToggleM={false}
+              dataToggleH={selectedFilters.H_p}
               heatmapVersion={'p'} />}
           {active === 'bubble' &&
             <BubblePlot
