@@ -51,13 +51,6 @@ export const LineChart = ({
     const consolidatedDataHB = dataBH.length > 0 ? combinedResultsBH : []
     const consolidatedDataHP = dataPH.length > 0 ? combinedResultsPH : []
 
-    // const data = dataBM ? combinedResultsM : [];
-    // const dataH = dataBH ? combinedResultsH : [];
-    // const activeData = [...data, ...dataH];
-
-    // const data = resultBM;
-    // const dataH = resultBM;
-
     const activeData =
         [...combinedResultsBM,
         ...combinedResultsPM,
@@ -104,24 +97,25 @@ export const LineChart = ({
         svgElement.append('g').call(yAxisGenerator);
     }, [xScale, yScale, boundsHeight]);
 
-    const lineBuilderMain = () => {
+    const lineBuilderMain = (totalsKey: string) => {
         return d3
             .line<any>()
-            .defined((d) => d.totals !== undefined && d.totals !== null)
+            .defined((d) => d[totalsKey] !== undefined && d[totalsKey] !== null)
             .x((d) => xScale(d.date))
-            .y((d) => yScale(d.totals / 60));
+            .y((d) => yScale(d[totalsKey] / 60));
     }
+
     // M Data //
-    const lineBuilder = lineBuilderMain();
+    const lineBuilder = lineBuilderMain('totals');
     const linePath = lineBuilder(consolidatedDataMB);
-    const pLinePath = lineBuilder(consolidatedDataMP);
+    const pLineBuilder = lineBuilderMain('pTotals')
+    const pLinePath = pLineBuilder(consolidatedDataMP);
 
     // H Data //
-    const lineBuilderH = lineBuilderMain()
+    const lineBuilderH = lineBuilderMain('totals')
     const linePathH = lineBuilderH(consolidatedDataHB);
-    const pLineBuilderH = lineBuilderMain()
+    const pLineBuilderH = lineBuilderMain('pTotals')
     const pLinePathH = pLineBuilderH(consolidatedDataHP);
-
 
     const circleBuilder = (data: any, fillColor: string, totalsKey: string, timeKey: string) => {
         return data.map((item: any) => {
@@ -151,9 +145,9 @@ export const LineChart = ({
     }
 
     const allCirclesBM = circleBuilder(consolidatedDataMB, bColor, 'totals', 'time')
-    const allCirclesPM = circleBuilder(consolidatedDataMP, pColor, 'totals', 'time')
+    const allCirclesPM = circleBuilder(consolidatedDataMP, pColor, 'pTotals', 'pTime')
     const allCirclesBH = circleBuilder(consolidatedDataHB, bColorH, 'totals', 'time')
-    const allCirclesPH = circleBuilder(consolidatedDataHP, pColorH, 'totals', 'time')
+    const allCirclesPH = circleBuilder(consolidatedDataHP, pColorH, 'pTotals', 'pTime')
 
     return (
         <div>
