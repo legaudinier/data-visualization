@@ -491,7 +491,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('bHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.bHeatmapM ?? 'B Heatmap M'} in full view`}
+            aria-label={`Expand ${modalTitles.bHeatmap ?? 'B Heatmap M'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -512,7 +512,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('pHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.pHeatmapM ?? 'P Heatmap M'} in full view`}
+            aria-label={`Expand ${modalTitles.pHeatmap ?? 'P Heatmap M'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -533,7 +533,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('bHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.bHeatmapH ?? 'B Heatmap H'} in full view`}
+            aria-label={`Expand ${modalTitles.bHeatmap ?? 'B Heatmap H'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -554,7 +554,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('pHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.pHeatmapH ?? 'P Heatmap H'} in full view`}
+            aria-label={`Expand ${modalTitles.pHeatmap ?? 'P Heatmap H'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
