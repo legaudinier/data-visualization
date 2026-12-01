@@ -87,8 +87,8 @@ const combinedMapPCalculation = (data: any) => {
 // Combine all B and P events items and sum their values
 export const combinedMapBM = combinedMapBCalculation(allDataBM);
 export const combinedMapBH = combinedMapBCalculation(allDataBH)
-const combinedMapPM = combinedMapPCalculation(allDataPM);
-const combinedMapPH = combinedMapPCalculation(allDataPH);
+export const combinedMapPM = combinedMapPCalculation(allDataPM);
+export const combinedMapPH = combinedMapPCalculation(allDataPH);
 
 // Convert the grouped object values back into an array of objects
 export const resultBM = Object.values(combinedMapBM);

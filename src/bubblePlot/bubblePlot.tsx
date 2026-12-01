@@ -117,9 +117,6 @@ export const BubblePlot = ({
     const allShapesHB = allShapesBuilder(consolidatedDataHB, bColorH, 'totals')
     const allShapesHP = allShapesBuilder(consolidatedDataHP, pColorH, 'pTotals')
 
-
-    console.log('allShapesMP', consolidatedDataMP)
-
     return (
         <div>
             <svg width={width} height={height}>

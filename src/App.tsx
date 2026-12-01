@@ -32,6 +32,8 @@ function App() {
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
+  // need to just get all the data here, shouldn't load data twice, lots of multiple calls
+
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
     M_b: true,
@@ -426,8 +428,10 @@ function App() {
         >
           <div aria-hidden="true">
             <BarChart
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
+              dataBM={activeDataBM}
+              dataPM={activeDataPM}
+              dataBH={activeDataBH}
+              dataPH={activeDataPH}
               width={375}
               height={300}
               hideData={true}
@@ -570,8 +574,10 @@ function App() {
         )}
         {active === 'totals' && (
           <BarChart
-            dataToggleM={selectedFilters.M}
-            dataToggleH={selectedFilters.H}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
             width={20000}
             height={500}
             hideData={false}
