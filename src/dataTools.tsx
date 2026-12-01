@@ -74,11 +74,11 @@ const combinedMapPCalculation = (data: any) => {
 
         // If the category does not exist in our accumulator, initialize it
         if (!accumulator[key]) {
-            accumulator[key] = { date: key, pTotals: 0, pEvent: currentItem.event };
+            accumulator[key] = { date: key, totals: 0, event: currentItem.event };
         }
 
         // Sum the amount into the existing category group
-        accumulator[key].pTotals += currentItem.totals;
+        accumulator[key].totals += currentItem.totals;
 
         return accumulator;
     }, {});
@@ -93,7 +93,6 @@ export const combinedMapPH = combinedMapPCalculation(allDataPH);
 // Convert the grouped object values back into an array of objects
 export const resultBM = Object.values(combinedMapBM);
 export const resultPM = Object.values(combinedMapPM);
-
 export const resultBH = Object.values(combinedMapBH);
 export const resultPH = Object.values(combinedMapPH);
 
@@ -200,7 +199,7 @@ for (let x = 0; x < 12; x++) {
 }
 
 for (let z = 25; z < HeatmapDataP.length; z++) {
-    HeatmapDataP[z].value = combinedMapPM[z]?.pTotals
+    HeatmapDataP[z].value = combinedMapPM[z]?.totals
 }
 
 export { HeatmapDataP }
@@ -218,7 +217,7 @@ for (let x = 0; x < 12; x++) {
 }
 
 for (let z = 0; z < HeatmapDataPH.length; z++) {
-    HeatmapDataPH[z].value = combinedMapPH[z]?.pTotals
+    HeatmapDataPH[z].value = combinedMapPH[z]?.totals
 }
 
 export { HeatmapDataPH }

@@ -58,7 +58,6 @@ export const BubblePlot = ({
         return d3.scaleLinear().domain([min, max]).range([boundsHeight, 0]).nice();
     }, [activeData, height]);
 
-
     const xScale = useMemo(() => {
         const [min, max] = d3.extent(activeData.map((d: any) => d.date)) as [
             number,
@@ -95,14 +94,14 @@ export const BubblePlot = ({
     }, [xScale, yScale, boundsHeight, boundsWidth]);
 
     // Build the shapes
-    const allShapesBuilder = (data: any, color: string, totalsKey: string) => {
+    const allShapesBuilder = (data: any, color: string) => {
         return data.map((d: any, i: number) => {
             return (
                 <circle
                     key={i}
-                    r={sizeScale(d[totalsKey] / 60)}
+                    r={sizeScale(d.totals / 60)}
                     cx={xScale(d.date)}
-                    cy={yScale(d[totalsKey] / 60)}
+                    cy={yScale(d.totals / 60)}
                     opacity={1}
                     stroke={color}
                     fill={color}
@@ -112,10 +111,6 @@ export const BubblePlot = ({
             );
         });
     }
-    const allShapesMB = allShapesBuilder(consolidatedDataMB, bColor, 'totals')
-    const allShapesMP = allShapesBuilder(consolidatedDataMP, pColor, 'pTotals')
-    const allShapesHB = allShapesBuilder(consolidatedDataHB, bColorH, 'totals')
-    const allShapesHP = allShapesBuilder(consolidatedDataHP, pColorH, 'pTotals')
 
     return (
         <div>
@@ -125,10 +120,10 @@ export const BubblePlot = ({
                     height={boundsHeight}
                     transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
                 >
-                    {allShapesMB}
-                    {allShapesMP}
-                    {allShapesHB}
-                    {allShapesHP}
+                    {allShapesBuilder(consolidatedDataMB, bColor)}
+                    {allShapesBuilder(consolidatedDataMP, pColor)}
+                    {allShapesBuilder(consolidatedDataHB, bColorH)}
+                    {allShapesBuilder(consolidatedDataHP, pColorH)}
                 </g>
                 <g
                     width={boundsWidth}

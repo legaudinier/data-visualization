@@ -67,7 +67,7 @@ export const BarChart = ({
 
     const max =
         d3.max(activeData, (d: any) =>
-            Math.max(d.totals ?? 0, d.pTotals ?? 0) / 60
+            Math.max(d.totals ?? 0, d.totals ?? 0) / 60
         ) ?? 10;
 
     const yScale = d3
@@ -136,9 +136,9 @@ export const BarChart = ({
             <g key={date}>
                 {/* 4 independent slots: Slot 1 = BM, Slot 2 = PM, Slot 3 = BH, Slot 4 = PH */}
                 {renderSlotBar(x, 'BM', dBM?.totals, bColor)}
-                {renderSlotBar(x, 'PM', dPM?.pTotals ?? dPM?.totals, pColor)}
+                {renderSlotBar(x, 'PM', dPM?.totals ?? dPM?.totals, pColor)}
                 {renderSlotBar(x, 'BH', dBH?.totals, bColorH)}
-                {renderSlotBar(x, 'PH', dPH?.pTotals ?? dPH?.totals, pColorH)}
+                {renderSlotBar(x, 'PH', dPH?.totals ?? dPH?.totals, pColorH)}
 
                 {!hideData && (
                     <text

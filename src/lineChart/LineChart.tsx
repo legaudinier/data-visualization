@@ -45,7 +45,6 @@ export const LineChart = ({
 
     const consolidatedDataMB = dataBM.length > 0 ? combinedResultsBM : []
     const consolidatedDataMP = dataPM.length > 0 ? combinedResultsPM : []
-
     const consolidatedDataHB = dataBH.length > 0 ? combinedResultsBH : []
     const consolidatedDataHP = dataPH.length > 0 ? combinedResultsPH : []
 
@@ -95,33 +94,24 @@ export const LineChart = ({
         svgElement.append('g').call(yAxisGenerator);
     }, [xScale, yScale, boundsHeight]);
 
-    const lineBuilderMain = (totalsKey: string) => {
-        return d3
-            .line<any>()
-            .defined((d) => d[totalsKey] !== undefined && d[totalsKey] !== null)
-            .x((d) => xScale(d.date))
-            .y((d) => yScale(d[totalsKey] / 60));
-    }
+    const lineBuilder = d3
+        .line<any>()
+        .defined((d) => d.totals != null)
+        .x((d) => xScale(d.date))
+        .y((d) => yScale(d.totals / 60));
 
-    // M Data //
-    const lineBuilder = lineBuilderMain('totals');
     const linePath = lineBuilder(consolidatedDataMB);
-    const pLineBuilder = lineBuilderMain('pTotals')
-    const pLinePath = pLineBuilder(consolidatedDataMP);
+    const pLinePath = lineBuilder(consolidatedDataMP);
+    const linePathH = lineBuilder(consolidatedDataHB);
+    const pLinePathH = lineBuilder(consolidatedDataHP);
 
-    // H Data //
-    const lineBuilderH = lineBuilderMain('totals')
-    const linePathH = lineBuilderH(consolidatedDataHB);
-    const pLineBuilderH = lineBuilderMain('pTotals')
-    const pLinePathH = pLineBuilderH(consolidatedDataHP);
-
-    const circleBuilder = (data: any, fillColor: string, totalsKey: string, timeKey: string) => {
+    const circleBuilder = (data: any, fillColor: string) => {
         return data.map((item: any) => {
             return (
-                item[totalsKey] !== undefined && (
+                item.totals !== undefined && (
                     <circle
                         cx={xScale(item.date)}
-                        cy={yScale(item[totalsKey] / 60)}
+                        cy={yScale(item.totals / 60)}
                         r={circleSize}
                         fill={fillColor}
                         stroke={fillColor}
@@ -131,9 +121,9 @@ export const LineChart = ({
                                 xPos: e.currentTarget.getBoundingClientRect().x,
                                 yPos: e.currentTarget.getBoundingClientRect().y,
                                 name: item.event,
-                                totals: (item[totalsKey] / 60),
+                                totals: (item.totals / 60),
                                 date: item.date,
-                                time: item[timeKey]
+                                time: item.time
                             })
                         }
                         onMouseLeave={() => setHovered(null)}
@@ -141,11 +131,6 @@ export const LineChart = ({
             );
         });
     }
-
-    const allCirclesBM = circleBuilder(consolidatedDataMB, bColor, 'totals', 'time')
-    const allCirclesPM = circleBuilder(consolidatedDataMP, pColor, 'pTotals', 'pTime')
-    const allCirclesBH = circleBuilder(consolidatedDataHB, bColorH, 'totals', 'time')
-    const allCirclesPH = circleBuilder(consolidatedDataHP, pColorH, 'pTotals', 'pTime')
 
     return (
         <div>
@@ -187,10 +172,10 @@ export const LineChart = ({
                             fill="none"
                             strokeWidth={2}
                         />}
-                    {allCirclesBM}
-                    {allCirclesPM}
-                    {allCirclesBH}
-                    {allCirclesPH}
+                    {circleBuilder(consolidatedDataMB, bColor)}
+                    {circleBuilder(consolidatedDataMP, pColor)}
+                    {circleBuilder(consolidatedDataHB, bColorH)}
+                    {circleBuilder(consolidatedDataHP, pColorH)}
                 </g>
                 <g
                     width={boundsWidth}
