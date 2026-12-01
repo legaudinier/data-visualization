@@ -5,15 +5,12 @@ import { useState } from "react";
 import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip'
 import type { InteractionData } from '../tooltips/ScatterplotTooltip'
 import { bColor, pColor, bColorH, pColorH } from '../dataTools'
-import { orderedDataM, emptyData, orderedDataH } from "../orderedData";
 
 const MARGIN = { top: 60, right: 60, bottom: 60, left: 60 };
 
 type ScatterplotProps = {
     width: number;
     height: number;
-    dataToggleM: boolean;
-    dataToggleH: boolean;
     circleSize: number;
     hideToolTip: boolean;
     dataBM: any
@@ -27,8 +24,6 @@ export const Scatterplot = ({
     height,
     circleSize,
     hideToolTip,
-    dataToggleM,
-    dataToggleH,
     dataBM,
     dataPM,
     dataBH,
@@ -62,13 +57,12 @@ export const Scatterplot = ({
     const colorScale = d3
         .scaleOrdinal<string>()
         .domain(allGroups)
-        .range([pColor, bColor]);
+        .range([bColor, pColor]);
 
-    const allGroupsH = activeData.map((d) => String(d.event));
     const colorScaleH = d3
         .scaleOrdinal<string>()
-        .domain(allGroupsH)
-        .range([pColorH, bColorH]);
+        .domain(allGroups)
+        .range([bColorH, pColorH]);
 
     // Build the shapes
     const allShapes = activeData.map((d, i) => {

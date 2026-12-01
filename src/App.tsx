@@ -388,8 +388,6 @@ function App() {
         >
           <div aria-hidden="true">
             <Scatterplot
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
               dataBM={activeDataBM}
               dataPM={activeDataPM}
               dataBH={activeDataBH}
@@ -557,8 +555,6 @@ function App() {
         {active === 'scatterplot' && (
           <Scatterplot
             width={20000}
-            dataToggleM={selectedFilters.M}
-            dataToggleH={selectedFilters.H}
             height={500}
             circleSize={10}
             hideToolTip={false}
