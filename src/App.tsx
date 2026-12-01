@@ -390,6 +390,10 @@ function App() {
             <Scatterplot
               dataToggleM={selectedFilters.M}
               dataToggleH={selectedFilters.H}
+              dataBM={activeDataBM}
+              dataPM={activeDataPM}
+              dataBH={activeDataBH}
+              dataPH={activeDataPH}
               width={375}
               height={300}
               circleSize={1}
@@ -558,6 +562,10 @@ function App() {
             height={500}
             circleSize={10}
             hideToolTip={false}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
           />
         )}
         {active === 'p' && (

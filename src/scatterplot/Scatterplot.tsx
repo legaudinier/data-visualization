@@ -16,42 +16,62 @@ type ScatterplotProps = {
     dataToggleH: boolean;
     circleSize: number;
     hideToolTip: boolean;
+    dataBM: any
+    dataPM: any
+    dataBH: any
+    dataPH: any
 };
 
-export const Scatterplot = ({ width, height, circleSize, hideToolTip, dataToggleM, dataToggleH }: ScatterplotProps) => {
+export const Scatterplot = ({
+    width,
+    height,
+    circleSize,
+    hideToolTip,
+    dataToggleM,
+    dataToggleH,
+    dataBM,
+    dataPM,
+    dataBH,
+    dataPH
+}: ScatterplotProps) => {
     const boundsWidth: any = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
-
     const [hovered, setHovered] = useState<InteractionData | null>(null);
-    const dataM = dataToggleM ? orderedDataM : emptyData;
-    const dataH = dataToggleH ? orderedDataH : emptyData;
 
-    const min = Math.min(dataM[0]?.date, dataH[0]?.date)
-    const max = Math.max(dataM[dataM.length - 1]?.date, dataH[dataH.length - 1]?.date)
+    const consolidatedDataMB = dataBM?.length > 0 ? dataBM : []
+    const consolidatedDataMP = dataPM?.length > 0 ? dataPM : []
+    const consolidatedDataHB = dataBH?.length > 0 ? dataBH : []
+    const consolidatedDataHP = dataPH?.length > 0 ? dataPH : []
 
-    const minDate = new Date(min)
-    const maxDate = new Date(max)
+    const activeData =
+        [...consolidatedDataHB,
+        ...consolidatedDataHP,
+        ...consolidatedDataMB,
+        ...consolidatedDataMP];
+
+    const [min, max] = d3.extent(activeData, (d) => d.date);
 
     // Scales
     const yScale = d3.scaleLinear().domain([0, 24]).range([boundsHeight, 0]);
     const xScale: any = d3
         .scaleLinear<Date>()
-        .domain([minDate, maxDate])
+        .domain([new Date(min), new Date(max)])
         .range([0, boundsWidth]);
-    const allGroups = dataM.map((d) => String(d.event));
+
+    const allGroups = activeData.map((d) => String(d.event));
     const colorScale = d3
         .scaleOrdinal<string>()
         .domain(allGroups)
         .range([pColor, bColor]);
 
-    const allGroupsH = dataH.map((d) => String(d.event));
+    const allGroupsH = activeData.map((d) => String(d.event));
     const colorScaleH = d3
         .scaleOrdinal<string>()
         .domain(allGroupsH)
-        .range([bColorH, pColorH]);
+        .range([pColorH, bColorH]);
 
     // Build the shapes
-    const allShapesM = dataM.map((d, i) => {
+    const allShapes = activeData.map((d, i) => {
         return (
             // if its hovered, then change the color of the bubble
             <circle
@@ -59,34 +79,8 @@ export const Scatterplot = ({ width, height, circleSize, hideToolTip, dataToggle
                 r={circleSize}
                 cx={xScale(d.date)}
                 cy={yScale(Number(d.time.split(':')[0]) + Number(d.time.split(':')[1] / 60))}
-                stroke={colorScale(d.event)}
-                fill={colorScale(d.event)}
-                fillOpacity={0.7}
-                onMouseEnter={() =>
-                    setHovered({
-                        xPos: xScale(d.date),
-                        yPos: yScale(Number(d.time.split(':')[0]) + Number(d.time.split(':')[1] / 60)),
-                        name: d.event,
-                        totals: d.totals,
-                        date: d.date,
-                        time: d.time
-                    })
-                }
-                onMouseLeave={() => setHovered(null)}
-            />
-        );
-    });
-
-    const allShapesH = dataH.map((d, i) => {
-        return (
-            // if its hovered, then change the color of the bubble
-            <circle
-                key={i}
-                r={circleSize}
-                cx={xScale(d.date)}
-                cy={yScale(Number(d.time.split(':')[0]) + Number(d.time.split(':')[1] / 60))}
-                stroke={colorScaleH(d.event)}
-                fill={colorScaleH(d.event)}
+                stroke={`${d.dataSet === 'M' ? colorScale(d.event) : colorScaleH(d.event)}`}
+                fill={`${d.dataSet === 'M' ? colorScale(d.event) : colorScaleH(d.event)}`}
                 fillOpacity={0.7}
                 onMouseEnter={() =>
                     setHovered({
@@ -124,8 +118,7 @@ export const Scatterplot = ({ width, height, circleSize, hideToolTip, dataToggle
                     </g>
 
                     {/* Circles */}
-                    {allShapesM}
-                    {allShapesH}
+                    {allShapes}
                 </g>
             </svg>
 
