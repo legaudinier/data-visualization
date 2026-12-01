@@ -1,19 +1,23 @@
 import React, { useEffect, useRef } from 'react';
-import { bColor, bColorH } from './dataTools';
+import { bColor, pColor, bColorH, pColorH, allColor } from './dataTools';
 
 export type DatasetKey = 'M' | 'M_b' | 'M_p' | 'H' | 'H_b' | 'H_p';
 export type DatasetFilterState = Record<DatasetKey, boolean>;
+export type DatasetColorMap = Partial<Record<DatasetKey, string>>;
 
 export interface DatasetFiltersProps {
     selected: DatasetFilterState;
     onToggle: (key: DatasetKey) => void;
     title?: string;
+    /** Optional color overrides for any parent or child checkbox */
+    colors?: DatasetColorMap;
 }
 
 interface ChildOption {
     key: DatasetKey;
     label: string;
     ariaLabel: string;
+    accentColor?: string;
 }
 
 interface FilterGroup {
@@ -27,22 +31,42 @@ interface FilterGroup {
 const filterGroups: FilterGroup[] = [
     {
         parentKey: 'M',
-        parentLabel: 'Dataset M',
+        parentLabel: 'Matilda',
         parentAriaLabel: 'Dataset M (All)',
-        accentColor: bColor,
+        accentColor: allColor,
         children: [
-            { key: 'M_b', label: 'B', ariaLabel: 'Dataset M - B' },
-            { key: 'M_p', label: 'P', ariaLabel: 'Dataset M - P' },
+            {
+                key: 'M_b',
+                label: 'Feed',
+                ariaLabel: 'Dataset Matilda Feed',
+                accentColor: bColor
+            },
+            {
+                key: 'M_p',
+                label: 'Pump',
+                ariaLabel: 'Dataset Matilda Pump',
+                accentColor: pColor, // Optional: specify a distinct child color
+            },
         ],
     },
     {
         parentKey: 'H',
-        parentLabel: 'Dataset H',
+        parentLabel: 'Hugo',
         parentAriaLabel: 'Dataset H (All)',
-        accentColor: bColorH,
+        accentColor: allColor,
         children: [
-            { key: 'H_b', label: 'B', ariaLabel: 'Dataset H - B' },
-            { key: 'H_p', label: 'P', ariaLabel: 'Dataset H - P' },
+            {
+                key: 'H_b',
+                label: 'Feed',
+                ariaLabel: 'Dataset Hugo Feed',
+                accentColor: bColorH,
+            },
+            {
+                key: 'H_p',
+                label: 'Pump',
+                ariaLabel: 'Dataset Hugo Pump',
+                accentColor: pColorH,
+            },
         ],
     },
 ];
@@ -51,12 +75,14 @@ interface NestedCheckboxGroupProps {
     group: FilterGroup;
     selected: DatasetFilterState;
     onToggle: (key: DatasetKey) => void;
+    colors?: DatasetColorMap;
 }
 
 const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
     group,
     selected,
     onToggle,
+    colors,
 }) => {
     const parentRef = useRef<HTMLInputElement>(null);
 
@@ -74,12 +100,15 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
         }
     }, [isIndeterminate]);
 
+    // Priority: 1. Prop override -> 2. Group default color
+    const parentAccentColor = colors?.[group.parentKey] ?? group.accentColor;
+
     return (
         <fieldset
             style={{
                 padding: '10px',
                 margin: 0,
-                border: 'none'
+                border: 'none',
             }}
         >
             {/* Parent Checkbox */}
@@ -105,7 +134,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     style={{
                         width: '18px',
                         height: '18px',
-                        accentColor: group.accentColor,
+                        accentColor: parentAccentColor,
                         cursor: 'pointer',
                     }}
                 />
@@ -121,34 +150,42 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     paddingLeft: '28px',
                 }}
             >
-                {group.children.map((child) => (
-                    <label
-                        key={child.key}
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            cursor: 'pointer',
-                            fontSize: '15px',
-                            fontWeight: 500,
-                            color: '#374151',
-                        }}
-                    >
-                        <input
-                            type="checkbox"
-                            checked={selected[child.key]}
-                            aria-label={child.ariaLabel}
-                            onChange={() => onToggle(child.key)}
+                {group.children.map((child) => {
+                    // Priority: 1. Prop override -> 2. Child config color -> 3. Parent color
+                    const childAccentColor =
+                        colors?.[child.key] ??
+                        child.accentColor ??
+                        parentAccentColor;
+
+                    return (
+                        <label
+                            key={child.key}
                             style={{
-                                width: '16px',
-                                height: '16px',
-                                accentColor: group.accentColor,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px',
                                 cursor: 'pointer',
+                                fontSize: '15px',
+                                fontWeight: 500,
+                                color: '#374151',
                             }}
-                        />
-                        <span>{child.label}</span>
-                    </label>
-                ))}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={selected[child.key]}
+                                aria-label={child.ariaLabel}
+                                onChange={() => onToggle(child.key)}
+                                style={{
+                                    width: '16px',
+                                    height: '16px',
+                                    accentColor: childAccentColor,
+                                    cursor: 'pointer',
+                                }}
+                            />
+                            <span>{child.label}</span>
+                        </label>
+                    );
+                })}
             </div>
         </fieldset>
     );
@@ -158,6 +195,7 @@ export const DatasetFilters = ({
     selected,
     onToggle,
     title = 'Filters',
+    colors,
 }: DatasetFiltersProps) => {
     return (
         <div>
@@ -174,13 +212,14 @@ export const DatasetFilters = ({
                 {title}
             </div>
 
-            <div style={{display: 'flex'}}>
+            <div style={{ display: 'flex' }}>
                 {filterGroups.map((group) => (
                     <NestedCheckboxGroup
                         key={group.parentKey}
                         group={group}
                         selected={selected}
                         onToggle={onToggle}
+                        colors={colors}
                     />
                 ))}
             </div>

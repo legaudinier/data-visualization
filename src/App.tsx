@@ -228,7 +228,7 @@ function App() {
                     color: bColor,
                   }}
                 >
-                  B-M: {allDataBM.length}
+                  Feed: {allDataBM.length}
                 </li>
                 <li
                   aria-label={`B H: ${allDataBH.length} events`}
@@ -240,7 +240,7 @@ function App() {
                     color: bColorH,
                   }}
                 >
-                  B-H: {allDataBH.length}
+                  Feed: {allDataBH.length}
                 </li>
                 <li
                   aria-label={`P M: ${allDataPM.length} events`}
@@ -252,7 +252,7 @@ function App() {
                     color: pColor,
                   }}
                 >
-                  P-M: {allDataPM.length}
+                  Pump: {allDataPM.length}
                 </li>
                 <li
                   aria-label={`P H: ${allDataPH.length} events`}
@@ -264,7 +264,7 @@ function App() {
                     color: pColorH,
                   }}
                 >
-                  P-H: {allDataPH.length}
+                  Pump: {allDataPH.length}
                 </li>
               </ul>
             </div>
@@ -367,7 +367,6 @@ function App() {
           </section>
         </div>
       </header>
-
 
       {/* Main Content Area: Interactive Chart Grid */}
       <main
