@@ -146,15 +146,8 @@ function App() {
       >
         {filterAnnouncement}
       </div>
-
       {/* Page Header & Controls */}
-      <header
-        style={{
-          margin: '0 auto 24px auto',
-          padding: '24px 28px',
-          backgroundColor: '#ffffff',
-        }}
-      >
+      <header className="page-header">
         <div
           style={{
             display: 'flex',
@@ -176,35 +169,20 @@ function App() {
           </h1>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '16px',
-            alignItems: 'stretch',
-          }}
-        >
+        <div className="header-controls-row">
           <DatasetFilters
             selected={selectedFilters}
             onToggle={handleToggle}
             title="Filters"
           />
 
-          {/* Summary KPI Region */}
+          {/* Dataset Summary Region */}
           <section
             aria-label="Dataset Summary Metrics"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-            }}
+            className="header-summary-section"
           >
             {/* Total Events */}
-            <div
-              style={{
-                padding: '0px 20px',
-                borderLeft: '1px solid #64748b',
-              }}
-            >
+            <div className="header-metric-card">
               <h2
                 style={{
                   margin: '0 0 6px 0',
@@ -292,14 +270,7 @@ function App() {
             </div>
 
             {/* Total Duration */}
-            <div
-              style={{
-                padding: '0px 20px',
-                borderLeft: '1px solid #64748b',
-                borderRight: '1px solid #64748b',
-                minHeight: '120px',
-              }}
-            >
+            <div className="header-metric-card header-metric-card--bordered-both">
               <h2
                 style={{
                   margin: '0 0 6px 0',
@@ -364,12 +335,7 @@ function App() {
             </div>
 
             {/* Total Amount */}
-            <div
-              style={{
-                padding: '0px 20px',
-                minHeight: '120px',
-              }}
-            >
+            <div className="header-metric-card--last">
               <h2
                 style={{
                   margin: '0 0 6px 0',
@@ -401,6 +367,7 @@ function App() {
           </section>
         </div>
       </header>
+
 
       {/* Main Content Area: Interactive Chart Grid */}
       <main

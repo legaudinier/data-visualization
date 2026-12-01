@@ -9,19 +9,69 @@
     margin-bottom: 10px;
 }
 
-/* button:active,
-button:hover,
-.activeButton {
-    background-color: rgb(105, 74, 189);
-    color: white;
-    border-radius: 10px;
-    font-weight: bold;
-    padding: 10px;
-    margin-right: 10px;
-    margin-bottom: 10px;
-} */
-
 .svgContainer:hover {
     cursor: 'pointer';
     background: #f9f9f9;
+}
+/* Desktop Header Layout (Default) */
+.page-header {
+  margin: 0 auto 24px auto;
+  padding: 24px 28px;
+  background-color: #ffffff;
+}
+
+.header-controls-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.header-summary-section {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.header-metric-card {
+  padding: 0 20px;
+  border-left: 1px solid #64748b;
+}
+
+.header-metric-card--bordered-both {
+  border-right: 1px solid #64748b;
+  min-height: 120px;
+}
+
+.header-metric-card--last {
+  padding: 0 20px;
+  min-height: 120px;
+}
+
+/* Mobile & Tablet: Stack Header in a Column */
+@media (max-width: 900px) {
+  .page-header {
+    padding: 16px 20px;
+  }
+
+  .header-controls-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .header-summary-section {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header-metric-card,
+  .header-metric-card--bordered-both,
+  .header-metric-card--last {
+    padding: 16px 0 0 0;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #64748b;
+    min-height: auto;
+  }
 }

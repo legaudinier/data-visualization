@@ -167,7 +167,7 @@ export const DatasetFilters = ({
                     fontWeight: '600',
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
-                    color: 'rgb(100, 116, 139)',
+                    color: 'rgb(71, 85, 105)',
                     marginBottom: '6px',
                 }}
             >
