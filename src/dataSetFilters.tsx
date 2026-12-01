@@ -31,40 +31,40 @@ interface FilterGroup {
 const filterGroups: FilterGroup[] = [
     {
         parentKey: 'M',
-        parentLabel: 'Matilda',
+        parentLabel: 'M',
         parentAriaLabel: 'Dataset M (All)',
         accentColor: allColor,
         children: [
             {
                 key: 'M_b',
                 label: 'Feed',
-                ariaLabel: 'Dataset Matilda Feed',
+                ariaLabel: 'Dataset M Feed',
                 accentColor: bColor
             },
             {
                 key: 'M_p',
                 label: 'Pump',
-                ariaLabel: 'Dataset Matilda Pump',
+                ariaLabel: 'Dataset M Pump',
                 accentColor: pColor, // Optional: specify a distinct child color
             },
         ],
     },
     {
         parentKey: 'H',
-        parentLabel: 'Hugo',
+        parentLabel: 'H',
         parentAriaLabel: 'Dataset H (All)',
         accentColor: allColor,
         children: [
             {
                 key: 'H_b',
                 label: 'Feed',
-                ariaLabel: 'Dataset Hugo Feed',
+                ariaLabel: 'Dataset H Feed',
                 accentColor: bColorH,
             },
             {
                 key: 'H_p',
                 label: 'Pump',
-                ariaLabel: 'Dataset Hugo Pump',
+                ariaLabel: 'Dataset H Pump',
                 accentColor: pColorH,
             },
         ],

@@ -444,8 +444,10 @@ function App() {
         >
           <div aria-hidden="true">
             <BubblePlot
-              dataToggleM={selectedFilters.M}
-              dataToggleH={selectedFilters.H}
+              dataBM={activeDataBM}
+              dataPM={activeDataPM}
+              dataBH={activeDataBH}
+              dataPH={activeDataPH}
               width={375}
               height={300}
               hideData={true}
@@ -619,8 +621,10 @@ function App() {
           <BubblePlot
             width={10000}
             height={500}
-            dataToggleM={selectedFilters.M}
-            dataToggleH={selectedFilters.H}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
             hideData={false}
           />
         )}

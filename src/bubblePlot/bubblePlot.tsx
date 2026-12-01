@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as d3 from "d3";
-import { resultBM, bColor, resultBH, bColorH } from "../dataTools";
+import {
+    resultBM,
+    resultPM,
+    resultBH,
+    resultPH,
+    pColorH,
+    bColorH,
+    bColor,
+    pColor
+} from "../dataTools";
 
 const MARGIN = { top: 30, right: 0, bottom: 50, left: 100 }
 
@@ -8,21 +17,37 @@ type BubblePlotProps = {
     width: number;
     height: number;
     hideData: boolean;
-    dataToggleM: boolean;
-    dataToggleH: boolean
+    dataBM: any
+    dataPM: any
+    dataBH: any
+    dataPH: any
 };
 
-export const BubblePlot = ({ width, height, hideData, dataToggleM, dataToggleH }: BubblePlotProps) => {
-
+export const BubblePlot = ({
+    width,
+    height,
+    hideData,
+    dataBM,
+    dataPM,
+    dataBH,
+    dataPH
+}: BubblePlotProps) => {
     const BUBBLE_MIN_SIZE = hideData ? 5 : 1;
     const BUBBLE_MAX_SIZE = hideData ? 10 : 50;
     const axesRef = useRef(null);
     const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
 
-    const data = dataToggleM ? resultBM : []
-    const dataH = dataToggleH ? resultBH : []
-    const activeData = [...data, ...dataH];
+    const consolidatedDataMB = dataBM?.length > 0 ? resultBM : []
+    const consolidatedDataMP = dataPM?.length > 0 ? resultPM : []
+    const consolidatedDataHB = dataBH?.length > 0 ? resultBH : []
+    const consolidatedDataHP = dataPH?.length > 0 ? resultPH : []
+
+    const activeData =
+        [...consolidatedDataHB,
+        ...consolidatedDataHP,
+        ...consolidatedDataMB,
+        ...consolidatedDataMP];
 
     // Scales
     const yScale = useMemo(() => {
@@ -70,14 +95,14 @@ export const BubblePlot = ({ width, height, hideData, dataToggleM, dataToggleH }
     }, [xScale, yScale, boundsHeight, boundsWidth]);
 
     // Build the shapes
-    const allShapesBuilder = (data: any, color: string) => {
+    const allShapesBuilder = (data: any, color: string, totalsKey: string) => {
         return data.map((d: any, i: number) => {
             return (
                 <circle
                     key={i}
-                    r={sizeScale(d.totals / 60)}
+                    r={sizeScale(d[totalsKey] / 60)}
                     cx={xScale(d.date)}
-                    cy={yScale(d.totals / 60)}
+                    cy={yScale(d[totalsKey] / 60)}
                     opacity={1}
                     stroke={color}
                     fill={color}
@@ -87,8 +112,13 @@ export const BubblePlot = ({ width, height, hideData, dataToggleM, dataToggleH }
             );
         });
     }
-    const allShapes = allShapesBuilder(data, bColor)
-    const allShapesH = allShapesBuilder(dataH, bColorH)
+    const allShapesMB = allShapesBuilder(consolidatedDataMB, bColor, 'totals')
+    const allShapesMP = allShapesBuilder(consolidatedDataMP, pColor, 'pTotals')
+    const allShapesHB = allShapesBuilder(consolidatedDataHB, bColorH, 'totals')
+    const allShapesHP = allShapesBuilder(consolidatedDataHP, pColorH, 'pTotals')
+
+
+    console.log('allShapesMP', consolidatedDataMP)
 
     return (
         <div>
@@ -98,8 +128,10 @@ export const BubblePlot = ({ width, height, hideData, dataToggleM, dataToggleH }
                     height={boundsHeight}
                     transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
                 >
-                    {allShapes}
-                    {allShapesH}
+                    {allShapesMB}
+                    {allShapesMP}
+                    {allShapesHB}
+                    {allShapesHP}
                 </g>
                 <g
                     width={boundsWidth}
