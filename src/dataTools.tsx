@@ -36,7 +36,7 @@ const calculateAllTotals = (data: any[], dataSet: string) => {
 
         // If the category does not exist in our accumulator, initialize it
         if (!accumulator[key]) {
-            accumulator[key] = { date: key, totals: 0, event: currentItem.event };
+            accumulator[key] = { totals: 0, event: currentItem.event };
         }
 
         // Sum the amount into the existing category group
@@ -45,7 +45,6 @@ const calculateAllTotals = (data: any[], dataSet: string) => {
         return accumulator;
     }, {});
 };
-
 const allTotalsM = calculateAllTotals(allDataSets, 'M');
 const allTotalsH = calculateAllTotals(allDataSets, 'H');
 

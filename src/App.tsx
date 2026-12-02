@@ -63,8 +63,11 @@ function App() {
     (allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60 / 60 / 24
   ).toFixed(2);
 
-  const bDurationDays = (allTotalsArrayM[1].totals / 60 / 60 / 24).toFixed(2);
-  const pDurationDays = (allTotalsArrayM[0].totals / 60 / 60 / 24).toFixed(2);
+  const mTotalsB = allTotalsArrayM.find((item) => item.event === 'B');
+  const mTotalsP = allTotalsArrayM.find((item) => item.event === 'P');
+  const MBDurationDays = (mTotalsB?.totals / 60 / 60 / 24).toFixed(2);
+  const MPDurationDays = (mTotalsP?.totals / 60 / 60 / 24).toFixed(2);
+
 
   const handleOpenChart = (
     chartKey: string,
@@ -318,7 +321,7 @@ function App() {
                 }}
               >
                 <li
-                  aria-label={`B: ${bDurationDays} days`}
+                  aria-label={`B: ${MBDurationDays} days`}
                   style={{
                     padding: '3px 8px',
                     borderRadius: '6px',
@@ -327,10 +330,10 @@ function App() {
                     color: bColor,
                   }}
                 >
-                  B: {bDurationDays}d
+                  Feed: {MBDurationDays}d
                 </li>
                 <li
-                  aria-label={`P: ${pDurationDays} days`}
+                  aria-label={`P: ${MPDurationDays} days`}
                   style={{
                     padding: '3px 8px',
                     borderRadius: '6px',
@@ -339,7 +342,7 @@ function App() {
                     color: pColor,
                   }}
                 >
-                  P: {pDurationDays}d
+                  Pump: {MPDurationDays}d
                 </li>
               </ul>
             </div>
