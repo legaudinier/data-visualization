@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as d3 from "d3";
 import {
-    resultBM,
-    resultPM,
-    resultBH,
-    resultPH,
     pColorH,
     bColorH,
     bColor,
