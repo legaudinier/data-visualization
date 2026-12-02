@@ -3,11 +3,7 @@ import {
     bColor,
     pColor,
     bColorH,
-    pColorH,
-    combinedMapBM,
-    combinedMapBH,
-    combinedMapPM,
-    combinedMapPH,
+    pColorH
 } from '../dataTools';
 
 const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
@@ -31,12 +27,7 @@ export const BarChart = ({
     dataBH,
     dataPH,
 }: BarplotProps) => {
-    const resultBM = dataBM.length > 0 ? Object.values(combinedMapBM) : [];
-    const resultPM = dataPM.length > 0 ? Object.values(combinedMapPM) : [];
-    const resultBH = dataBH.length > 0 ? Object.values(combinedMapBH) : [];
-    const resultPH = dataPH.length > 0 ? Object.values(combinedMapPH) : [];
-
-    const activeData = [...resultBH, ...resultPH, ...resultBM, ...resultPM];
+    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
     const dateGroups = Array.from(new Set(activeData.map((d: any) => d.date)))
         .sort((a, b) => Number(a) - Number(b));
 
@@ -53,10 +44,10 @@ export const BarChart = ({
 
     // 4 independent slots in fixed order: BM -> PM -> BH -> PH
     const activeSlots = [
-        ...(resultBM.length > 0 ? ['BM'] : []),
-        ...(resultPM.length > 0 ? ['PM'] : []),
-        ...(resultBH.length > 0 ? ['BH'] : []),
-        ...(resultPH.length > 0 ? ['PH'] : []),
+        ...(dataBM.length > 0 ? ['BM'] : []),
+        ...(dataPM.length > 0 ? ['PM'] : []),
+        ...(dataBH.length > 0 ? ['BH'] : []),
+        ...(dataPH.length > 0 ? ['PH'] : []),
     ];
 
     const xSubgroup = d3
@@ -118,10 +109,10 @@ export const BarChart = ({
         );
     };
 
-    const bmByDate = new Map(resultBM.map((d: any) => [d.date, d]));
-    const pmByDate = new Map(resultPM.map((d: any) => [d.date, d]));
-    const bhByDate = new Map(resultBH.map((d: any) => [d.date, d]));
-    const phByDate = new Map(resultPH.map((d: any) => [d.date, d]));
+    const bmByDate = new Map(dataBM.map((d: any) => [d.date, d]));
+    const pmByDate = new Map(dataPM.map((d: any) => [d.date, d]));
+    const bhByDate = new Map(dataBH.map((d: any) => [d.date, d]));
+    const phByDate = new Map(dataPH.map((d: any) => [d.date, d]));
 
     const allShapes = dateGroups.map((date: any) => {
         const x = xScale(date);

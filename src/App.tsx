@@ -438,10 +438,10 @@ function App() {
         >
           <div aria-hidden="true">
             <BarChart
-              dataBM={activeDataBM}
-              dataPM={activeDataPM}
-              dataBH={activeDataBH}
-              dataPH={activeDataPH}
+              dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
+              dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
+              dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
+              dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
               width={375}
               height={300}
               hideData={true}
@@ -586,10 +586,10 @@ function App() {
         )}
         {active === 'totals' && (
           <BarChart
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
+            dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
+            dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
+            dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
+            dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
             width={20000}
             height={500}
             hideData={false}

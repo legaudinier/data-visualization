@@ -33,12 +33,7 @@ export const BubblePlot = ({
     const axesRef = useRef(null);
     const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
-
-    const activeData =
-        [...dataBM,
-        ...dataPM,
-        ...dataBH,
-        ...dataPH];
+    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
 
     // Scales
     const yScale = useMemo(() => {

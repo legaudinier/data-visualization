@@ -39,12 +39,7 @@ export const LineChart = ({
     const dateTicks: number[] = [];
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
-    const activeData =
-        [...dataBM,
-        ...dataPM,
-        ...dataBH,
-        ...dataPH];
-
+    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
 
     if (hideToolTip) {
         for (let i = 0; i <= 700; i += 100) {
