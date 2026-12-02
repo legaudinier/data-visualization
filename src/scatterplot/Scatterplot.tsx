@@ -32,18 +32,7 @@ export const Scatterplot = ({
     const boundsWidth: any = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
     const [hovered, setHovered] = useState<InteractionData | null>(null);
-
-    const consolidatedDataMB = dataBM?.length > 0 ? dataBM : []
-    const consolidatedDataMP = dataPM?.length > 0 ? dataPM : []
-    const consolidatedDataHB = dataBH?.length > 0 ? dataBH : []
-    const consolidatedDataHP = dataPH?.length > 0 ? dataPH : []
-
-    const activeData =
-        [...consolidatedDataHB,
-        ...consolidatedDataHP,
-        ...consolidatedDataMB,
-        ...consolidatedDataMP];
-
+    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
     const [min, max] = d3.extent(activeData, (d) => d.date);
 
     // Scales
