@@ -13,9 +13,9 @@ export const modalTitles: Record<ChartType, string> = {
 };
 
 export const bColor = '#672be0'
-export const pColor = '#52b1e8'
-export const pColorH = '#fda532'
-export const bColorH = '#d84832'
+export const pColor = '#004973'
+export const pColorH = '#ff9a17'
+export const bColorH = '#e62103'
 export const allColor = '#0b7028'
 
 const filterData = (data: any, eventName: string, dataSet: string) => {
@@ -40,7 +40,7 @@ const calculateAllTotals = (data: any[], dataSet: string) => {
         }
 
         // Sum the amount into the existing category group
-        accumulator[key].totals += currentItem.totals;
+        accumulator[key].totals += Number(currentItem.totals);
 
         return accumulator;
     }, {});
@@ -95,23 +95,7 @@ export const resultPM = Object.values(combinedMapPM);
 export const resultBH = Object.values(combinedMapBH);
 export const resultPH = Object.values(combinedMapPH);
 
-// Combine both resultB and resultP based on their similar date values
-// This is for the line chart and bar chart
-export const combinedResultsM = Object.values(
-    [...resultBM as any, ...resultPM as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
 
-export const combinedResultsH = Object.values(
-    [...resultBH as any, ...resultPH as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
 
 export const combinedResultsBM = Object.values(
     [...resultBM as any].reduce((acc: any, current: any) => {

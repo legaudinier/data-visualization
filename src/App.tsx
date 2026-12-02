@@ -11,6 +11,7 @@ import {
   allDataBH,
   allDataPH,
   allTotalsArrayM,
+  allTotalsArrayH,
   bColor,
   bColorH,
   pColor,
@@ -59,15 +60,19 @@ function App() {
   const totalEventsCount =
     allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length;
 
-  const totalDurationDays = (
-    (allTotalsArrayM[0].totals + allTotalsArrayM[1].totals) / 60 / 60 / 24
-  ).toFixed(2);
+  const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
 
-  const mTotalsB = allTotalsArrayM.find((item) => item.event === 'B');
-  const mTotalsP = allTotalsArrayM.find((item) => item.event === 'P');
-  const MBDurationDays = (mTotalsB?.totals / 60 / 60 / 24).toFixed(2);
-  const MPDurationDays = (mTotalsP?.totals / 60 / 60 / 24).toFixed(2);
+  const getDays = (arr: any, event: string) => {
+    const totals = arr.find((item: any) => item.event === event)?.totals ?? 0;
+    return Number((totals / SECONDS_PER_DAY).toFixed(0));
+  };
 
+  const MBDurationDays = getDays(allTotalsArrayM, 'B');
+  const MPDurationDays = getDays(allTotalsArrayM, 'P');
+  const HBDurationDays = getDays(allTotalsArrayH, 'B');
+  const HPDurationDays = getDays(allTotalsArrayH, 'P');
+
+  const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
 
   const handleOpenChart = (
     chartKey: string,
@@ -244,18 +249,6 @@ function App() {
                   Feed: {allDataBM.length}
                 </li>
                 <li
-                  aria-label={`B H: ${allDataBH.length} events`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${bColorH}`,
-                    color: bColorH,
-                  }}
-                >
-                  Feed: {allDataBH.length}
-                </li>
-                <li
                   aria-label={`P M: ${allDataPM.length} events`}
                   style={{
                     padding: '3px 8px',
@@ -266,6 +259,18 @@ function App() {
                   }}
                 >
                   Pump: {allDataPM.length}
+                </li>
+                <li
+                  aria-label={`B H: ${allDataBH.length} events`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${bColorH}`,
+                    color: bColorH,
+                  }}
+                >
+                  Feed: {allDataBH.length}
                 </li>
                 <li
                   aria-label={`P H: ${allDataPH.length} events`}
@@ -283,7 +288,7 @@ function App() {
             </div>
 
             {/* Total Duration */}
-            <div className="header-metric-card header-metric-card--bordered-both">
+            <div className="header-metric-card">
               <h2
                 style={{
                   margin: '0 0 6px 0',
@@ -344,11 +349,37 @@ function App() {
                 >
                   Pump: {MPDurationDays}d
                 </li>
+                <li
+                  aria-label={`P: ${MPDurationDays} days`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${bColorH}`,
+                    color: bColorH,
+                  }}
+                >
+                  Feed: {HBDurationDays}d
+                </li>
+
+                <li
+                  aria-label={`P: ${MPDurationDays} days`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: `1px solid ${pColorH}`,
+                    color: pColorH,
+                  }}
+                >
+                  Pump: {HPDurationDays}d
+                </li>
+
               </ul>
             </div>
 
             {/* Total Amount */}
-            <div className="header-metric-card--last">
+            {/* <div className="header-metric-card--last">
               <h2
                 style={{
                   margin: '0 0 6px 0',
@@ -376,7 +407,7 @@ function App() {
                   </abbr>
                 </span>
               </p>
-            </div>
+            </div> */}
           </section>
         </div>
       </header>
