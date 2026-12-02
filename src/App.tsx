@@ -16,6 +16,10 @@ import {
   pColor,
   pColorH,
   allColor,
+  combinedResultsBM,
+  combinedResultsPM,
+  combinedResultsBH,
+  combinedResultsPH,
   modalTitles,
   type ChartType
 } from './dataTools';
@@ -409,10 +413,10 @@ function App() {
         >
           <div aria-hidden="true">
             <LineChart
-              dataBM={activeDataBM}
-              dataPM={activeDataPM}
-              dataBH={activeDataBH}
-              dataPH={activeDataPH}
+              dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
+              dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
+              dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
+              dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
               width={375}
               height={300}
               circleSize={1}
@@ -566,10 +570,10 @@ function App() {
         )}
         {active === 'p' && (
           <LineChart
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
+            dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
+            dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
+            dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
+            dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
             width={18000}
             height={500}
             circleSize={8}

@@ -6,11 +6,7 @@ import {
     bColor,
     pColor,
     bColorH,
-    pColorH,
-    combinedResultsBM,
-    combinedResultsPM,
-    combinedResultsBH,
-    combinedResultsPH
+    pColorH
 } from '../dataTools'
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
@@ -43,16 +39,11 @@ export const LineChart = ({
     const dateTicks: number[] = [];
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
-    const consolidatedDataMB = dataBM.length > 0 ? combinedResultsBM : []
-    const consolidatedDataMP = dataPM.length > 0 ? combinedResultsPM : []
-    const consolidatedDataHB = dataBH.length > 0 ? combinedResultsBH : []
-    const consolidatedDataHP = dataPH.length > 0 ? combinedResultsPH : []
-
     const activeData =
-        [...combinedResultsBM,
-        ...combinedResultsPM,
-        ...combinedResultsBH,
-        ...combinedResultsPH];
+        [...dataBM,
+        ...dataPM,
+        ...dataBH,
+        ...dataPH];
 
 
     if (hideToolTip) {
@@ -100,10 +91,10 @@ export const LineChart = ({
         .x((d) => xScale(d.date))
         .y((d) => yScale(d.totals / 60));
 
-    const linePath = lineBuilder(consolidatedDataMB);
-    const pLinePath = lineBuilder(consolidatedDataMP);
-    const linePathH = lineBuilder(consolidatedDataHB);
-    const pLinePathH = lineBuilder(consolidatedDataHP);
+    const linePath = lineBuilder(dataBM);
+    const pLinePath = lineBuilder(dataPM);
+    const linePathH = lineBuilder(dataBH);
+    const pLinePathH = lineBuilder(dataPH);
 
     const circleBuilder = (data: any, fillColor: string) => {
         return data.map((item: any) => {
@@ -172,10 +163,10 @@ export const LineChart = ({
                             fill="none"
                             strokeWidth={2}
                         />}
-                    {circleBuilder(consolidatedDataMB, bColor)}
-                    {circleBuilder(consolidatedDataMP, pColor)}
-                    {circleBuilder(consolidatedDataHB, bColorH)}
-                    {circleBuilder(consolidatedDataHP, pColorH)}
+                    {circleBuilder(dataBM, bColor)}
+                    {circleBuilder(dataPM, pColor)}
+                    {circleBuilder(dataBH, bColorH)}
+                    {circleBuilder(dataPH, pColorH)}
                 </g>
                 <g
                     width={boundsWidth}
