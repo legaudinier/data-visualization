@@ -38,16 +38,11 @@ export const BubblePlot = ({
     const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
 
-    const consolidatedDataMB = dataBM?.length > 0 ? resultBM : []
-    const consolidatedDataMP = dataPM?.length > 0 ? resultPM : []
-    const consolidatedDataHB = dataBH?.length > 0 ? resultBH : []
-    const consolidatedDataHP = dataPH?.length > 0 ? resultPH : []
-
     const activeData =
-        [...consolidatedDataHB,
-        ...consolidatedDataHP,
-        ...consolidatedDataMB,
-        ...consolidatedDataMP];
+        [...dataBM,
+        ...dataPM,
+        ...dataBH,
+        ...dataPH];
 
     // Scales
     const yScale = useMemo(() => {
@@ -120,10 +115,10 @@ export const BubblePlot = ({
                     height={boundsHeight}
                     transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
                 >
-                    {allShapesBuilder(consolidatedDataMB, bColor)}
-                    {allShapesBuilder(consolidatedDataMP, pColor)}
-                    {allShapesBuilder(consolidatedDataHB, bColorH)}
-                    {allShapesBuilder(consolidatedDataHP, pColorH)}
+                    {allShapesBuilder(dataBM, bColor)}
+                    {allShapesBuilder(dataPM, pColor)}
+                    {allShapesBuilder(dataBH, bColorH)}
+                    {allShapesBuilder(dataPH, pColorH)}
                 </g>
                 <g
                     width={boundsWidth}

@@ -21,6 +21,10 @@ import {
   combinedResultsBH,
   combinedResultsPH,
   modalTitles,
+  resultBM,
+  resultPM,
+  resultBH,
+  resultPH,
   type ChartType
 } from './dataTools';
 import { Modal } from './modal';
@@ -454,10 +458,10 @@ function App() {
         >
           <div aria-hidden="true">
             <BubblePlot
-              dataBM={activeDataBM}
-              dataPM={activeDataPM}
-              dataBH={activeDataBH}
-              dataPH={activeDataPH}
+              dataBM={activeDataBM?.length == 0 ? activeDataBM : resultBM}
+              dataPM={activeDataPM?.length == 0 ? activeDataPM : resultPM}
+              dataBH={activeDataBH?.length == 0 ? activeDataBH : resultBH}
+              dataPH={activeDataPH?.length == 0 ? activeDataPH : resultPH}
               width={375}
               height={300}
               hideData={true}
