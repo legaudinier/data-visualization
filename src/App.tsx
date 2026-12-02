@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react';
-import { Scatterplot } from "./scatterplot/Scatterplot";
-import { LineChart } from './lineChart/LineChart';
-import { BarChart } from "./barChart/barChart";
+import { Scatterplot } from "./charts//scatterplot/Scatterplot";
+import { LineChart } from './charts/lineChart/LineChart';
+import { BarChart } from "./charts//barChart/barChart";
 // import { PieChart } from './pieChart/pieChart';
-import { Heatmap } from './heatmap/Heatmap';
-import { BubblePlot } from './bubblePlot/bubblePlot';
+import { Heatmap } from './charts//heatmap/Heatmap';
+import { BubblePlot } from './charts//bubblePlot/bubblePlot';
 import {
   allDataBM,
   allDataPM,

@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import * as d3 from 'd3';
 import type { InteractionData } from '../tooltips/ScatterplotTooltip'
 import { LineChartTooltip } from '../tooltips/LineChartTooltip'
-import { bColor, pColor, bColorH, pColorH } from '../dataTools'
+import { bColor, pColor, bColorH, pColorH } from '../../dataTools'
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
 

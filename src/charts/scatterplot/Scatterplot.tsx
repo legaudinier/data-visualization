@@ -4,7 +4,7 @@ import { AxisBottom } from "./AxisBottom";
 import { useState } from "react";
 import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip'
 import type { InteractionData } from '../tooltips/ScatterplotTooltip'
-import { bColor, pColor, bColorH, pColorH } from '../dataTools'
+import { bColor, pColor, bColorH, pColorH } from '../../dataTools'
 
 const MARGIN = { top: 60, right: 60, bottom: 60, left: 60 };
 

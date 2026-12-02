@@ -9,7 +9,7 @@ import {
     HeatmapDataP,
     HeatmapDataBH,
     HeatmapDataPH
-} from "../dataTools";
+} from "../../dataTools";
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
 
 type HeatmapProps = {
