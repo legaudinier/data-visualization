@@ -51,23 +51,7 @@ const allTotalsH = calculateAllTotals(allDataSets, 'H');
 export const allTotalsArrayM: any[] = Object.values(allTotalsM);
 export const allTotalsArrayH: any[] = Object.values(allTotalsH);
 
-const combinedMapBCalculation = (data: any) => {
-    return data.reduce((accumulator: any, currentItem: any) => {
-        const key = currentItem.date;
-
-        // If the category does not exist in our accumulator, initialize it
-        if (!accumulator[key]) {
-            accumulator[key] = { date: key, totals: 0, event: currentItem.event };
-        }
-
-        // Sum the amount into the existing category group
-        accumulator[key].totals += currentItem.totals;
-
-        return accumulator;
-    }, {});
-}
-
-const combinedMapPCalculation = (data: any) => {
+const combinedMapCalculation = (data: any) => {
     return data.reduce((accumulator: any, currentItem: any) => {
         const key = currentItem.date;
 
@@ -84,10 +68,10 @@ const combinedMapPCalculation = (data: any) => {
 }
 
 // Combine all B and P events items and sum their values
-export const combinedMapBM = combinedMapBCalculation(allDataBM);
-export const combinedMapBH = combinedMapBCalculation(allDataBH)
-export const combinedMapPM = combinedMapPCalculation(allDataPM);
-export const combinedMapPH = combinedMapPCalculation(allDataPH);
+export const combinedMapBM = combinedMapCalculation(allDataBM);
+export const combinedMapBH = combinedMapCalculation(allDataBH)
+export const combinedMapPM = combinedMapCalculation(allDataPM);
+export const combinedMapPH = combinedMapCalculation(allDataPH);
 
 // Convert the grouped object values back into an array of objects
 export const resultBM = Object.values(combinedMapBM);
@@ -95,39 +79,20 @@ export const resultPM = Object.values(combinedMapPM);
 export const resultBH = Object.values(combinedMapBH);
 export const resultPH = Object.values(combinedMapPH);
 
+const combinedResults = (dataSet: any) => {
+    return Object.values(
+        [...dataSet as any].reduce((acc: any, current: any) => {
+            const key: any = current['date'];
+            acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
+            return acc;
+        }, {})
+    );
+}
 
-
-export const combinedResultsBM = Object.values(
-    [...resultBM as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
-
-export const combinedResultsPM = Object.values(
-    [...resultPM as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
-
-export const combinedResultsBH = Object.values(
-    [...resultBH as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
-
-export const combinedResultsPH = Object.values(
-    [...resultPH as any].reduce((acc: any, current: any) => {
-        const key: any = current['date'];
-        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-        return acc;
-    }, {})
-);
+export const combinedResultsBM = combinedResults(resultBM)
+export const combinedResultsPM = combinedResults(resultPM)
+export const combinedResultsBH = combinedResults(resultBH)
+export const combinedResultsPH = combinedResults(resultPH)
 
 const box = Array.from({ length: 35 }, (_, index) => index);
 
