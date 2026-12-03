@@ -135,7 +135,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                         width: '18px',
                         height: '18px',
                         accentColor: parentAccentColor,
-                        cursor: 'pointer',
+                        cursor: 'pointer'
                     }}
                 />
                 <span>{group.parentLabel}</span>
@@ -147,7 +147,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '8px',
-                    paddingLeft: '28px',
+                    paddingLeft: '28px'
                 }}
             >
                 {group.children.map((child) => {
@@ -179,7 +179,7 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                                     width: '16px',
                                     height: '16px',
                                     accentColor: childAccentColor,
-                                    cursor: 'pointer',
+                                    cursor: 'pointer'
                                 }}
                             />
                             <span>{child.label}</span>

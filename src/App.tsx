@@ -56,7 +56,7 @@ function App() {
   const activeDataPH = selectedFilters.H_p ? allDataPH : [];
 
   const totalEventsCount =
-    allDataBM.length + allDataPM.length + allDataBH.length + allDataPH.length;
+    activeDataBM.length + activeDataPM.length + activeDataBH.length + activeDataPH.length;
 
   const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
 
@@ -65,10 +65,10 @@ function App() {
     return Number((totals / SECONDS_PER_DAY).toFixed(0));
   };
 
-  const MBDurationDays = getDays(allTotalsArrayM, 'B');
-  const MPDurationDays = getDays(allTotalsArrayM, 'P');
-  const HBDurationDays = getDays(allTotalsArrayH, 'B');
-  const HPDurationDays = getDays(allTotalsArrayH, 'P');
+  const MBDurationDays = selectedFilters.M_b ? getDays(allTotalsArrayM, 'B') : 0;
+  const MPDurationDays = selectedFilters.M_p ? getDays(allTotalsArrayM, 'P') : 0;
+  const HBDurationDays = selectedFilters.H_b ? getDays(allTotalsArrayH, 'B') : 0;
+  const HPDurationDays = selectedFilters.H_p ? getDays(allTotalsArrayH, 'P') : 0;
 
   const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
 
@@ -132,6 +132,12 @@ function App() {
 
       return next;
     });
+  };
+
+  const badgeStyle = {
+    padding: '3px 8px',
+    borderRadius: '6px',
+    backgroundColor: '#ffffff',
   };
 
   // break up modal into its own component
@@ -229,8 +235,8 @@ function App() {
                   listStyle: 'none',
                   margin: 0,
                   padding: 0,
-                  display: 'flex',
-                  flexWrap: 'wrap',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
                   gap: '6px',
                   fontSize: '12px',
                   fontWeight: 600,
@@ -239,50 +245,42 @@ function App() {
                 <li
                   aria-label={`B M: ${allDataBM.length} events`}
                   style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${bColor}`,
+                    ...badgeStyle,
+                    border: selectedFilters.M_b ? `1px solid ${bColor}` : 'none',
                     color: bColor,
                   }}
                 >
-                  Feed: {allDataBM.length}
-                </li>
-                <li
-                  aria-label={`P M: ${allDataPM.length} events`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${pColor}`,
-                    color: pColor,
-                  }}
-                >
-                  Pump: {allDataPM.length}
+                  {selectedFilters.M_b && `Feed: ${allDataBM.length}`}
                 </li>
                 <li
                   aria-label={`B H: ${allDataBH.length} events`}
                   style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${bColorH}`,
+                    ...badgeStyle,
+                    border: selectedFilters.H_b ? `1px solid ${bColorH}` : 'none',
                     color: bColorH,
                   }}
                 >
-                  Feed: {allDataBH.length}
+                  {selectedFilters.H_b && `Feed: ${allDataBH.length}`}
+                </li>
+                <li
+                  aria-label={`P M: ${allDataPM.length} events`}
+                  style={{
+                    ...badgeStyle,
+                    border: selectedFilters.M_p ? `1px solid ${pColor}` : 'none',
+                    color: pColor,
+                  }}
+                >
+                  {selectedFilters.M_p && `Pump: ${allDataPM.length}`}
                 </li>
                 <li
                   aria-label={`P H: ${allDataPH.length} events`}
                   style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${pColorH}`,
+                    ...badgeStyle,
+                    border: selectedFilters.H_p ? `1px solid ${pColorH}` : 'none',
                     color: pColorH,
                   }}
                 >
-                  Pump: {allDataPH.length}
+                  {selectedFilters.H_p && `Pump: ${allDataPH.length}`}
                 </li>
               </ul>
             </div>
@@ -318,8 +316,8 @@ function App() {
                   listStyle: 'none',
                   margin: 0,
                   padding: 0,
-                  display: 'flex',
-                  flexWrap: 'wrap',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
                   gap: '6px',
                   fontSize: '12px',
                   fontWeight: 600,
@@ -331,48 +329,47 @@ function App() {
                     padding: '3px 8px',
                     borderRadius: '6px',
                     backgroundColor: '#ffffff',
-                    border: `1px solid ${bColor}`,
+                    border: selectedFilters.M_b ? `1px solid ${bColor}` : 'none',
                     color: bColor,
                   }}
                 >
-                  Feed: {MBDurationDays}d
+                  {selectedFilters.M_b && `Feed: ${MBDurationDays}d`}
                 </li>
                 <li
-                  aria-label={`P: ${MPDurationDays} days`}
+                  aria-label={`P: ${HBDurationDays} days`}
                   style={{
                     padding: '3px 8px',
                     borderRadius: '6px',
                     backgroundColor: '#ffffff',
-                    border: `1px solid ${pColor}`,
-                    color: pColor,
-                  }}
-                >
-                  Pump: {MPDurationDays}d
-                </li>
-                <li
-                  aria-label={`P: ${MPDurationDays} days`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: `1px solid ${bColorH}`,
+                    border: selectedFilters.H_b ? `1px solid ${bColorH}` : 'none',
                     color: bColorH,
                   }}
                 >
-                  Feed: {HBDurationDays}d
+                  {selectedFilters.H_b && `Feed: ${HBDurationDays}d`}
                 </li>
-
                 <li
                   aria-label={`P: ${MPDurationDays} days`}
                   style={{
                     padding: '3px 8px',
                     borderRadius: '6px',
                     backgroundColor: '#ffffff',
-                    border: `1px solid ${pColorH}`,
+                    border: selectedFilters.M_p ? `1px solid ${pColor}` : 'none',
+                    color: pColor,
+                  }}
+                >
+                  {selectedFilters.M_p && `Pump: ${MPDurationDays}d`}
+                </li>
+                <li
+                  aria-label={`P: ${HPDurationDays} days`}
+                  style={{
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    border: selectedFilters.H_p ? `1px solid ${pColorH}` : 'none',
                     color: pColorH,
                   }}
                 >
-                  Pump: {HPDurationDays}d
+                  {selectedFilters.H_p && `Pump: ${HPDurationDays}d`}
                 </li>
 
               </ul>
