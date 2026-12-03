@@ -28,7 +28,7 @@ import {
   resultPH,
   type ChartType
 } from './data/dataTools';
-import { Modal } from './modal';
+import { ChartModal } from './modal/chartModal'
 import './App.css';
 import DatasetFilters, {
   type DatasetFilterState,
@@ -36,7 +36,7 @@ import DatasetFilters, {
 } from './dataSetFilters';
 
 function App() {
-  const [active, setActive] = useState<string>('');
+  const [active, setActive] = useState<ChartType | ''>('');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -73,7 +73,7 @@ function App() {
   const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
 
   const handleOpenChart = (
-    chartKey: string,
+    chartKey: ChartType,
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
     lastTriggerRef.current = event.currentTarget;
@@ -504,7 +504,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('bHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.bHeatmap ?? 'B Heatmap M'} in full view`}
+            aria-label={`Expand ${modalTitles.bHeatmapM ?? 'B Heatmap M'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -525,7 +525,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('pHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.pHeatmap ?? 'P Heatmap M'} in full view`}
+            aria-label={`Expand ${modalTitles.pHeatmapM ?? 'P Heatmap M'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -546,7 +546,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('bHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.bHeatmap ?? 'B Heatmap H'} in full view`}
+            aria-label={`Expand ${modalTitles.bHeatmapH ?? 'B Heatmap H'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -567,7 +567,7 @@ function App() {
           <button
             type="button"
             onClick={(e) => handleOpenChart('pHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.pHeatmap ?? 'P Heatmap H'} in full view`}
+            aria-label={`Expand ${modalTitles.pHeatmapH ?? 'P Heatmap H'} in full view`}
             className="svgContainer"
             style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
           >
@@ -586,98 +586,16 @@ function App() {
       </main>
 
       {/* Expanded Chart Modal */}
-      <Modal
+      <ChartModal
+        activeChart={active}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        title={modalTitles[active as ChartType] ?? 'HeatMap - P Data'}
-      >
-        {active === 'scatterplot' && (
-          <Scatterplot
-            width={20000}
-            height={500}
-            circleSize={10}
-            hideToolTip={false}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
-          />
-        )}
-        {active === 'p' && (
-          <LineChart
-            dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
-            dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
-            dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
-            dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
-            width={18000}
-            height={500}
-            circleSize={8}
-            hideToolTip={false}
-          />
-        )}
-        {active === 'totals' && (
-          <BarChart
-            dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
-            dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
-            dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
-            dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
-            width={20000}
-            height={500}
-            hideData={false}
-          />
-        )}
-        {active === 'bHeatmapM' && (
-          <Heatmap
-            width={1000}
-            height={500}
-            hideTooltip={false}
-            dataToggleM={selectedFilters.M_b}
-            dataToggleH={false}
-            heatmapVersion={'b'}
-          />
-        )}
-        {active === 'pHeatmapM' && (
-          <Heatmap
-            width={1000}
-            height={500}
-            hideTooltip={false}
-            dataToggleM={selectedFilters.M_p}
-            dataToggleH={false}
-            heatmapVersion={'p'}
-          />
-        )}
-        {active === 'bHeatmapH' && (
-          <Heatmap
-            width={1000}
-            height={500}
-            hideTooltip={false}
-            dataToggleM={false}
-            dataToggleH={selectedFilters.H_b}
-            heatmapVersion={'b'}
-          />
-        )}
-        {active === 'pHeatmapH' && (
-          <Heatmap
-            width={1000}
-            height={500}
-            hideTooltip={false}
-            dataToggleM={false}
-            dataToggleH={selectedFilters.H_p}
-            heatmapVersion={'p'}
-          />
-        )}
-        {active === 'bubble' && (
-          <BubblePlot
-            width={10000}
-            height={500}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
-            hideData={false}
-          />
-        )}
-      </Modal>
+        selectedFilters={selectedFilters}
+        dataBM={activeDataBM}
+        dataPM={activeDataPM}
+        dataBH={activeDataBH}
+        dataPH={activeDataPH}
+      />
     </div>
   );
 }

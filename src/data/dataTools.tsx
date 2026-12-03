@@ -1,15 +1,17 @@
 import { allDataSets } from "./orderedData";
 
 export type ChartType =
-    'scatterplot' | 'p' | 'totals' | 'bHeatmap' | 'bubble' | 'pHeatmap';
+    'scatterplot' | 'p' | 'totals' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
 
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     p: 'Daily Line Plot',
     totals: 'Bar Chart Totals',
-    bHeatmap: 'HeatMap - B Data',
+    bHeatmapM: 'HeatMap - Feed Data',
+    pHeatmapM: 'HeatMap - Pump Data',
+    bHeatmapH: 'HeatMap - Feed Data',
+    pHeatmapH: 'HeatMap - Pump Data',
     bubble: 'Bubble Plot',
-    pHeatmap: 'HeatMap - P Data',
 };
 
 export const bColor = '#672be0'
