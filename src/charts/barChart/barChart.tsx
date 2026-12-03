@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { bColor, pColor, bColorH, pColorH } from '../../dataTools'
+import { bColor, pColor, bColorH, pColorH } from '../../data/dataTools'
 
 const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
 

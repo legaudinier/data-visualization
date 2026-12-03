@@ -27,7 +27,7 @@ import {
   resultBH,
   resultPH,
   type ChartType
-} from './dataTools';
+} from './data/dataTools';
 import { Modal } from './modal';
 import './App.css';
 import DatasetFilters, {
@@ -40,8 +40,6 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // need to just get all the data here, shouldn't load data twice, lots of multiple calls
 
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
@@ -135,6 +133,8 @@ function App() {
       return next;
     });
   };
+
+  // break up modal into its own component
 
   return (
     <div

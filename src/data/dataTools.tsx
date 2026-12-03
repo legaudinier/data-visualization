@@ -27,7 +27,7 @@ export const allDataPM = filterData(allDataSets, 'P', 'M');
 export const allDataBH = filterData(allDataSets, 'B', 'H');
 export const allDataPH = filterData(allDataSets, 'P', 'H')
 
-const calculateAllTotals = (data: any[], dataSet: string) => {
+const calculateEventTotals = (data: any[], dataSet: string) => {
     return data.reduce((accumulator: any, currentItem: any) => {
         if (currentItem.dataSet !== dataSet) {
             return accumulator;
@@ -45,13 +45,14 @@ const calculateAllTotals = (data: any[], dataSet: string) => {
         return accumulator;
     }, {});
 };
-const allTotalsM = calculateAllTotals(allDataSets, 'M');
-const allTotalsH = calculateAllTotals(allDataSets, 'H');
+
+const allTotalsM = calculateEventTotals(allDataSets, 'M');
+const allTotalsH = calculateEventTotals(allDataSets, 'H');
 
 export const allTotalsArrayM: any[] = Object.values(allTotalsM);
 export const allTotalsArrayH: any[] = Object.values(allTotalsH);
 
-const combinedMapCalculation = (data: any) => {
+const combinedDateCalculation = (data: any) => {
     return data.reduce((accumulator: any, currentItem: any) => {
         const key = currentItem.date;
 
@@ -68,10 +69,10 @@ const combinedMapCalculation = (data: any) => {
 }
 
 // Combine all B and P events items and sum their values
-export const combinedMapBM = combinedMapCalculation(allDataBM);
-export const combinedMapBH = combinedMapCalculation(allDataBH)
-export const combinedMapPM = combinedMapCalculation(allDataPM);
-export const combinedMapPH = combinedMapCalculation(allDataPH);
+export const combinedMapBM = combinedDateCalculation(allDataBM);
+export const combinedMapBH = combinedDateCalculation(allDataBH)
+export const combinedMapPM = combinedDateCalculation(allDataPM);
+export const combinedMapPH = combinedDateCalculation(allDataPH);
 
 // Convert the grouped object values back into an array of objects
 export const resultBM = Object.values(combinedMapBM);
