@@ -1,7 +1,5 @@
 import { useMemo } from "react";
 import type { ScaleLinear, ScaleTime } from "d3-scale";
-import { timeFormat } from "d3-time-format";
-
 type AxisBottomProps = {
     xScale: ScaleTime<number, number> | ScaleLinear<number, number>;
     pixelsPerTick: number;
@@ -9,7 +7,6 @@ type AxisBottomProps = {
 };
 
 const TICK_LENGTH = 10;
-const formatDate = timeFormat("%b %d");
 
 export const AxisBottom = ({
     xScale,
@@ -30,15 +27,11 @@ export const AxisBottom = ({
 
     return (
         <>
-            {/* Ticks and labels */}
             {ticks.map(({ value, xOffset }, i) => {
-                const label =
-                    value instanceof Date
-                        ? formatDate(value)
-                        : formatDate(new Date(value));
+                const numericValue = value instanceof Date ? value.getTime() : value;
 
                 return (
-                    <g key={`${String(value)}-${i}`} transform={`translate(${xOffset}, 0)`}>
+                    <g key={`${String(numericValue)}-${i}`} transform={`translate(${xOffset}, 0)`}>
                         <line
                             y1={TICK_LENGTH}
                             y2={-height - TICK_LENGTH}
@@ -54,7 +47,7 @@ export const AxisBottom = ({
                                 transform: "rotate(52deg) translateX(39px) translate(-5px, 10px)",
                             }}
                         >
-                            {label}
+                            {numericValue}
                         </text>
                     </g>
                 );

@@ -35,107 +35,122 @@ export function ChartModal({
     dataBH,
     dataPH,
 }: ChartModalProps) {
-    const title = activeChart
-        ? modalTitles[activeChart] ?? 'HeatMap - P Data'
-        : 'HeatMap - P Data';
+    const title = activeChart ? modalTitles[activeChart] ?? '' : '';
 
     // Use combinedResults when the respective dataset filter is active
     const lineAndBarData = {
-        dataBM: dataBM.length === 0 ? dataBM : combinedResultsBM,
-        dataPM: dataPM.length === 0 ? dataPM : combinedResultsPM,
-        dataBH: dataBH.length === 0 ? dataBH : combinedResultsBH,
-        dataPH: dataPH.length === 0 ? dataPH : combinedResultsPH,
+        dataBM: dataBM.length === 0 ? [] : dataBM,
+        dataPM: dataPM.length === 0 ? [] : dataPM,
+        dataBH: dataBH.length === 0 ? [] : dataBH,
+        dataPH: dataPH.length === 0 ? [] : dataPH,
+    };
+
+    const renderChart = () => {
+        switch (activeChart) {
+            case 'scatterplot':
+                return (
+                    <Scatterplot
+                        width={20000}
+                        height={500}
+                        circleSize={10}
+                        hideToolTip={false}
+                        dataBM={dataBM}
+                        dataPM={dataPM}
+                        dataBH={dataBH}
+                        dataPH={dataPH}
+                    />
+                );
+
+            case 'p':
+                return (
+                    <LineChart
+                        {...lineAndBarData}
+                        width={18000}
+                        height={500}
+                        circleSize={8}
+                        hideToolTip={false}
+                    />
+                );
+
+            case 'totals':
+                return (
+                    <BarChart
+                        {...lineAndBarData}
+                        width={20000}
+                        height={500}
+                        hideData={false}
+                    />
+                );
+
+            case 'bHeatmapM':
+                return (
+                    <Heatmap
+                        width={1000}
+                        height={500}
+                        hideTooltip={false}
+                        dataToggleM={selectedFilters.M_b}
+                        dataToggleH={false}
+                        heatmapVersion="b"
+                    />
+                );
+
+            case 'pHeatmapM':
+                return (
+                    <Heatmap
+                        width={1000}
+                        height={500}
+                        hideTooltip={false}
+                        dataToggleM={selectedFilters.M_p}
+                        dataToggleH={false}
+                        heatmapVersion="p"
+                    />
+                );
+
+            case 'bHeatmapH':
+                return (
+                    <Heatmap
+                        width={1000}
+                        height={500}
+                        hideTooltip={false}
+                        dataToggleM={false}
+                        dataToggleH={selectedFilters.H_b}
+                        heatmapVersion="b"
+                    />
+                );
+
+            case 'pHeatmapH':
+                return (
+                    <Heatmap
+                        width={1000}
+                        height={500}
+                        hideTooltip={false}
+                        dataToggleM={false}
+                        dataToggleH={selectedFilters.H_p}
+                        heatmapVersion="p"
+                    />
+                );
+
+            case 'bubble':
+                return (
+                    <BubblePlot
+                        width={10000}
+                        height={500}
+                        dataBM={dataBM}
+                        dataPM={dataPM}
+                        dataBH={dataBH}
+                        dataPH={dataPH}
+                        hideData={false}
+                    />
+                );
+
+            default:
+                return null;
+        }
     };
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={title}>
-            {activeChart === 'scatterplot' && (
-                <Scatterplot
-                    width={20000}
-                    height={500}
-                    circleSize={10}
-                    hideToolTip={false}
-                    dataBM={dataBM}
-                    dataPM={dataPM}
-                    dataBH={dataBH}
-                    dataPH={dataPH}
-                />
-            )}
-
-            {activeChart === 'p' && (
-                <LineChart
-                    {...lineAndBarData}
-                    width={18000}
-                    height={500}
-                    circleSize={8}
-                    hideToolTip={false}
-                />
-            )}
-
-            {activeChart === 'totals' && (
-                <BarChart
-                    {...lineAndBarData}
-                    width={20000}
-                    height={500}
-                    hideData={false}
-                />
-            )}
-
-            {activeChart === 'bHeatmapM' && (
-                <Heatmap
-                    width={1000}
-                    height={500}
-                    hideTooltip={false}
-                    dataToggleM={selectedFilters.M_b}
-                    dataToggleH={false}
-                    heatmapVersion="b"
-                />
-            )}
-
-            {activeChart === 'pHeatmapM' && (
-                <Heatmap
-                    width={1000}
-                    height={500}
-                    hideTooltip={false}
-                    dataToggleM={selectedFilters.M_p}
-                    dataToggleH={false}
-                    heatmapVersion="p"
-                />
-            )}
-
-            {activeChart === 'bHeatmapH' && (
-                <Heatmap
-                    width={1000}
-                    height={500}
-                    hideTooltip={false}
-                    dataToggleM={false}
-                    dataToggleH={selectedFilters.H_b}
-                    heatmapVersion="b"
-                />
-            )}
-
-            {activeChart === 'pHeatmapH' && (
-                <Heatmap
-                    width={1000}
-                    height={500}
-                    hideTooltip={false}
-                    dataToggleM={false}
-                    dataToggleH={selectedFilters.H_p}
-                    heatmapVersion="p"
-                />
-            )}
-
-            {activeChart === 'bubble' && (
-                <BubblePlot
-                    width={10000}
-                    height={500}
-                    dataBM={dataBM}
-                    dataPM={dataPM}
-                    dataBH={dataBH}
-                    dataPH={dataPH}
-                    hideData={false}
-                />
-            )}
+            {renderChart()}
         </Modal>
     );
 }
