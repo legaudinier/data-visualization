@@ -2,9 +2,9 @@ import * as d3 from "d3";
 import { AxisLeft } from "./AxisLeft";
 import { AxisBottom } from "./AxisBottom";
 import { useState } from "react";
-import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip'
-import type { InteractionData } from '../tooltips/ScatterplotTooltip'
-import { bColor, pColor, bColorH, pColorH } from '../../data/dataTools'
+import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip';
+import type { InteractionData } from '../tooltips/ScatterplotTooltip';
+import { bColor, pColor, bColorH, pColorH } from '../../data/dataTools';
 
 const MARGIN = { top: 60, right: 60, bottom: 60, left: 60 };
 
@@ -13,10 +13,10 @@ type ScatterplotProps = {
     height: number;
     circleSize: number;
     hideToolTip: boolean;
-    dataBM: any
-    dataPM: any
-    dataBH: any
-    dataPH: any
+    dataBM: any[];
+    dataPM: any[];
+    dataBH: any[];
+    dataPH: any[];
 };
 
 export const Scatterplot = ({
@@ -29,46 +29,46 @@ export const Scatterplot = ({
     dataBH,
     dataPH
 }: ScatterplotProps) => {
-    const boundsWidth: any = width - MARGIN.right - MARGIN.left;
+    const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
     const [hovered, setHovered] = useState<InteractionData | null>(null);
-    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
+
+    // Explicitly bind each dataset to its fixed color before merging
+    const activeData = [
+        ...dataBM.map((d) => ({ ...d, circleColor: bColor })),
+        ...dataPM.map((d) => ({ ...d, circleColor: pColor })),
+        ...dataBH.map((d) => ({ ...d, circleColor: bColorH })),
+        ...dataPH.map((d) => ({ ...d, circleColor: pColorH })),
+    ];
+
     const [min, max] = d3.extent(activeData, (d) => d.date);
 
     // Scales
     const yScale = d3.scaleLinear().domain([0, 24]).range([boundsHeight, 0]);
     const xScale: any = d3
-        .scaleLinear<Date>()
-        .domain([new Date(min), new Date(max)])
+        .scaleTime()
+        .domain([min ? new Date(min) : new Date(), max ? new Date(max) : new Date()])
         .range([0, boundsWidth]);
-
-    const allGroups = activeData.map((d) => String(d.event));
-    const colorScale = d3
-        .scaleOrdinal<string>()
-        .domain(allGroups)
-        .range([bColor, pColor]);
-
-    const colorScaleH = d3
-        .scaleOrdinal<string>()
-        .domain(allGroups)
-        .range([bColorH, pColorH]);
 
     // Build the shapes
     const allShapes = activeData.map((d, i) => {
+        const [hours, minutes] = d.time.split(':').map(Number);
+        const cx = xScale(new Date(d.date));
+        const cy = yScale(hours + minutes / 60);
+
         return (
-            // if its hovered, then change the color of the bubble
             <circle
-                key={i}
+                key={`${d.dataSet}-${d.event}-${d.date}-${d.time}-${i}`}
                 r={circleSize}
-                cx={xScale(d.date)}
-                cy={yScale(Number(d.time.split(':')[0]) + Number(d.time.split(':')[1] / 60))}
-                stroke={`${d.dataSet === 'M' ? colorScale(d.event) : colorScaleH(d.event)}`}
-                fill={`${d.dataSet === 'M' ? colorScale(d.event) : colorScaleH(d.event)}`}
+                cx={cx}
+                cy={cy}
+                stroke={d.circleColor}
+                fill={d.circleColor}
                 fillOpacity={0.7}
                 onMouseEnter={() =>
                     setHovered({
-                        xPos: xScale(d.date),
-                        yPos: yScale(Number(d.time.split(':')[0]) + Number(d.time.split(':')[1] / 60)),
+                        xPos: cx,
+                        yPos: cy,
                         name: d.event,
                         totals: d.totals,
                         date: d.date,
@@ -91,7 +91,7 @@ export const Scatterplot = ({
                     {/* Y axis */}
                     <AxisLeft yScale={yScale} pixelsPerTick={40} width={boundsWidth} />
 
-                    {/* X axis, use an additional translation to appear at the bottom */}
+                    {/* X axis */}
                     <g transform={`translate(0, ${boundsHeight})`}>
                         <AxisBottom
                             xScale={xScale}
@@ -106,7 +106,7 @@ export const Scatterplot = ({
             </svg>
 
             {/* Tooltip */}
-            {!hideToolTip &&
+            {!hideToolTip && (
                 <div
                     style={{
                         width: boundsWidth,
@@ -120,7 +120,8 @@ export const Scatterplot = ({
                     }}
                 >
                     <ScatterplotTooltip interactionData={hovered} />
-                </div>}
+                </div>
+            )}
         </div>
     );
 };

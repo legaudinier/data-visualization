@@ -5,8 +5,6 @@ export type OrderedDataType = {
     totals: number;
 };
 
-import rawDataAll from '../consolidatedData.json';
+import rawDataAll from './consolidatedData.json';
 
 export const allDataSets = rawDataAll as OrderedDataType[];
-
-
