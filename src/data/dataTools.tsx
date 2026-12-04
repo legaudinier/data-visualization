@@ -153,21 +153,24 @@ interface GridConfig {
     cols: number;
     rows: number;
     source: readonly (CombinedEntry | undefined)[];
-    startIndex?: number;
+}
+const rowValue = 31; // roughly 30 days in avmonth
+
+const getGridColsNumber = (data: any) => {
+    return Math.floor((data[data.length - 1].date) / rowValue) + 1;
 }
 
 function createHeatmapGrid({
     cols,
     rows,
     source,
-    startIndex = 0,
 }: GridConfig): HeatmapDataType {
     const grid: HeatmapDataType = [];
 
-    for (let x = 0; x < cols; x++) {
+    for (let x = 1; x < cols; x++) {
         for (let y = 0; y < rows; y++) {
             const index = grid.length;
-            const value = index >= startIndex ? (source[index]?.totals ?? 0) : 0;
+            const value = (source[index]?.totals ?? 0);
 
             grid.push({ x, y, value });
         }
@@ -177,27 +180,25 @@ function createHeatmapGrid({
 }
 
 export const HeatmapDataB = createHeatmapGrid({
-    cols: 22,
-    rows: 31,
+    cols: getGridColsNumber(resultBM),
+    rows: rowValue,
     source: combinedMapBM,
-    startIndex: 25,
 });
 
 export const HeatmapDataBH = createHeatmapGrid({
-    cols: 22,
-    rows: 31,
+    cols: getGridColsNumber(resultBH),
+    rows: rowValue,
     source: combinedMapBH,
 });
 
 export const HeatmapDataP = createHeatmapGrid({
-    cols: 12,
-    rows: 30,
+    cols: getGridColsNumber(resultPM),
+    rows: rowValue,
     source: combinedMapPM,
-    startIndex: 25,
 });
 
 export const HeatmapDataPH = createHeatmapGrid({
-    cols: 12,
-    rows: 30,
+    cols: getGridColsNumber(resultPH),
+    rows: rowValue,
     source: combinedMapPH,
 });
