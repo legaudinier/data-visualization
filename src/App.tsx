@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Scatterplot } from "./charts//scatterplot/Scatterplot";
 import { LineChart } from './charts/lineChart/LineChart';
 import { BarChart } from "./charts//barChart/barChart";
@@ -17,15 +17,8 @@ import {
   pColor,
   pColorH,
   allColor,
-  combinedResultsBM,
-  combinedResultsPM,
-  combinedResultsBH,
-  combinedResultsPH,
   modalTitles,
-  resultBM,
-  resultPM,
-  resultBH,
-  resultPH,
+  getDatasetsForChart,
   type ChartType
 } from './data/dataTools';
 import { ChartModal } from './modal/chartModal'
@@ -54,6 +47,27 @@ function App() {
   const activeDataPM = selectedFilters.M_p ? allDataPM : [];
   const activeDataBH = selectedFilters.H_b ? allDataBH : [];
   const activeDataPH = selectedFilters.H_p ? allDataPH : [];
+
+  const scatterPlotData = useMemo(
+    () => getDatasetsForChart('scatterplot', selectedFilters),
+    [selectedFilters]
+  );
+
+  const combinedData = useMemo(
+    () => getDatasetsForChart('p', selectedFilters),
+    [selectedFilters]
+  );
+
+  const bubbleData = useMemo(
+    () => getDatasetsForChart('bubble', selectedFilters),
+    [selectedFilters]
+  );
+
+
+  const modalDatasets = useMemo(
+    () => getDatasetsForChart(active, selectedFilters),
+    [active, selectedFilters]
+  );
 
   const totalEventsCount =
     activeDataBM.length + activeDataPM.length + activeDataBH.length + activeDataPH.length;
@@ -139,8 +153,6 @@ function App() {
     borderRadius: '6px',
     backgroundColor: '#ffffff',
   };
-
-  // break up modal into its own component
 
   return (
     <div
@@ -427,10 +439,7 @@ function App() {
         >
           <div aria-hidden="true">
             <Scatterplot
-              dataBM={activeDataBM}
-              dataPM={activeDataPM}
-              dataBH={activeDataBH}
-              dataPH={activeDataPH}
+              {...scatterPlotData}
               width={375}
               height={300}
               circleSize={1}
@@ -448,10 +457,7 @@ function App() {
         >
           <div aria-hidden="true">
             <LineChart
-              dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
-              dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
-              dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
-              dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
+              {...combinedData}
               width={375}
               height={300}
               circleSize={1}
@@ -469,10 +475,7 @@ function App() {
         >
           <div aria-hidden="true">
             <BarChart
-              dataBM={activeDataBM?.length == 0 ? activeDataBM : combinedResultsBM}
-              dataPM={activeDataPM?.length == 0 ? activeDataPM : combinedResultsPM}
-              dataBH={activeDataBH?.length == 0 ? activeDataBH : combinedResultsBH}
-              dataPH={activeDataPH?.length == 0 ? activeDataPH : combinedResultsPH}
+              {...combinedData}
               width={375}
               height={300}
               hideData={true}
@@ -489,10 +492,7 @@ function App() {
         >
           <div aria-hidden="true">
             <BubblePlot
-              dataBM={activeDataBM?.length == 0 ? activeDataBM : resultBM}
-              dataPM={activeDataPM?.length == 0 ? activeDataPM : resultPM}
-              dataBH={activeDataBH?.length == 0 ? activeDataBH : resultBH}
-              dataPH={activeDataPH?.length == 0 ? activeDataPH : resultPH}
+              {...bubbleData}
               width={375}
               height={300}
               hideData={true}
@@ -591,10 +591,7 @@ function App() {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         selectedFilters={selectedFilters}
-        dataBM={activeDataBM}
-        dataPM={activeDataPM}
-        dataBH={activeDataBH}
-        dataPH={activeDataPH}
+        {...modalDatasets}
       />
     </div>
   );

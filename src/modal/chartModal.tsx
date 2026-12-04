@@ -3,14 +3,7 @@ import { LineChart } from '../charts/lineChart/LineChart';
 import { BarChart } from '../charts/barChart/barChart';
 import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
-import {
-    combinedResultsBM,
-    combinedResultsPM,
-    combinedResultsBH,
-    combinedResultsPH,
-    modalTitles,
-    type ChartType,
-} from '../data/dataTools';
+import { modalTitles, type ChartType } from '../data/dataTools';
 import { Modal } from './modal';
 import type { DatasetFilterState } from '../dataSetFilters';
 
@@ -19,10 +12,10 @@ export interface ChartModalProps {
     isOpen: boolean;
     onClose: () => void;
     selectedFilters: DatasetFilterState;
-    dataBM: typeof combinedResultsBM;
-    dataPM: typeof combinedResultsPM;
-    dataBH: typeof combinedResultsBH;
-    dataPH: typeof combinedResultsPH;
+    dataBM: any;
+    dataPM: any;
+    dataBH: any;
+    dataPH: any;
 }
 
 export function ChartModal({
@@ -35,36 +28,30 @@ export function ChartModal({
     dataBH,
     dataPH,
 }: ChartModalProps) {
-    const title = activeChart ? modalTitles[activeChart] ?? '' : '';
+    if (!isOpen) {
+        return null;
+    }
 
-    // Use combinedResults when the respective dataset filter is active
-    const lineAndBarData = {
-        dataBM: dataBM.length === 0 ? [] : dataBM,
-        dataPM: dataPM.length === 0 ? [] : dataPM,
-        dataBH: dataBH.length === 0 ? [] : dataBH,
-        dataPH: dataPH.length === 0 ? [] : dataPH,
-    };
+    const title = activeChart ? modalTitles[activeChart] ?? '' : '';
+    const datasets = { dataBM, dataPM, dataBH, dataPH };
 
     const renderChart = () => {
         switch (activeChart) {
             case 'scatterplot':
                 return (
                     <Scatterplot
+                        {...datasets}
                         width={20000}
                         height={500}
                         circleSize={10}
                         hideToolTip={false}
-                        dataBM={dataBM}
-                        dataPM={dataPM}
-                        dataBH={dataBH}
-                        dataPH={dataPH}
                     />
                 );
 
             case 'p':
                 return (
                     <LineChart
-                        {...lineAndBarData}
+                        {...datasets}
                         width={18000}
                         height={500}
                         circleSize={8}
@@ -75,7 +62,7 @@ export function ChartModal({
             case 'totals':
                 return (
                     <BarChart
-                        {...lineAndBarData}
+                        {...datasets}
                         width={20000}
                         height={500}
                         hideData={false}
@@ -133,12 +120,9 @@ export function ChartModal({
             case 'bubble':
                 return (
                     <BubblePlot
+                        {...datasets}
                         width={10000}
                         height={500}
-                        dataBM={dataBM}
-                        dataPM={dataPM}
-                        dataBH={dataBH}
-                        dataPH={dataPH}
                         hideData={false}
                     />
                 );

@@ -36,7 +36,7 @@ export const ScatterplotTooltip = ({ interactionData }: TooltipProps) => {
             }}
         >
             <div>
-                Event: {interactionData?.name}
+                Event: {interactionData?.name === 'B' ? 'Feed' : 'Pump'}
                 <br />
                 Time: {convertTime(interactionData.time)}
                 <br />

@@ -1,4 +1,5 @@
 import { allDataSets } from "./orderedData";
+import type { DatasetFilterState } from '../dataSetFilters';
 
 export type ChartType =
     'scatterplot' | 'p' | 'totals' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
@@ -96,6 +97,46 @@ export const combinedResultsBM = combinedResults(resultBM)
 export const combinedResultsPM = combinedResults(resultPM)
 export const combinedResultsBH = combinedResults(resultBH)
 export const combinedResultsPH = combinedResults(resultPH)
+
+
+export function getDatasetsForChart(
+    chartKey: ChartType | '',
+    selectedFilters: DatasetFilterState
+) {
+    switch (chartKey) {
+        case 'p':
+        case 'totals':
+            return {
+                dataBM: selectedFilters.M_b ? combinedResultsBM : [],
+                dataPM: selectedFilters.M_p ? combinedResultsPM : [],
+                dataBH: selectedFilters.H_b ? combinedResultsBH : [],
+                dataPH: selectedFilters.H_p ? combinedResultsPH : [],
+            };
+
+        case 'scatterplot':
+            return {
+                dataBM: selectedFilters.M_b ? allDataBM : [],
+                dataPM: selectedFilters.M_p ? allDataPM : [],
+                dataBH: selectedFilters.H_b ? allDataBH : [],
+                dataPH: selectedFilters.H_p ? allDataPH : [],
+            };
+        case 'bubble':
+            return {
+                dataBM: selectedFilters.M_b ? resultBM : [],
+                dataPM: selectedFilters.M_p ? resultPM : [],
+                dataBH: selectedFilters.H_b ? resultBH : [],
+                dataPH: selectedFilters.H_p ? resultPH : [],
+            };
+        default:
+            return {
+                dataBM: [],
+                dataPM: [],
+                dataBH: [],
+                dataPH: [],
+            };
+    }
+}
+
 
 const box = Array.from({ length: 35 }, (_, index) => index);
 
