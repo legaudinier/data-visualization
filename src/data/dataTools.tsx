@@ -137,79 +137,67 @@ export function getDatasetsForChart(
     }
 }
 
+export interface HeatmapCell {
+    x: number;
+    y: number;
+    value: number;
+}
 
-const box = Array.from({ length: 35 }, (_, index) => index);
+export type HeatmapDataType = HeatmapCell[];
 
-type HeatmapDataType = { x: any; y: any; value: number }[];
+interface CombinedEntry {
+    totals?: number;
+}
 
-let HeatmapDataB: HeatmapDataType = [];
+interface GridConfig {
+    cols: number;
+    rows: number;
+    source: readonly (CombinedEntry | undefined)[];
+    startIndex?: number;
+}
 
-for (let x = 0; x < 22; x++) {
-    for (let y = 0; y < 31; y++) {
-        HeatmapDataB.push({
-            x: box[x],
-            y: box[y],
-            value: 0,
-        });
+function createHeatmapGrid({
+    cols,
+    rows,
+    source,
+    startIndex = 0,
+}: GridConfig): HeatmapDataType {
+    const grid: HeatmapDataType = [];
+
+    for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+            const index = grid.length;
+            const value = index >= startIndex ? (source[index]?.totals ?? 0) : 0;
+
+            grid.push({ x, y, value });
+        }
     }
+
+    return grid;
 }
 
-for (let z = 25; z < HeatmapDataB.length; z++) {
-    HeatmapDataB[z].value = combinedMapBM[z].totals
-}
+export const HeatmapDataB = createHeatmapGrid({
+    cols: 22,
+    rows: 31,
+    source: combinedMapBM,
+    startIndex: 25,
+});
 
-export { HeatmapDataB }
+export const HeatmapDataBH = createHeatmapGrid({
+    cols: 22,
+    rows: 31,
+    source: combinedMapBH,
+});
 
-let HeatmapDataBH: HeatmapDataType = [];
+export const HeatmapDataP = createHeatmapGrid({
+    cols: 12,
+    rows: 30,
+    source: combinedMapPM,
+    startIndex: 25,
+});
 
-for (let x = 0; x < 22; x++) {
-    for (let y = 0; y < 31; y++) {
-        HeatmapDataBH.push({
-            x: box[x],
-            y: box[y],
-            value: 0,
-        });
-    }
-}
-
-for (let z = 0; z < HeatmapDataBH.length; z++) {
-    HeatmapDataBH[z].value = combinedMapBH[z]?.totals
-}
-
-export { HeatmapDataBH }
-
-let HeatmapDataP: HeatmapDataType = [];
-
-for (let x = 0; x < 12; x++) {
-    for (let y = 0; y < 30; y++) {
-        HeatmapDataP.push({
-            x: box[x],
-            y: box[y],
-            value: 0,
-        });
-    }
-}
-
-for (let z = 25; z < HeatmapDataP.length; z++) {
-    HeatmapDataP[z].value = combinedMapPM[z]?.totals
-}
-
-export { HeatmapDataP }
-
-let HeatmapDataPH: HeatmapDataType = [];
-
-for (let x = 0; x < 12; x++) {
-    for (let y = 0; y < 30; y++) {
-        HeatmapDataPH.push({
-            x: box[x],
-            y: box[y],
-            value: 0,
-        });
-    }
-}
-
-for (let z = 0; z < HeatmapDataPH.length; z++) {
-    HeatmapDataPH[z].value = combinedMapPH[z]?.totals
-}
-
-export { HeatmapDataPH }
+export const HeatmapDataPH = createHeatmapGrid({
+    cols: 12,
+    rows: 30,
+    source: combinedMapPH,
+});
