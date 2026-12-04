@@ -59,7 +59,7 @@ export function ChartModal({
                     />
                 );
 
-            case 'totals':
+            case 'barChart':
                 return (
                     <BarChart
                         {...datasets}
@@ -121,7 +121,7 @@ export function ChartModal({
                 return (
                     <BubblePlot
                         {...datasets}
-                        width={10000}
+                        width={15000}
                         height={500}
                         hideData={false}
                     />

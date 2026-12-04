@@ -2,12 +2,12 @@ import { allDataSets } from "./orderedData";
 import type { DatasetFilterState } from '../dataSetFilters';
 
 export type ChartType =
-    'scatterplot' | 'p' | 'totals' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
+    'scatterplot' | 'p' | 'barChart' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
 
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     p: 'Daily Line Plot',
-    totals: 'Bar Chart Totals',
+    barChart: 'Bar Chart Totals',
     bHeatmapM: 'HeatMap - Feed Data',
     pHeatmapM: 'HeatMap - Pump Data',
     bHeatmapH: 'HeatMap - Feed Data',
@@ -105,7 +105,7 @@ export function getDatasetsForChart(
 ) {
     switch (chartKey) {
         case 'p':
-        case 'totals':
+        case 'barChart':
             return {
                 dataBM: selectedFilters.M_b ? combinedResultsBM : [],
                 dataPM: selectedFilters.M_p ? combinedResultsPM : [],

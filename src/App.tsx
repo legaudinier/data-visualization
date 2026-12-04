@@ -63,7 +63,6 @@ function App() {
     [selectedFilters]
   );
 
-
   const modalDatasets = useMemo(
     () => getDatasetsForChart(active, selectedFilters),
     [active, selectedFilters]
@@ -468,8 +467,8 @@ function App() {
 
         <button
           type="button"
-          onClick={(e) => handleOpenChart('totals', e)}
-          aria-label={`Expand ${modalTitles.totals ?? 'Bar Chart'} in full view`}
+          onClick={(e) => handleOpenChart('barChart', e)}
+          aria-label={`Expand ${modalTitles.barChart ?? 'Bar Chart'} in full view`}
           className="svgContainer"
           style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
         >
