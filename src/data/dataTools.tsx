@@ -138,7 +138,7 @@ export function getDatasetsForChart(
                 dataBM: selectedFilters.M_b ? combinedResults(resultBM, dateRange) : [],
                 dataPM: selectedFilters.M_p ? combinedResults(resultPM, dateRange) : [],
                 dataBH: selectedFilters.H_b ? combinedResults(resultBH, dateRange) : [],
-                dataPH: selectedFilters.H_p ? combinedResults(resultPM, dateRange) : [],
+                dataPH: selectedFilters.H_p ? combinedResults(resultPH, dateRange) : [],
             };
 
         case 'scatterplot':
