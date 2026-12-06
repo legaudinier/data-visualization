@@ -75,9 +75,7 @@ export function ChartModal({
                         width={1000}
                         height={500}
                         hideTooltip={false}
-                        dataToggleM={selectedFilters.M_b}
-                        dataToggleH={false}
-                        heatmapVersion="b"
+                        heatmapVersion="MB"
                     />
                 );
 
@@ -87,9 +85,7 @@ export function ChartModal({
                         width={1000}
                         height={500}
                         hideTooltip={false}
-                        dataToggleM={selectedFilters.M_p}
-                        dataToggleH={false}
-                        heatmapVersion="p"
+                        heatmapVersion="MP"
                     />
                 );
 
@@ -99,9 +95,7 @@ export function ChartModal({
                         width={1000}
                         height={500}
                         hideTooltip={false}
-                        dataToggleM={false}
-                        dataToggleH={selectedFilters.H_b}
-                        heatmapVersion="b"
+                        heatmapVersion="HB"
                     />
                 );
 
@@ -111,9 +105,7 @@ export function ChartModal({
                         width={1000}
                         height={500}
                         hideTooltip={false}
-                        dataToggleM={false}
-                        dataToggleH={selectedFilters.H_p}
-                        heatmapVersion="p"
+                        heatmapVersion="HP"
                     />
                 );
 
