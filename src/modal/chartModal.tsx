@@ -3,7 +3,7 @@ import { LineChart } from '../charts/lineChart/LineChart';
 import { BarChart } from '../charts/barChart/barChart';
 import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
-import { modalTitles, type ChartType } from '../data/dataTools';
+import { modalTitles, type ChartType } from '../data/constants';
 import { Modal } from './modal';
 import type { DatasetFilterState } from '../dataSetFilters';
 

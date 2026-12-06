@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import {
-    getHeatmapData,
-    type HeatmapVersion,
+    getHeatmapData
 } from "../../data/dataTools";
+import 
+    {type HeatmapVersion} from '../../data/constants'
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
 
 type HeatmapProps = {

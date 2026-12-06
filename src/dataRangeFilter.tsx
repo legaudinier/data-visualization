@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {allColor} from './data/dataTools'
+import { allColor } from './data/constants'
 import * as d3 from "d3";
 
 type DataRangeFilterProps<T> = {

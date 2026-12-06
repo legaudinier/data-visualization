@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { modalTitles, type ChartType } from "../data/dataTools";
+import { modalTitles, type ChartType } from "../data/constants";
 
 type ChartPreviewProps = {
     chartKey: ChartType;

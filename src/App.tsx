@@ -12,14 +12,16 @@ import {
   allDataPH,
   allTotalsArrayM,
   allTotalsArrayH,
+  getDatasetsForChart
+} from './data/dataTools';
+import {
   bColor,
   bColorH,
   pColor,
   pColorH,
   allColor,
-  getDatasetsForChart,
   type ChartType
-} from './data/dataTools';
+} from './data/constants';
 import { ChartModal } from './modal/chartModal'
 import './App.css';
 import DatasetFilters, {
