@@ -187,7 +187,11 @@ interface GridConfig {
 const rowValue = 31; // roughly 30 days in a month
 
 const getGridColsNumber = (data: any) => {
-    return Math.floor((data[data.length - 1].date) / rowValue) + 1;
+    if (!data) {
+        return
+    }
+    else
+        return Math.floor((data[data?.length - 1]?.date) / rowValue) + 1;
 }
 
 function createHeatmapGrid({
@@ -230,37 +234,3 @@ export const getHeatmapData = (
 
     return { data, colorChoice: color };
 };
-
-
-export const HeatmapDataB = (dateRange: any) => {
-    return createHeatmapGrid({
-        cols: getGridColsNumber(filterByDateRange(resultBM, dateRange)),
-        rows: rowValue,
-        source: combinedMapBM,
-    });
-}
-
-export const HeatmapDataBH = (dateRange: any) => {
-    return createHeatmapGrid({
-        cols: getGridColsNumber(filterByDateRange(resultBH, dateRange)),
-        rows: rowValue,
-        source: combinedMapBH,
-    });
-}
-
-export const HeatmapDataP = (dateRange: any) => {
-    return createHeatmapGrid({
-        cols: getGridColsNumber(filterByDateRange(resultPM, dateRange)),
-        rows: rowValue,
-        source: combinedMapPM,
-    });
-}
-
-export const HeatmapDataPH = (dateRange: any) => {
-    return createHeatmapGrid({
-        cols: getGridColsNumber(filterByDateRange(resultPH, dateRange)),
-        rows: rowValue,
-        source: combinedMapPH,
-    });
-}
-
