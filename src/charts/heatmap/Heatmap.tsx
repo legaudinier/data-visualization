@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import {
     getHeatmapData,
-    type HeatmapVersion
+    type HeatmapVersion,
 } from "../../data/dataTools";
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
 
@@ -11,7 +11,7 @@ type HeatmapProps = {
     height: number;
     hideTooltip: boolean;
     heatmapVersion: HeatmapVersion;
-    dateRange: any;
+    dateRange?: any;
 };
 
 export type InteractionData = {
@@ -29,7 +29,7 @@ export const Heatmap = ({
     height,
     hideTooltip,
     heatmapVersion,
-    dateRange
+    dateRange,
 }: HeatmapProps) => {
     const [hoveredCell, setHoveredCell] = useState<InteractionData | null>(null);
 
@@ -48,7 +48,7 @@ export const Heatmap = ({
 
     const xScale = useMemo(() => {
         return d3
-            .scaleBand()
+            .scaleBand<number>()
             .range([0, boundsWidth])
             .domain(allXGroups)
             .padding(0.01);
@@ -56,7 +56,7 @@ export const Heatmap = ({
 
     const yScale = useMemo(() => {
         return d3
-            .scaleBand()
+            .scaleBand<number>()
             .range([boundsHeight, 0])
             .domain(allYGroups)
             .padding(0.01);
@@ -69,7 +69,6 @@ export const Heatmap = ({
             .domain([min, max]);
     }, [colorChoice, min, max]);
 
-    // Build the rectangles
     const allShapes = data.map((d, i) => {
         const x = xScale(d.x);
         const y = yScale(d.y);

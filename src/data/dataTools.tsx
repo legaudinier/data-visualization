@@ -123,7 +123,13 @@ const combinedResults = (
     return Object.values(groupedByDate);
 };
 
-export const filterByDateRange = (data: any[], dateRange: [number, number]) => {
+export const filterByDateRange = (
+    data: any[],
+    dateRange?: [number, number] | null
+) => {
+    if (!Array.isArray(dateRange) || dateRange.length < 2) {
+        return data;
+    }
     const [min, max] = dateRange;
     return data.filter((item) => item.date >= min && item.date <= max);
 };
@@ -171,6 +177,7 @@ export interface HeatmapCell {
     x: number;
     y: number;
     value: number;
+    date?: number; // Mark optional if entry?.date can be undefined
 }
 
 export type HeatmapDataType = HeatmapCell[];
@@ -186,13 +193,13 @@ interface GridConfig {
 }
 const rowValue = 31; // roughly 30 days in a month
 
-const getGridColsNumber = (data: any) => {
-    if (!data) {
-        return
+const getGridColsNumber = (data: any[]): number => {
+    if (!data || data.length === 0) {
+        return 0;
     }
-    else
-        return Math.floor((data[data?.length - 1]?.date) / rowValue) + 1;
-}
+    const lastDate = Number(data[data.length - 1]?.date);
+    return Number.isNaN(lastDate) ? 0 : Math.floor(lastDate / rowValue) + 1;
+};
 
 function createHeatmapGrid({
     cols,
