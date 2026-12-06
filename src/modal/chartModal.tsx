@@ -48,7 +48,7 @@ export function ChartModal({
                     />
                 );
 
-            case 'p':
+            case 'lineChart':
                 return (
                     <LineChart
                         {...datasets}

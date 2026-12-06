@@ -459,8 +459,8 @@ function App() {
 
         <button
           type="button"
-          onClick={(e) => handleOpenChart('p', e)}
-          aria-label={`Expand ${modalTitles.p ?? 'Line Chart'} in full view`}
+          onClick={(e) => handleOpenChart('lineChart', e)}
+          aria-label={`Expand ${modalTitles.lineChart ?? 'Line Chart'} in full view`}
           className="svgContainer"
           style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
         >
