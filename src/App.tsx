@@ -157,8 +157,6 @@ function App() {
     backgroundColor: '#ffffff',
   };
 
-  console.log('scatterPlotData', scatterPlotData)
-
   return (
     <div
       style={{

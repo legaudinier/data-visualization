@@ -121,6 +121,11 @@ const combinedResults = (
     return Object.values(groupedByDate);
 };
 
+const filterByDateRange = (data: any[], dateRange: [number, number]) => {
+    const [min, max] = dateRange;
+    return data.filter((item) => item.date >= min && item.date <= max);
+};
+
 export function getDatasetsForChart(
     chartKey: ChartType | '',
     selectedFilters: DatasetFilterState,
@@ -145,10 +150,10 @@ export function getDatasetsForChart(
             };
         case 'bubble':
             return {
-                dataBM: selectedFilters.M_b ? resultBM : [],
-                dataPM: selectedFilters.M_p ? resultPM : [],
-                dataBH: selectedFilters.H_b ? resultBH : [],
-                dataPH: selectedFilters.H_p ? resultPH : [],
+                dataBM: selectedFilters.M_b ? filterByDateRange(resultBM, dateRange) : [],
+                dataPM: selectedFilters.M_p ? filterByDateRange(resultPM, dateRange) : [],
+                dataBH: selectedFilters.H_b ? filterByDateRange(resultBH, dateRange) : [],
+                dataPH: selectedFilters.H_p ? filterByDateRange(resultPH, dateRange) : [],
             };
         default:
             return {
@@ -177,7 +182,7 @@ interface GridConfig {
     rows: number;
     source: readonly (CombinedEntry | undefined)[];
 }
-const rowValue = 31; // roughly 30 days in avmonth
+const rowValue = 31; // roughly 30 days in a month
 
 const getGridColsNumber = (data: any) => {
     return Math.floor((data[data.length - 1].date) / rowValue) + 1;
