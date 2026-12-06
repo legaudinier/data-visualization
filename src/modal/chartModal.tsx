@@ -5,13 +5,11 @@ import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
 import { modalTitles, type ChartType } from '../data/dataTools';
 import { Modal } from './modal';
-import type { DatasetFilterState } from '../dataSetFilters';
 
 export interface ChartModalProps {
     activeChart: ChartType | '';
     isOpen: boolean;
     onClose: () => void;
-    selectedFilters: DatasetFilterState;
     dataBM: any;
     dataPM: any;
     dataBH: any;
@@ -22,7 +20,6 @@ export function ChartModal({
     activeChart,
     isOpen,
     onClose,
-    selectedFilters,
     dataBM,
     dataPM,
     dataBH,
