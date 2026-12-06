@@ -17,7 +17,6 @@ import {
   pColor,
   pColorH,
   allColor,
-  modalTitles,
   getDatasetsForChart,
   type ChartType
 } from './data/dataTools';
