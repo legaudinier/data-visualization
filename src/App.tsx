@@ -28,6 +28,7 @@ import DatasetFilters, {
   type DatasetKey,
 } from './dataSetFilters';
 import { DataRangeFilter } from './dataRangeFilter';
+import { ChartPreview } from './chartPreview/chartPreview'
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
@@ -439,150 +440,118 @@ function App() {
           flexWrap: 'wrap',
         }}
       >
-        <button
-          type="button"
-          onClick={(e) => handleOpenChart('scatterplot', e)}
-          aria-label={`Expand ${modalTitles.scatterplot ?? 'Scatterplot'} in full view`}
-          className="svgContainer"
-          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        <ChartPreview
+          chartKey="scatterplot"
+          fallbackTitle="ScatterPlot Chart"
+          onOpenChart={handleOpenChart}
         >
-          <div aria-hidden="true">
-            <Scatterplot
-              {...scatterPlotData}
-              width={375}
-              height={300}
-              circleSize={1}
-              hideToolTip={true}
-            />
-          </div>
-        </button>
+          <Scatterplot
+            {...scatterPlotData}
+            width={375}
+            height={300}
+            circleSize={1}
+            hideToolTip={true}
+          />
+        </ChartPreview>
 
-        <button
-          type="button"
-          onClick={(e) => handleOpenChart('lineChart', e)}
-          aria-label={`Expand ${modalTitles.lineChart ?? 'Line Chart'} in full view`}
-          className="svgContainer"
-          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        <ChartPreview
+          chartKey="lineChart"
+          fallbackTitle="Line Chart"
+          onOpenChart={handleOpenChart}
         >
-          <div aria-hidden="true">
-            <LineChart
-              {...combinedData}
-              width={375}
-              height={300}
-              circleSize={1}
-              hideToolTip={true}
-            />
-          </div>
-        </button>
+          <LineChart
+            {...combinedData}
+            width={375}
+            height={300}
+            circleSize={1}
+            hideToolTip={true}
+          />
+        </ChartPreview>
 
-        <button
-          type="button"
-          onClick={(e) => handleOpenChart('barChart', e)}
-          aria-label={`Expand ${modalTitles.barChart ?? 'Bar Chart'} in full view`}
-          className="svgContainer"
-          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        <ChartPreview
+          chartKey="barChart"
+          fallbackTitle="Bar Chart"
+          onOpenChart={handleOpenChart}
         >
-          <div aria-hidden="true">
-            <BarChart
-              {...combinedData}
-              width={375}
-              height={300}
-              hideData={true}
-            />
-          </div>
-        </button>
+          <BarChart
+            {...combinedData}
+            width={375}
+            height={300}
+            hideData={true}
+          />
+        </ChartPreview>
 
-        <button
-          type="button"
-          onClick={(e) => handleOpenChart('bubble', e)}
-          aria-label={`Expand ${modalTitles.bubble ?? 'Bubble Plot'} in full view`}
-          className="svgContainer"
-          style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+        <ChartPreview
+          chartKey="bubble"
+          fallbackTitle="Bubble Plot Chart"
+          onOpenChart={handleOpenChart}
         >
-          <div aria-hidden="true">
-            <BubblePlot
-              {...bubbleData}
-              width={375}
-              height={300}
-              hideData={true}
-            />
-          </div>
-        </button>
+          <BubblePlot
+            {...bubbleData}
+            width={375}
+            height={300}
+            hideData={true}
+          />
+        </ChartPreview>
 
         {selectedFilters.M_b && (
-          <button
-            type="button"
-            onClick={(e) => handleOpenChart('bHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.bHeatmapM ?? 'B Heatmap M'} in full view`}
-            className="svgContainer"
-            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          <ChartPreview
+            chartKey="bHeatmapM"
+            fallbackTitle="M: Feed - HeatMap"
+            onOpenChart={handleOpenChart}
           >
-            <div aria-hidden="true">
-              <Heatmap
-                width={375}
-                height={300}
-                hideTooltip={true}
-                heatmapVersion={'MB'}
-              />
-            </div>
-          </button>
+            <Heatmap
+              width={375}
+              height={300}
+              hideTooltip={true}
+              heatmapVersion={'MB'}
+            />
+          </ChartPreview>
         )}
 
         {selectedFilters.M_p && (
-          <button
-            type="button"
-            onClick={(e) => handleOpenChart('pHeatmapM', e)}
-            aria-label={`Expand ${modalTitles.pHeatmapM ?? 'P Heatmap M'} in full view`}
-            className="svgContainer"
-            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          <ChartPreview
+            chartKey="pHeatmapM"
+            fallbackTitle="M: Pump - Heatmap"
+            onOpenChart={handleOpenChart}
           >
-            <div aria-hidden="true">
-              <Heatmap
-                width={375}
-                height={300}
-                hideTooltip={true}
-                heatmapVersion={'MP'}
-              />
-            </div>
-          </button>
+            <Heatmap
+              width={375}
+              height={300}
+              hideTooltip={true}
+              heatmapVersion={'MP'}
+            />
+          </ChartPreview>
         )}
 
         {selectedFilters.H_b && (
-          <button
-            type="button"
-            onClick={(e) => handleOpenChart('bHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.bHeatmapH ?? 'B Heatmap H'} in full view`}
-            className="svgContainer"
-            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          <ChartPreview
+            chartKey="bHeatmapH"
+            fallbackTitle="H: Feed - Heatmap"
+            onOpenChart={handleOpenChart}
           >
-            <div aria-hidden="true">
-              <Heatmap
-                width={375}
-                height={300}
-                hideTooltip={true}
-                heatmapVersion={'HB'}
-              />
-            </div>
-          </button>
+            <Heatmap
+              width={375}
+              height={300}
+              hideTooltip={true}
+              heatmapVersion={'HB'}
+            />
+          </ChartPreview>
         )}
 
         {selectedFilters.H_p && (
-          <button
-            type="button"
-            onClick={(e) => handleOpenChart('pHeatmapH', e)}
-            aria-label={`Expand ${modalTitles.pHeatmapH ?? 'P Heatmap H'} in full view`}
-            className="svgContainer"
-            style={{ background: 'none', textAlign: 'left', cursor: 'pointer', border: 'none' }}
+          <ChartPreview
+            chartKey="pHeatmapH"
+            fallbackTitle="H: Pump Heatmap"
+            onOpenChart={handleOpenChart}
           >
-            <div aria-hidden="true">
-              <Heatmap
-                width={375}
-                height={300}
-                hideTooltip={true}
-                heatmapVersion={'HP'}
-              />
-            </div>
-          </button>
+            <Heatmap
+              width={375}
+              height={300}
+              hideTooltip={true}
+              heatmapVersion={'HP'}
+            />
+          </ChartPreview>
         )}
       </main>
 
