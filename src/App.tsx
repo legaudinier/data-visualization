@@ -519,12 +519,10 @@ function App() {
           >
             <div aria-hidden="true">
               <Heatmap
-                dataToggleM={selectedFilters.M_b}
-                dataToggleH={false}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'b'}
+                heatmapVersion={'MB'}
               />
             </div>
           </button>
@@ -540,12 +538,10 @@ function App() {
           >
             <div aria-hidden="true">
               <Heatmap
-                dataToggleM={selectedFilters.M_p}
-                dataToggleH={false}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'p'}
+                heatmapVersion={'MP'}
               />
             </div>
           </button>
@@ -561,12 +557,10 @@ function App() {
           >
             <div aria-hidden="true">
               <Heatmap
-                dataToggleM={false}
-                dataToggleH={selectedFilters.H_b}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'b'}
+                heatmapVersion={'HB'}
               />
             </div>
           </button>
@@ -582,12 +576,10 @@ function App() {
           >
             <div aria-hidden="true">
               <Heatmap
-                dataToggleM={false}
-                dataToggleH={selectedFilters.H_p}
                 width={375}
                 height={300}
                 hideTooltip={true}
-                heatmapVersion={'p'}
+                heatmapVersion={'HP'}
               />
             </div>
           </button>

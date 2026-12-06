@@ -146,7 +146,7 @@ export function getDatasetsForChart(
                 dataBM: selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange) : [],
                 dataPM: selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange) : [],
                 dataBH: selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange) : [],
-                dataPH: selectedFilters.H_p ? filterData(allDataSets, 'p', 'H', dateRange) : [],
+                dataPH: selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange) : [],
             };
         case 'bubble':
             return {

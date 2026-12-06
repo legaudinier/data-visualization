@@ -8,17 +8,17 @@ import {
     HeatmapDataB,
     HeatmapDataP,
     HeatmapDataBH,
-    HeatmapDataPH
+    HeatmapDataPH,
 } from "../../data/dataTools";
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
+
+export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
 
 type HeatmapProps = {
     width: number;
     height: number;
     hideTooltip: boolean;
-    heatmapVersion: string;
-    dataToggleM: boolean;
-    dataToggleH: boolean;
+    heatmapVersion: HeatmapVersion;
 };
 
 export type InteractionData = {
@@ -32,35 +32,52 @@ export type InteractionData = {
 const MARGIN = { top: 10, right: 50, bottom: 30, left: 50 };
 
 const getHeatmapConfig = (
-    version: string,
-    toggleM: boolean,
-    toggleH: boolean
+    version: HeatmapVersion
 ): { data: any[]; colorChoice: string } => {
-    const isB = version === "b";
-
-    if (toggleM && !toggleH) {
-        return {
-            data: isB ? HeatmapDataB : HeatmapDataP,
-            colorChoice: isB ? bColor : pColor,
-        };
+    switch (version) {
+        case "MB":
+            return {
+                data: HeatmapDataB,
+                colorChoice: bColor,
+            };
+        case "HB":
+            return {
+                data: HeatmapDataBH,
+                colorChoice: bColorH,
+            };
+        case "MP":
+            return {
+                data: HeatmapDataP,
+                colorChoice: pColor,
+            };
+        case "HP":
+            return {
+                data: HeatmapDataPH,
+                colorChoice: pColorH,
+            };
+        default:
+            return {
+                data: [],
+                colorChoice: bColor,
+            };
     }
-    if (!toggleM && toggleH) {
-        return {
-            data: isB ? HeatmapDataBH : HeatmapDataPH,
-            colorChoice: isB ? bColorH : pColorH,
-        };
-    }
-    return {
-        data: [],
-        colorChoice: bColor,
-    };
 };
 
-export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggleM, dataToggleH }: HeatmapProps) => {
+export const Heatmap = ({
+    width,
+    height,
+    hideTooltip,
+    heatmapVersion,
+}: HeatmapProps) => {
     const [hoveredCell, setHoveredCell] = useState<InteractionData | null>(null);
-    const boundsWidth = width - MARGIN.right - MARGIN.left;
-    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
-    const { data, colorChoice } = getHeatmapConfig(heatmapVersion, dataToggleM, dataToggleH);
+
+    const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
+    const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
+
+    const { data, colorChoice } = useMemo(
+        () => getHeatmapConfig(heatmapVersion),
+        [heatmapVersion]
+    );
 
     const allYGroups = useMemo(() => [...new Set(data.map((d) => d.y))], [data]);
     const allXGroups = useMemo(() => [...new Set(data.map((d) => d.x))], [data]);
@@ -73,7 +90,7 @@ export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggle
             .range([0, boundsWidth])
             .domain(allXGroups)
             .padding(0.01);
-    }, [data, width]);
+    }, [allXGroups, boundsWidth]);
 
     const yScale = useMemo(() => {
         return d3
@@ -81,40 +98,41 @@ export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggle
             .range([boundsHeight, 0])
             .domain(allYGroups)
             .padding(0.01);
-    }, [data, height]);
+    }, [allYGroups, boundsHeight]);
 
-    var colorScale = d3
-        .scaleLinear<string, string>()
-        .range(['#e5dff0', colorChoice])
-        .domain([min, max])
+    const colorScale = useMemo(() => {
+        return d3
+            .scaleLinear<string, string>()
+            .range(["#e5dff0", colorChoice])
+            .domain([min, max]);
+    }, [colorChoice, min, max]);
 
     // Build the rectangles
     const allShapes = data.map((d, i) => {
         const x = xScale(d.x);
         const y = yScale(d.y);
 
-        if (d.value === null || !x || !y) {
-            return;
+        if (d.value === null || x === undefined || y === undefined) {
+            return null;
         }
 
         return (
             <rect
-                key={`${i}{heatmapVersion}`}
-                r={4}
-                x={xScale(d.x)}
-                y={yScale(d.y)}
+                key={`${i}-${heatmapVersion}`}
+                x={x}
+                y={y}
                 width={xScale.bandwidth()}
                 height={yScale.bandwidth()}
-                opacity={.99}
-                fill={`${(colorScale(d.value))}`}
+                opacity={0.99}
+                fill={colorScale(d.value)}
                 rx={0}
-                stroke={'white'}
+                stroke="white"
                 onMouseEnter={() => {
                     setHoveredCell({
                         x: "group " + d.x,
                         y: "group " + d.y,
                         xPos: x + xScale.bandwidth() + MARGIN.left,
-                        yPos: y + xScale.bandwidth() / 2 + MARGIN.top,
+                        yPos: y + yScale.bandwidth() / 2 + MARGIN.top,
                         value: Math.round(d.value * 100) / 100,
                     });
                 }}
@@ -127,11 +145,8 @@ export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggle
     const xLabels = allXGroups.map((name, i) => {
         const x = xScale(name);
 
-        if (!x) {
+        if (x === undefined || hideTooltip) {
             return null;
-        }
-        if (hideTooltip) {
-            return
         }
 
         return (
@@ -151,11 +166,8 @@ export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggle
     const yLabels = allYGroups.map((name, i) => {
         const y = yScale(name);
 
-        if (!y) {
+        if (y === undefined || hideTooltip) {
             return null;
-        }
-        if (hideTooltip) {
-            return
         }
 
         return (
@@ -175,19 +187,13 @@ export const Heatmap = ({ width, height, hideTooltip, heatmapVersion, dataToggle
     return (
         <div>
             <svg width={width} height={height} id={`${heatmapVersion}svg`}>
-                <g
-                    width={boundsWidth}
-                    height={boundsHeight}
-                    transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
-                >
+                <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
                     {allShapes}
                     {xLabels}
                     {yLabels}
                 </g>
             </svg>
-            {!hideTooltip &&
-                <HeatapTooltip interactionData={hoveredCell} />}
-
+            {!hideTooltip && <HeatapTooltip interactionData={hoveredCell} />}
         </div>
     );
 };
