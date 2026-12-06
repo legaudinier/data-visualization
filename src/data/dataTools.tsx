@@ -6,7 +6,7 @@ export type ChartType =
 
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
-    p: 'Daily Line Plot',
+    lineChart: 'Daily Line Plot',
     barChart: 'Bar Chart Totals',
     bHeatmapM: 'HeatMap - Feed Data',
     pHeatmapM: 'HeatMap - Pump Data',
