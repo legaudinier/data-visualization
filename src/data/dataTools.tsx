@@ -21,9 +21,24 @@ export const pColorH = '#ff9a17'
 export const bColorH = '#e62103'
 export const allColor = '#0b7028'
 
-const filterData = (data: any, eventName: string, dataSet: string) => {
-    return data.filter((x: any) => x.event === eventName && x.dataSet === dataSet);
+const filterData = (
+    data: any[],
+    eventName: string,
+    dataSet: string,
+    dateRange?: [number, number]
+) => {
+    return data.filter((x: any) => {
+        const matchesMeta = x.event === eventName && x.dataSet === dataSet;
+        if (!matchesMeta) return false;
+
+        if (!dateRange) return true;
+
+        const [min, max] = dateRange;
+        const itemDate = Number(x.date);
+        return itemDate >= min && itemDate <= max;
+    });
 };
+
 
 export const allDataBM = filterData(allDataSets, 'B', 'M');
 export const allDataPM = filterData(allDataSets, 'P', 'M');
@@ -83,42 +98,50 @@ export const resultPM = Object.values(combinedMapPM);
 export const resultBH = Object.values(combinedMapBH);
 export const resultPH = Object.values(combinedMapPH);
 
-const combinedResults = (dataSet: any) => {
-    return Object.values(
-        [...dataSet as any].reduce((acc: any, current: any) => {
-            const key: any = current['date'];
-            acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
-            return acc;
-        }, {})
-    );
-}
+const combinedResults = (
+    dataSet: any[],
+    dateRange?: [any, any] | null
+): any[] => {
+    const startMs = dateRange ? new Date(dateRange[0]).getTime() : null;
+    const endMs = dateRange ? new Date(dateRange[1]).getTime() : null;
 
-export const combinedResultsBM = combinedResults(resultBM)
-export const combinedResultsPM = combinedResults(resultPM)
-export const combinedResultsBH = combinedResults(resultBH)
-export const combinedResultsPH = combinedResults(resultPH)
+    const groupedByDate = dataSet.reduce((acc: Record<string, any>, current: any) => {
+        const itemMs = new Date(current.date).getTime();
 
+        if (Number.isNaN(itemMs)) return acc;
+        if (startMs !== null && itemMs < startMs) return acc;
+        if (endMs !== null && itemMs > endMs) return acc;
+
+        const key = current.date;
+        acc[key] = acc[key] ? { ...acc[key], ...current } : { ...current };
+
+        return acc;
+    }, {});
+
+    return Object.values(groupedByDate);
+};
 
 export function getDatasetsForChart(
     chartKey: ChartType | '',
-    selectedFilters: DatasetFilterState
+    selectedFilters: DatasetFilterState,
+    dateRange?: any
 ) {
     switch (chartKey) {
         case 'p':
         case 'barChart':
             return {
-                dataBM: selectedFilters.M_b ? combinedResultsBM : [],
-                dataPM: selectedFilters.M_p ? combinedResultsPM : [],
-                dataBH: selectedFilters.H_b ? combinedResultsBH : [],
-                dataPH: selectedFilters.H_p ? combinedResultsPH : [],
+                dataBM: selectedFilters.M_b ? combinedResults(resultBM, dateRange) : [],
+                dataPM: selectedFilters.M_p ? combinedResults(resultPM, dateRange) : [],
+                dataBH: selectedFilters.H_b ? combinedResults(resultBH, dateRange) : [],
+                dataPH: selectedFilters.H_p ? combinedResults(resultPM, dateRange) : [],
             };
 
         case 'scatterplot':
             return {
-                dataBM: selectedFilters.M_b ? allDataBM : [],
-                dataPM: selectedFilters.M_p ? allDataPM : [],
-                dataBH: selectedFilters.H_b ? allDataBH : [],
-                dataPH: selectedFilters.H_p ? allDataPH : [],
+                dataBM: selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange) : [],
+                dataPM: selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange) : [],
+                dataBH: selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange) : [],
+                dataPH: selectedFilters.H_p ? filterData(allDataSets, 'p', 'H', dateRange) : [],
             };
         case 'bubble':
             return {

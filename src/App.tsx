@@ -27,12 +27,14 @@ import DatasetFilters, {
   type DatasetFilterState,
   type DatasetKey,
 } from './dataSetFilters';
+import { DataRangeFilter } from './dataRangeFilter';
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [dateRange, setValueRange] = useState<[number, number]>([0, 100]);
 
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
@@ -48,23 +50,25 @@ function App() {
   const activeDataBH = selectedFilters.H_b ? allDataBH : [];
   const activeDataPH = selectedFilters.H_p ? allDataPH : [];
 
+  const activeData = [...activeDataBM, ...activeDataPM, ...activeDataBH, ...activeDataPH];
+
   const scatterPlotData = useMemo(
-    () => getDatasetsForChart('scatterplot', selectedFilters),
-    [selectedFilters]
+    () => getDatasetsForChart('scatterplot', selectedFilters, dateRange),
+    [selectedFilters, dateRange]
   );
 
   const combinedData = useMemo(
-    () => getDatasetsForChart('p', selectedFilters),
-    [selectedFilters]
+    () => getDatasetsForChart('p', selectedFilters, dateRange),
+    [selectedFilters, dateRange]
   );
 
   const bubbleData = useMemo(
-    () => getDatasetsForChart('bubble', selectedFilters),
-    [selectedFilters]
+    () => getDatasetsForChart('bubble', selectedFilters, dateRange),
+    [selectedFilters, dateRange]
   );
 
   const modalDatasets = useMemo(
-    () => getDatasetsForChart(active, selectedFilters),
+    () => getDatasetsForChart(active, selectedFilters, dateRange),
     [active, selectedFilters]
   );
 
@@ -153,6 +157,8 @@ function App() {
     backgroundColor: '#ffffff',
   };
 
+  console.log('scatterPlotData', scatterPlotData)
+
   return (
     <div
       style={{
@@ -209,6 +215,12 @@ function App() {
             selected={selectedFilters}
             onToggle={handleToggle}
             title="Filters"
+          />
+          <DataRangeFilter
+            data={activeData}
+            getValue={(d: any) => d.date}
+            step={1}
+            onRangeChange={setValueRange}
           />
 
           {/* Dataset Summary Region */}
