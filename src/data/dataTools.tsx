@@ -4,6 +4,8 @@ import type { DatasetFilterState } from '../dataSetFilters';
 export type ChartType =
     'scatterplot' | 'lineChart' | 'barChart' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
 
+export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
+
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     lineChart: 'Daily Line Plot',
@@ -207,26 +209,58 @@ function createHeatmapGrid({
     return grid;
 }
 
-export const HeatmapDataB = createHeatmapGrid({
-    cols: getGridColsNumber(resultBM),
-    rows: rowValue,
-    source: combinedMapBM,
-});
+const HEATMAP_CONFIG = {
+    MB: { result: resultBM, source: combinedMapBM, color: bColor },
+    HB: { result: resultBH, source: combinedMapBH, color: bColorH },
+    MP: { result: resultPM, source: combinedMapPM, color: pColor },
+    HP: { result: resultPH, source: combinedMapPH, color: pColorH },
+};
 
-export const HeatmapDataBH = createHeatmapGrid({
-    cols: getGridColsNumber(resultBH),
-    rows: rowValue,
-    source: combinedMapBH,
-});
+export const getHeatmapData = (
+    version: HeatmapVersion,
+    dateRange: any
+) => {
+    const { result, source, color } = HEATMAP_CONFIG[version];
 
-export const HeatmapDataP = createHeatmapGrid({
-    cols: getGridColsNumber(resultPM),
-    rows: rowValue,
-    source: combinedMapPM,
-});
+    const data = createHeatmapGrid({
+        cols: getGridColsNumber(filterByDateRange(result, dateRange)),
+        rows: rowValue,
+        source,
+    });
 
-export const HeatmapDataPH = createHeatmapGrid({
-    cols: getGridColsNumber(resultPH),
-    rows: rowValue,
-    source: combinedMapPH,
-});
+    return { data, colorChoice: color };
+};
+
+
+export const HeatmapDataB = (dateRange: any) => {
+    return createHeatmapGrid({
+        cols: getGridColsNumber(filterByDateRange(resultBM, dateRange)),
+        rows: rowValue,
+        source: combinedMapBM,
+    });
+}
+
+export const HeatmapDataBH = (dateRange: any) => {
+    return createHeatmapGrid({
+        cols: getGridColsNumber(filterByDateRange(resultBH, dateRange)),
+        rows: rowValue,
+        source: combinedMapBH,
+    });
+}
+
+export const HeatmapDataP = (dateRange: any) => {
+    return createHeatmapGrid({
+        cols: getGridColsNumber(filterByDateRange(resultPM, dateRange)),
+        rows: rowValue,
+        source: combinedMapPM,
+    });
+}
+
+export const HeatmapDataPH = (dateRange: any) => {
+    return createHeatmapGrid({
+        cols: getGridColsNumber(filterByDateRange(resultPH, dateRange)),
+        rows: rowValue,
+        source: combinedMapPH,
+    });
+}
+

@@ -504,6 +504,7 @@ function App() {
               height={300}
               hideTooltip={true}
               heatmapVersion={'MB'}
+              dateRange={dateRange}
             />
           </ChartPreview>
         )}
@@ -519,6 +520,7 @@ function App() {
               height={300}
               hideTooltip={true}
               heatmapVersion={'MP'}
+              dateRange={dateRange}
             />
           </ChartPreview>
         )}
@@ -534,6 +536,7 @@ function App() {
               height={300}
               hideTooltip={true}
               heatmapVersion={'HB'}
+              dateRange={dateRange}
             />
           </ChartPreview>
         )}
@@ -549,6 +552,7 @@ function App() {
               height={300}
               hideTooltip={true}
               heatmapVersion={'HP'}
+              dateRange={dateRange}
             />
           </ChartPreview>
         )}
@@ -560,6 +564,7 @@ function App() {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         selectedFilters={selectedFilters}
+        dateRange={dateRange}
         {...modalDatasets}
       />
     </div>

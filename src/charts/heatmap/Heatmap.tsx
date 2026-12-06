@@ -1,24 +1,17 @@
 import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import {
-    bColor,
-    bColorH,
-    pColor,
-    pColorH,
-    HeatmapDataB,
-    HeatmapDataP,
-    HeatmapDataBH,
-    HeatmapDataPH,
+    getHeatmapData,
+    type HeatmapVersion
 } from "../../data/dataTools";
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
-
-export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
 
 type HeatmapProps = {
     width: number;
     height: number;
     hideTooltip: boolean;
     heatmapVersion: HeatmapVersion;
+    dateRange: any;
 };
 
 export type InteractionData = {
@@ -31,43 +24,12 @@ export type InteractionData = {
 
 const MARGIN = { top: 10, right: 50, bottom: 30, left: 50 };
 
-const getHeatmapConfig = (
-    version: HeatmapVersion
-): { data: any[]; colorChoice: string } => {
-    switch (version) {
-        case "MB":
-            return {
-                data: HeatmapDataB,
-                colorChoice: bColor,
-            };
-        case "HB":
-            return {
-                data: HeatmapDataBH,
-                colorChoice: bColorH,
-            };
-        case "MP":
-            return {
-                data: HeatmapDataP,
-                colorChoice: pColor,
-            };
-        case "HP":
-            return {
-                data: HeatmapDataPH,
-                colorChoice: pColorH,
-            };
-        default:
-            return {
-                data: [],
-                colorChoice: bColor,
-            };
-    }
-};
-
 export const Heatmap = ({
     width,
     height,
     hideTooltip,
     heatmapVersion,
+    dateRange
 }: HeatmapProps) => {
     const [hoveredCell, setHoveredCell] = useState<InteractionData | null>(null);
 
@@ -75,8 +37,8 @@ export const Heatmap = ({
     const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
 
     const { data, colorChoice } = useMemo(
-        () => getHeatmapConfig(heatmapVersion),
-        [heatmapVersion]
+        () => getHeatmapData(heatmapVersion, dateRange),
+        [heatmapVersion, dateRange]
     );
 
     const allYGroups = useMemo(() => [...new Set(data.map((d) => d.y))], [data]);

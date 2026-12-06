@@ -16,6 +16,7 @@ export interface ChartModalProps {
     dataPM: any;
     dataBH: any;
     dataPH: any;
+    dateRange: any
 }
 
 export function ChartModal({
@@ -26,6 +27,7 @@ export function ChartModal({
     dataPM,
     dataBH,
     dataPH,
+    dateRange
 }: ChartModalProps) {
     if (!isOpen) {
         return null;
@@ -75,6 +77,7 @@ export function ChartModal({
                         height={500}
                         hideTooltip={false}
                         heatmapVersion="MB"
+                        dateRange={dateRange}
                     />
                 );
 
@@ -85,6 +88,7 @@ export function ChartModal({
                         height={500}
                         hideTooltip={false}
                         heatmapVersion="MP"
+                        dateRange={dateRange}
                     />
                 );
 
@@ -95,6 +99,7 @@ export function ChartModal({
                         height={500}
                         hideTooltip={false}
                         heatmapVersion="HB"
+                        dateRange={dateRange}
                     />
                 );
 
@@ -105,6 +110,7 @@ export function ChartModal({
                         height={500}
                         hideTooltip={false}
                         heatmapVersion="HP"
+                        dateRange={dateRange}
                     />
                 );
 
