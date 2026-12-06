@@ -2,7 +2,7 @@ import { allDataSets } from "./orderedData";
 import type { DatasetFilterState } from '../dataSetFilters';
 
 export type ChartType =
-    'scatterplot' | 'p' | 'barChart' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
+    'scatterplot' | 'lineChart' | 'barChart' | 'bHeatmapM' | 'bHeatmapH' | 'pHeatmapM' | 'bubble' | 'pHeatmapH';
 
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
@@ -121,7 +121,7 @@ const combinedResults = (
     return Object.values(groupedByDate);
 };
 
-const filterByDateRange = (data: any[], dateRange: [number, number]) => {
+export const filterByDateRange = (data: any[], dateRange: [number, number]) => {
     const [min, max] = dateRange;
     return data.filter((item) => item.date >= min && item.date <= max);
 };
@@ -132,7 +132,7 @@ export function getDatasetsForChart(
     dateRange?: any
 ) {
     switch (chartKey) {
-        case 'p':
+        case 'lineChart':
         case 'barChart':
             return {
                 dataBM: selectedFilters.M_b ? combinedResults(resultBM, dateRange) : [],

@@ -58,7 +58,7 @@ function App() {
   );
 
   const combinedData = useMemo(
-    () => getDatasetsForChart('p', selectedFilters, dateRange),
+    () => getDatasetsForChart('lineChart', selectedFilters, dateRange),
     [selectedFilters, dateRange]
   );
 
