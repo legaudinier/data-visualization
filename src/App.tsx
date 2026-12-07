@@ -30,6 +30,7 @@ import DatasetFilters, {
   type DatasetKey,
 } from './dataSetFilters';
 import { DataRangeFilter } from './dataRangeFilter';
+import {TimeRangeFilter} from './timeRangeFilters'
 import { ChartPreview } from './chartPreview/chartPreview'
 
 function App() {
@@ -68,6 +69,7 @@ function App() {
   }, [selectedFilters]);
 
   const [dateRange, setDateRange] = useState<[number, number]>([dataMin, dataMax]);
+  const [timeRange, setTimeRange] = useState<[number, number]>([0, 24]);
 
   const activeDataBM = selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange) : [];
   const activeDataPM = selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange) : [];
@@ -234,6 +236,11 @@ function App() {
             onRangeChange={setDateRange}
           />
           {/* To Do, an time/hour filter */}
+          <TimeRangeFilter
+            value={timeRange}
+            onRangeChange={setTimeRange}
+            step={0.5}
+          />
 
           {/* Dataset Summary Region */}
           <section
