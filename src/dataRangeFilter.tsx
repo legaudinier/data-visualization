@@ -46,15 +46,15 @@ export const DataRangeFilter = ({
         <div style={{ width: "150px", padding: "8px 0" }}>
             <div
                 style={{
-                    display: "flex",
-                    justifyContent: "space-between",
                     fontSize: "12px",
-                    fontWeight: 500,
+                    fontWeight: 600,
                     marginBottom: "6px",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    color: "rgb(71, 85, 105)",
                 }}
             >
-                <span>{formatLabel(safeMin)}</span>
-                <span>{formatLabel(safeMax)}</span>
+                By Date
             </div>
 
             <div style={{ position: "relative", height: "24px" }}>
@@ -128,6 +128,21 @@ export const DataRangeFilter = ({
                     }}
                     className="dual-range-input"
                 />
+            </div>
+
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    marginTop: "4px",
+                    letterSpacing: "0.05em",
+                    color: "rgb(71, 85, 105)",
+                }}
+            >
+                <span>{formatLabel(safeMin)}</span>
+                <span>{formatLabel(safeMax)}</span>
             </div>
 
             <style>{`
