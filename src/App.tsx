@@ -50,7 +50,7 @@ function App() {
     H_p: true,
   });
 
-  const { activeData, dataMin, dataMax } = useMemo(() => {
+  const {dataMin, dataMax } = useMemo(() => {
     const activeBM = selectedFilters.M_b ? allDataBM : [];
     const activePM = selectedFilters.M_p ? allDataPM : [];
     const activeBH = selectedFilters.H_b ? allDataBH : [];
