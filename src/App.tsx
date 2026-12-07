@@ -38,8 +38,6 @@ function App() {
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // last date range needs to be allDataSets length of date
-
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
     M_b: true,

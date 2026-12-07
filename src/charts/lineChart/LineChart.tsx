@@ -1,184 +1,189 @@
-import { useEffect, useState, useRef } from 'react';
-import * as d3 from 'd3';
-import type { InteractionData } from '../tooltips/ScatterplotTooltip'
-import { LineChartTooltip } from '../tooltips/LineChartTooltip'
-import { bColor, pColor, bColorH, pColorH } from '../../data/constants'
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as d3 from "d3";
+import type { InteractionData } from "../tooltips/ScatterplotTooltip";
+import { LineChartTooltip } from "../tooltips/LineChartTooltip";
+import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
 
-type LineChart = {
+type LineChartProps = {
     width: number;
     height: number;
-    hideToolTip: boolean
-    circleSize: number
-    dataBM: any
-    dataPM: any
-    dataBH: any
-    dataPH: any
+    hideToolTip: boolean;
+    circleSize?: number;
+    dataBM: any[];
+    dataPM: any[];
+    dataBH: any[];
+    dataPH: any[];
 };
 
 export const LineChart = ({
     width,
     height,
-    circleSize,
+    circleSize = 3,
     hideToolTip,
     dataBM,
     dataPM,
     dataBH,
-    dataPH
-}: LineChart) => {
-    // bounds = area inside the graph axis = calculated by substracting the margins
-    const axesRef = useRef(null);
-    const boundsWidth = width - MARGIN.right - MARGIN.left;
-    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
-    const dateTicks: number[] = [];
+    dataPH,
+}: LineChartProps) => {
+    const axesRef = useRef<SVGGElement | null>(null);
+    const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
+    const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
-    const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
+    const activeData = useMemo(
+        () => [...dataBM, ...dataPM, ...dataBH, ...dataPH],
+        [dataBM, dataPM, dataBH, dataPH]
+    );
 
-    if (hideToolTip) {
-        for (let i = 0; i <= 700; i += 100) {
-            dateTicks.push(i);
-        }
-    }
-    else {
-        for (let i = 0; i <= 700; i += 10) {
-            dateTicks.push(i);
-        }
-    }
+    // Y scale updates dynamically with filtered data
+    const yScale = useMemo(() => {
+        const [, max] = d3.extent(activeData, (d: any) => Number(d.totals) / 60);
+        return d3
+            .scaleLinear()
+            .domain([0, max ?? 0])
+            .nice()
+            .range([boundsHeight, 0]);
+    }, [activeData, boundsHeight]);
 
-    // Y axis
-    const [, max] = d3.extent(activeData, (d: any) => (d.totals / 60));
-    const yScale = d3
-        .scaleLinear()
-        .domain([0, max || 0])
-        .range([boundsHeight, 0]);
+    // X scale updates dynamically to [xMin, xMax] using numeric dates
+    const xScale = useMemo(() => {
+        const [xMin, xMax] = d3.extent(activeData, (d: any) => Number(d.date));
+        return d3
+            .scaleLinear()
+            .domain([xMin ?? 0, xMax ?? 0])
+            .range([0, boundsWidth]);
+    }, [activeData, boundsWidth]);
 
-    // X axis
-    const [, xMax] = d3.extent(activeData, (d: any) => d.date);
-    const xScale = d3
-        .scaleLinear()
-        .domain([0, xMax || 0])
-        .range([0, boundsWidth]);
-
-    // Render the X and Y axis using d3.js, not react
+    // Render X and Y axes with automatic tick spacing based on current domain
     useEffect(() => {
+        if (!axesRef.current) return;
+
         const svgElement = d3.select(axesRef.current);
-        svgElement.selectAll('*').remove();
-        const xAxisGenerator = d3.axisBottom(xScale).tickValues(dateTicks);
+        svgElement.selectAll("*").remove();
+
+        const tickCount = hideToolTip ? 5 : Math.max(2, Math.floor(boundsWidth / 60));
+        const xAxisGenerator = d3
+            .axisBottom(xScale)
+            .ticks(tickCount)
+            .tickFormat(d3.format("d"));
+
         svgElement
-            .append('g')
-            .attr('transform', 'translate(0,' + boundsHeight + ')')
+            .append("g")
+            .attr("transform", `translate(0,${boundsHeight})`)
             .call(xAxisGenerator);
 
         const yAxisGenerator = d3.axisLeft(yScale);
-        svgElement.append('g').call(yAxisGenerator);
-    }, [xScale, yScale, boundsHeight]);
+        svgElement.append("g").call(yAxisGenerator);
+    }, [xScale, yScale, boundsWidth, boundsHeight, hideToolTip]);
 
     const lineBuilder = d3
         .line<any>()
         .defined((d) => d.totals != null)
-        .x((d) => xScale(d.date))
-        .y((d) => yScale(d.totals / 60));
+        .x((d) => xScale(Number(d.date)))
+        .y((d) => yScale(Number(d.totals) / 60));
 
     const linePath = lineBuilder(dataBM);
     const pLinePath = lineBuilder(dataPM);
     const linePathH = lineBuilder(dataBH);
     const pLinePathH = lineBuilder(dataPH);
 
-    const circleBuilder = (data: any, fillColor: string) => {
-        return data.map((item: any) => {
+    const circleBuilder = (data: any[], fillColor: string, prefix: string) => {
+        return data.map((item: any, idx: number) => {
+            if (item.totals === undefined) return null;
+
             return (
-                item.totals !== undefined && (
-                    <circle
-                        cx={xScale(item.date)}
-                        cy={yScale(item.totals / 60)}
-                        r={circleSize}
-                        fill={fillColor}
-                        stroke={fillColor}
-                        opacity={'0.8'}
-                        onMouseEnter={(e) =>
-                            setHovered({
-                                xPos: e.currentTarget.getBoundingClientRect().x,
-                                yPos: e.currentTarget.getBoundingClientRect().y,
-                                name: item.event,
-                                totals: (item.totals / 60),
-                                date: item.date,
-                                time: item.time
-                            })
-                        }
-                        onMouseLeave={() => setHovered(null)}
-                    />)
+                <circle
+                    key={`${prefix}-${item.date}-${idx}`}
+                    cx={xScale(Number(item.date))}
+                    cy={yScale(Number(item.totals) / 60)}
+                    r={circleSize}
+                    fill={fillColor}
+                    stroke={fillColor}
+                    opacity={0.8}
+                    onMouseEnter={(e) =>
+                        setHovered({
+                            xPos: e.currentTarget.getBoundingClientRect().x,
+                            yPos: e.currentTarget.getBoundingClientRect().y,
+                            name: item.event,
+                            totals: Number(item.totals) / 60,
+                            date: item.date,
+                            time: item.time,
+                        })
+                    }
+                    onMouseLeave={() => setHovered(null)}
+                />
             );
         });
-    }
+    };
 
     return (
-        <div>
+        <div style={{ position: "relative" }}>
             <svg width={width} height={height}>
-                <g
-                    width={boundsWidth}
-                    height={boundsHeight}
-                    transform={`translate(${[MARGIN.left, MARGIN.top].join(',')})`}
-                >
-                    {linePath &&
+                <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+                    {linePath && (
                         <path
                             d={linePath}
                             stroke={bColor}
-                            opacity={'0.7'}
+                            opacity={0.7}
                             fill="none"
                             strokeWidth={2}
-                        />}
-                    {pLinePath &&
+                        />
+                    )}
+                    {pLinePath && (
                         <path
                             d={pLinePath}
                             stroke={pColor}
-                            opacity={'0.7'}
+                            opacity={0.7}
                             fill="none"
                             strokeWidth={2}
-                        />}
-                    {linePathH &&
+                        />
+                    )}
+                    {linePathH && (
                         <path
                             d={linePathH}
                             stroke={bColorH}
-                            opacity={'0.7'}
+                            opacity={0.7}
                             fill="none"
                             strokeWidth={2}
-                        />}
-                    {pLinePathH &&
+                        />
+                    )}
+                    {pLinePathH && (
                         <path
                             d={pLinePathH}
                             stroke={pColorH}
-                            opacity={'0.7'}
+                            opacity={0.7}
                             fill="none"
                             strokeWidth={2}
-                        />}
-                    {circleBuilder(dataBM, bColor)}
-                    {circleBuilder(dataPM, pColor)}
-                    {circleBuilder(dataBH, bColorH)}
-                    {circleBuilder(dataPH, pColorH)}
+                        />
+                    )}
+                    {circleBuilder(dataBM, bColor, "bm")}
+                    {circleBuilder(dataPM, pColor, "pm")}
+                    {circleBuilder(dataBH, bColorH, "bh")}
+                    {circleBuilder(dataPH, pColorH, "ph")}
                 </g>
                 <g
-                    width={boundsWidth}
-                    height={boundsHeight}
                     ref={axesRef}
-                    transform={`translate(${[MARGIN.left, MARGIN.top].join(',')})`}
+                    transform={`translate(${MARGIN.left},${MARGIN.top})`}
                 />
             </svg>
-            <div
-                style={{
-                    width: boundsWidth,
-                    height: boundsHeight,
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    pointerEvents: "none",
-                    marginLeft: MARGIN.left,
-                    marginTop: MARGIN.top,
-                }}
-            >
-                {!hideToolTip && <LineChartTooltip interactionData={hovered} />}
-            </div>
+            {!hideToolTip && (
+                <div
+                    style={{
+                        width: boundsWidth,
+                        height: boundsHeight,
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        pointerEvents: "none",
+                        marginLeft: MARGIN.left,
+                        marginTop: MARGIN.top,
+                    }}
+                >
+                    <LineChartTooltip interactionData={hovered} />
+                </div>
+            )}
         </div>
     );
 };
