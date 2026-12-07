@@ -154,11 +154,79 @@ export function getDatasetsForChart(
     }
 }
 
+// export interface HeatmapCell {
+//     x: number;
+//     y: number;
+//     value: number;
+//     date?: number; // Mark optional if entry?.date can be undefined
+// }
+
+// export type HeatmapDataType = HeatmapCell[];
+
+// interface CombinedEntry {
+//     totals?: number;
+// }
+
+// interface GridConfig {
+//     cols: number;
+//     rows: number;
+//     source: readonly (CombinedEntry | undefined)[];
+// }
+// const rowValue = 31; // roughly 30 days in a month
+
+// const getGridColsNumber = (data: any[]): number => {
+//     if (!data || data.length === 0) {
+//         return 0;
+//     }
+//     const lastDate = Number(data[data.length - 1]?.date);
+//     return Number.isNaN(lastDate) ? 0 : Math.floor(lastDate / rowValue) + 1;
+// };
+
+// function createHeatmapGrid({
+//     cols,
+//     rows,
+//     source,
+// }: GridConfig): HeatmapDataType {
+//     const grid: HeatmapDataType = [];
+
+//     for (let x = 1; x < cols; x++) {
+//         for (let y = 0; y < rows; y++) {
+//             const index = grid.length;
+//             const value = (source[index]?.totals ?? 0);
+
+//             grid.push({ x, y, value });
+//         }
+//     }
+
+//     return grid;
+// }
+
+// const HEATMAP_CONFIG = {
+//     MB: { result: resultBM, source: combinedMapBM, color: bColor },
+//     HB: { result: resultBH, source: combinedMapBH, color: bColorH },
+//     MP: { result: resultPM, source: combinedMapPM, color: pColor },
+//     HP: { result: resultPH, source: combinedMapPH, color: pColorH },
+// };
+
+// export const getHeatmapData = (
+//     version: HeatmapVersion,
+//     dateRange: any
+// ) => {
+//     const { result, source, color } = HEATMAP_CONFIG[version];
+
+//     const data = createHeatmapGrid({
+//         cols: getGridColsNumber(filterByDateRange(result, dateRange)),
+//         rows: rowValue,
+//         source,
+//     });
+
+//     return { data, colorChoice: color };
+// };
 export interface HeatmapCell {
     x: number;
     y: number;
     value: number;
-    date?: number; // Mark optional if entry?.date can be undefined
+    date?: number;
 }
 
 export type HeatmapDataType = HeatmapCell[];
@@ -168,31 +236,41 @@ interface CombinedEntry {
 }
 
 interface GridConfig {
-    cols: number;
+    startCol?: number;
+    endCol: number;
     rows: number;
     source: readonly (CombinedEntry | undefined)[];
 }
+
 const rowValue = 31; // roughly 30 days in a month
 
-const getGridColsNumber = (data: any[]): number => {
+const getGridColBounds = (data: any[]): { startCol: number; endCol: number } => {
     if (!data || data.length === 0) {
-        return 0;
+        return { startCol: 1, endCol: 1 };
     }
+
+    const firstDate = Number(data[0]?.date);
     const lastDate = Number(data[data.length - 1]?.date);
-    return Number.isNaN(lastDate) ? 0 : Math.floor(lastDate / rowValue) + 1;
+
+    const startCol = Number.isNaN(firstDate) ? 1 : Math.floor(firstDate / rowValue) + 1;
+    const endCol = Number.isNaN(lastDate) ? 1 : Math.floor(lastDate / rowValue) + 1;
+
+    return { startCol, endCol };
 };
 
 function createHeatmapGrid({
-    cols,
+    startCol = 1,
+    endCol,
     rows,
     source,
 }: GridConfig): HeatmapDataType {
     const grid: HeatmapDataType = [];
 
-    for (let x = 1; x < cols; x++) {
+    for (let x = startCol; x < endCol; x++) {
         for (let y = 0; y < rows; y++) {
-            const index = grid.length;
-            const value = (source[index]?.totals ?? 0);
+            // Offset the source lookup so column `startCol` reads from its matching slice in `source`
+            const index = (x - 1) * rows + y;
+            const value = source[index]?.totals ?? 0;
 
             grid.push({ x, y, value });
         }
@@ -213,9 +291,12 @@ export const getHeatmapData = (
     dateRange: any
 ) => {
     const { result, source, color } = HEATMAP_CONFIG[version];
+    const filteredData = filterByDateRange(result, dateRange);
+    const { startCol, endCol } = getGridColBounds(filteredData);
 
     const data = createHeatmapGrid({
-        cols: getGridColsNumber(filterByDateRange(result, dateRange)),
+        startCol,
+        endCol,
         rows: rowValue,
         source,
     });

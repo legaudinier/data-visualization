@@ -54,24 +54,18 @@ function App() {
 
   const activeData = [...activeDataBM, ...activeDataPM, ...activeDataBH, ...activeDataPH];
 
-  const scatterPlotData = useMemo(
-    () => getDatasetsForChart('scatterplot', selectedFilters, dateRange),
-    [selectedFilters, dateRange]
-  );
-
-  const combinedData = useMemo(
-    () => getDatasetsForChart('lineChart', selectedFilters, dateRange),
-    [selectedFilters, dateRange]
-  );
-
-  const bubbleData = useMemo(
-    () => getDatasetsForChart('bubble', selectedFilters, dateRange),
+  const { scatterPlotData, combinedData, bubbleData } = useMemo(
+    () => ({
+      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange),
+      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange),
+      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange),
+    }),
     [selectedFilters, dateRange]
   );
 
   const modalDatasets = useMemo(
     () => getDatasetsForChart(active, selectedFilters, dateRange),
-    [active, selectedFilters]
+    [active, selectedFilters, dateRange]
   );
 
   const totalEventsCount =
@@ -222,6 +216,7 @@ function App() {
             step={1}
             onRangeChange={setValueRange}
           />
+          {/* To Do, an time/hour filter */}
 
           {/* Dataset Summary Region */}
           <section
