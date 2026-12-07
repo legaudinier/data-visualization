@@ -5,7 +5,7 @@ import {
     type HeatmapVersion, type ChartType
 } from './constants'
 
-const filterData = (
+export const filterData = (
     data: any[],
     eventName: string,
     dataSet: string,

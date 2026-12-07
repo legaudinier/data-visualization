@@ -1,69 +1,49 @@
-import { useEffect, useMemo, useState } from "react";
-import { allColor } from './data/constants'
-import * as d3 from "d3";
+import { allColor } from "./data/constants";
 
-type DataRangeFilterProps<T> = {
-    data: T[];
-    getValue: (item: T) => number;
+type DataRangeFilterProps = {
+    min: number;
+    max: number;
+    value: [number, number];
+    onRangeChange: (range: [number, number]) => void;
     step?: number;
     formatLabel?: (value: number) => string;
-    onRangeChange: (range: [number, number]) => void;
 };
 
-export const DataRangeFilter = <T,>({
-    data,
-    getValue,
+export const DataRangeFilter = ({
+    min,
+    max,
+    value,
+    onRangeChange,
     step = 1,
     formatLabel = (val) => String(val),
-    onRangeChange,
-}: DataRangeFilterProps<T>) => {
-    // Compute the dataset's min and max values
-    const { dataMin, dataMax } = useMemo(() => {
-        if (!data || data.length === 0) {
-            return { dataMin: 0, dataMax: 0 };
-        }
-        const [min, max] = d3.extent(data, getValue);
-        return {
-            dataMin: min ?? 0,
-            dataMax: max ?? 0,
-        };
-    }, [data, getValue]);
+}: DataRangeFilterProps) => {
+    const [minVal, maxVal] = value;
 
-    const [minVal, setMinVal] = useState<number>(dataMin);
-    const [maxVal, setMaxVal] = useState<number>(dataMax);
+    const safeMin = Math.max(min, Math.min(minVal, max));
+    const safeMax = Math.min(max, Math.max(maxVal, safeMin));
 
-    // Sync slider thumbs whenever the incoming dataset's min/max changes
-    useEffect(() => {
-        setMinVal(dataMin);
-        setMaxVal(dataMax);
-        onRangeChange([dataMin, dataMax]);
-    }, [dataMin, dataMax]);
-
-    const span = dataMax - dataMin;
-    const minPercent = span > 0 ? ((minVal - dataMin) / span) * 100 : 0;
-    const maxPercent = span > 0 ? ((maxVal - dataMin) / span) * 100 : 100;
-
-    const handleMinChange = (nextRaw: number) => {
-        const clamped = Math.min(nextRaw, maxVal - step);
-        const safeMin = Math.max(dataMin, clamped);
-        setMinVal(safeMin);
-        onRangeChange([safeMin, maxVal]);
-    };
-
-    const handleMaxChange = (nextRaw: number) => {
-        const clamped = Math.max(nextRaw, minVal + step);
-        const safeMax = Math.min(dataMax, clamped);
-        setMaxVal(safeMax);
-        onRangeChange([minVal, safeMax]);
-    };
-
-    if (data.length === 0 || dataMin === dataMax) {
+    const span = max - min;
+    if (span <= 0) {
         return null;
     }
 
+    const minPercent = ((safeMin - min) / span) * 100;
+    const maxPercent = ((safeMax - min) / span) * 100;
+
+    const handleMinChange = (nextRaw: number) => {
+        const clamped = Math.min(nextRaw, safeMax - step);
+        const nextMin = Math.max(min, clamped);
+        onRangeChange([nextMin, safeMax]);
+    };
+
+    const handleMaxChange = (nextRaw: number) => {
+        const clamped = Math.max(nextRaw, safeMin + step);
+        const nextMax = Math.min(max, clamped);
+        onRangeChange([safeMin, nextMax]);
+    };
+
     return (
         <div style={{ width: "150px", padding: "8px 0" }}>
-            {/* Current Selected Min / Max Readout */}
             <div
                 style={{
                     display: "flex",
@@ -73,13 +53,11 @@ export const DataRangeFilter = <T,>({
                     marginBottom: "6px",
                 }}
             >
-                <span>{formatLabel(minVal)}</span>
-                <span>{formatLabel(maxVal)}</span>
+                <span>{formatLabel(safeMin)}</span>
+                <span>{formatLabel(safeMax)}</span>
             </div>
 
-            {/* Dual-Thumb Track Container */}
             <div style={{ position: "relative", height: "24px" }}>
-                {/* Base Track */}
                 <div
                     style={{
                         position: "absolute",
@@ -92,7 +70,6 @@ export const DataRangeFilter = <T,>({
                     }}
                 />
 
-                {/* Active Highlighted Range */}
                 <div
                     style={{
                         position: "absolute",
@@ -106,13 +83,12 @@ export const DataRangeFilter = <T,>({
                     }}
                 />
 
-                {/* Minimum Thumb */}
                 <input
                     type="range"
-                    min={dataMin}
-                    max={dataMax}
+                    min={min}
+                    max={max}
                     step={step}
-                    value={minVal}
+                    value={safeMin}
                     onChange={(e) => handleMinChange(Number(e.target.value))}
                     aria-label="Minimum value"
                     style={{
@@ -125,18 +101,17 @@ export const DataRangeFilter = <T,>({
                         pointerEvents: "none",
                         appearance: "none",
                         WebkitAppearance: "none",
-                        zIndex: minVal > dataMax - span * 0.1 ? 5 : 3,
+                        zIndex: safeMin > max - span * 0.1 ? 5 : 3,
                     }}
                     className="dual-range-input"
                 />
 
-                {/* Maximum Thumb */}
                 <input
                     type="range"
-                    min={dataMin}
-                    max={dataMax}
+                    min={min}
+                    max={max}
                     step={step}
-                    value={maxVal}
+                    value={safeMax}
                     onChange={(e) => handleMaxChange(Number(e.target.value))}
                     aria-label="Maximum value"
                     style={{
@@ -155,7 +130,6 @@ export const DataRangeFilter = <T,>({
                 />
             </div>
 
-            {/* Enable pointer events only on the draggable thumbs */}
             <style>{`
                 .dual-range-input::-webkit-slider-thumb {
                     pointer-events: auto;

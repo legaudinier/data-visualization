@@ -1,10 +1,11 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { Scatterplot } from "./charts//scatterplot/Scatterplot";
 import { LineChart } from './charts/lineChart/LineChart';
 import { BarChart } from "./charts//barChart/barChart";
 // import { PieChart } from './pieChart/pieChart';
 import { Heatmap } from './charts//heatmap/Heatmap';
 import { BubblePlot } from './charts//bubblePlot/bubblePlot';
+import { allDataSets } from './data/orderedData'
 import {
   allDataBM,
   allDataPM,
@@ -12,7 +13,8 @@ import {
   allDataPH,
   allTotalsArrayM,
   allTotalsArrayH,
-  getDatasetsForChart
+  getDatasetsForChart,
+  filterData
 } from './data/dataTools';
 import {
   bColor,
@@ -36,7 +38,8 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [dateRange, setValueRange] = useState<[number, number]>([0, 100]);
+
+  // last date range needs to be allDataSets length of date
 
   const [selectedFilters, setSelectedFilters] = useState<DatasetFilterState>({
     M: true,
@@ -47,12 +50,36 @@ function App() {
     H_p: true,
   });
 
-  const activeDataBM = selectedFilters.M_b ? allDataBM : [];
-  const activeDataPM = selectedFilters.M_p ? allDataPM : [];
-  const activeDataBH = selectedFilters.H_b ? allDataBH : [];
-  const activeDataPH = selectedFilters.H_p ? allDataPH : [];
+  const { activeData, dataMin, dataMax } = useMemo(() => {
+    const activeBM = selectedFilters.M_b ? allDataBM : [];
+    const activePM = selectedFilters.M_p ? allDataPM : [];
+    const activeBH = selectedFilters.H_b ? allDataBH : [];
+    const activePH = selectedFilters.H_p ? allDataPH : [];
 
-  const activeData = [...activeDataBM, ...activeDataPM, ...activeDataBH, ...activeDataPH];
+    const merged = [...activeBM, ...activePM, ...activeBH, ...activePH];
+
+    if (merged.length === 0) {
+      return { activeData: merged, dataMin: 0, dataMax: 0 };
+    }
+
+    const dates = merged.map((d) => Number(d.date)).filter((n) => !Number.isNaN(n));
+    return {
+      activeData: merged,
+      dataMin: dates.length > 0 ? Math.min(...dates) : 0,
+      dataMax: dates.length > 0 ? Math.max(...dates) : 0,
+    };
+  }, [selectedFilters]);
+
+  const [dateRange, setDateRange] = useState<[number, number]>([dataMin, dataMax]);
+
+  const activeDataBM = selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange) : [];
+  const activeDataPM = selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange) : [];
+  const activeDataBH = selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange) : [];
+  const activeDataPH = selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange) : [];
+
+  useEffect(() => {
+    setDateRange([dataMin, dataMax]);
+  }, [dataMin, dataMax]);
 
   const { scatterPlotData, combinedData, bubbleData } = useMemo(
     () => ({
@@ -211,10 +238,10 @@ function App() {
             title="Filters"
           />
           <DataRangeFilter
-            data={activeData}
-            getValue={(d: any) => d.date}
-            step={1}
-            onRangeChange={setValueRange}
+            min={dataMin}
+            max={dataMax}
+            value={dateRange}
+            onRangeChange={setDateRange}
           />
           {/* To Do, an time/hour filter */}
 
@@ -261,44 +288,44 @@ function App() {
                 }}
               >
                 <li
-                  aria-label={`B M: ${allDataBM.length} events`}
+                  aria-label={`B M: ${activeDataBM.length} events`}
                   style={{
                     ...badgeStyle,
                     border: selectedFilters.M_b ? `1px solid ${bColor}` : 'none',
                     color: bColor,
                   }}
                 >
-                  {selectedFilters.M_b && `Feed: ${allDataBM.length}`}
+                  {selectedFilters.M_b && `Feed: ${activeDataBM.length}`}
                 </li>
                 <li
-                  aria-label={`B H: ${allDataBH.length} events`}
+                  aria-label={`B H: ${activeDataBH.length} events`}
                   style={{
                     ...badgeStyle,
                     border: selectedFilters.H_b ? `1px solid ${bColorH}` : 'none',
                     color: bColorH,
                   }}
                 >
-                  {selectedFilters.H_b && `Feed: ${allDataBH.length}`}
+                  {selectedFilters.H_b && `Feed: ${activeDataBH.length}`}
                 </li>
                 <li
-                  aria-label={`P M: ${allDataPM.length} events`}
+                  aria-label={`P M: ${activeDataPM.length} events`}
                   style={{
                     ...badgeStyle,
                     border: selectedFilters.M_p ? `1px solid ${pColor}` : 'none',
                     color: pColor,
                   }}
                 >
-                  {selectedFilters.M_p && `Pump: ${allDataPM.length}`}
+                  {selectedFilters.M_p && `Pump: ${activeDataPM.length}`}
                 </li>
                 <li
-                  aria-label={`P H: ${allDataPH.length} events`}
+                  aria-label={`P H: ${activeDataPH.length} events`}
                   style={{
                     ...badgeStyle,
                     border: selectedFilters.H_p ? `1px solid ${pColorH}` : 'none',
                     color: pColorH,
                   }}
                 >
-                  {selectedFilters.H_p && `Pump: ${allDataPH.length}`}
+                  {selectedFilters.H_p && `Pump: ${activeDataPH.length}`}
                 </li>
               </ul>
             </div>
