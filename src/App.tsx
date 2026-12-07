@@ -11,10 +11,9 @@ import {
   allDataPM,
   allDataBH,
   allDataPH,
-  allTotalsArrayM,
-  allTotalsArrayH,
   getDatasetsForChart,
-  filterData
+  filterData,
+  sumTotals
 } from './data/dataTools';
 import {
   bColor,
@@ -50,7 +49,7 @@ function App() {
     H_p: true,
   });
 
-  const {dataMin, dataMax } = useMemo(() => {
+  const { dataMin, dataMax } = useMemo(() => {
     const activeBM = selectedFilters.M_b ? allDataBM : [];
     const activePM = selectedFilters.M_p ? allDataPM : [];
     const activeBH = selectedFilters.H_b ? allDataBH : [];
@@ -98,17 +97,10 @@ function App() {
   const totalEventsCount =
     activeDataBM.length + activeDataPM.length + activeDataBH.length + activeDataPH.length;
 
-  const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
-
-  const getDays = (arr: any, event: string) => {
-    const totals = arr.find((item: any) => item.event === event)?.totals ?? 0;
-    return Number((totals / SECONDS_PER_DAY).toFixed(0));
-  };
-
-  const MBDurationDays = selectedFilters.M_b ? getDays(allTotalsArrayM, 'B') : 0;
-  const MPDurationDays = selectedFilters.M_p ? getDays(allTotalsArrayM, 'P') : 0;
-  const HBDurationDays = selectedFilters.H_b ? getDays(allTotalsArrayH, 'B') : 0;
-  const HPDurationDays = selectedFilters.H_p ? getDays(allTotalsArrayH, 'P') : 0;
+  const MBDurationDays = selectedFilters.M_b ? sumTotals(activeDataBM) : 0;
+  const MPDurationDays = selectedFilters.M_p ? sumTotals(activeDataPM) : 0;
+  const HBDurationDays = selectedFilters.H_b ? sumTotals(activeDataBH) : 0;
+  const HPDurationDays = selectedFilters.H_p ? sumTotals(activeDataPH) : 0;
 
   const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
 
