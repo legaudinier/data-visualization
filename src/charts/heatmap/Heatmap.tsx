@@ -13,6 +13,7 @@ type HeatmapProps = {
     hideTooltip: boolean;
     heatmapVersion: HeatmapVersion;
     dateRange?: any;
+    timeRange?: any
 };
 
 export type InteractionData = {
@@ -31,6 +32,7 @@ export const Heatmap = ({
     hideTooltip,
     heatmapVersion,
     dateRange,
+    timeRange
 }: HeatmapProps) => {
     const [hoveredCell, setHoveredCell] = useState<InteractionData | null>(null);
 
@@ -38,8 +40,8 @@ export const Heatmap = ({
     const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
 
     const { data, colorChoice } = useMemo(
-        () => getHeatmapData(heatmapVersion, dateRange),
-        [heatmapVersion, dateRange]
+        () => getHeatmapData(heatmapVersion, dateRange, timeRange),
+        [heatmapVersion, dateRange, timeRange]
     );
 
     const allYGroups = useMemo(() => [...new Set(data.map((d) => d.y))], [data]);

@@ -526,6 +526,7 @@ function App() {
               hideTooltip={true}
               heatmapVersion={'MB'}
               dateRange={dateRange}
+              timeRange={timeRange}
             />
           </ChartPreview>
         )}
@@ -542,6 +543,7 @@ function App() {
               hideTooltip={true}
               heatmapVersion={'MP'}
               dateRange={dateRange}
+              timeRange={timeRange}
             />
           </ChartPreview>
         )}
@@ -558,6 +560,7 @@ function App() {
               hideTooltip={true}
               heatmapVersion={'HB'}
               dateRange={dateRange}
+              timeRange={timeRange}
             />
           </ChartPreview>
         )}
@@ -574,6 +577,7 @@ function App() {
               hideTooltip={true}
               heatmapVersion={'HP'}
               dateRange={dateRange}
+              timeRange={timeRange}
             />
           </ChartPreview>
         )}
