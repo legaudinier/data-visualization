@@ -1,5 +1,5 @@
 import { allDataSets } from "./orderedData";
-import type { DatasetFilterState } from "../dataSetFilters";
+import type { DatasetFilterState } from "../filters/dataSetFilters";
 import {
     bColor,
     bColorH,

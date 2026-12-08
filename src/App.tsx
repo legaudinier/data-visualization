@@ -28,9 +28,9 @@ import './App.css';
 import DatasetFilters, {
   type DatasetFilterState,
   type DatasetKey,
-} from './dataSetFilters';
-import { DataRangeFilter } from './dataRangeFilter';
-import { TimeRangeFilter } from './timeRangeFilters'
+} from './filters/dataSetFilters';
+import { DataRangeFilter } from './filters/dataRangeFilter';
+import { TimeRangeFilter } from './filters/timeRangeFilters'
 import { ChartPreview } from './chartPreview/chartPreview'
 
 function App() {

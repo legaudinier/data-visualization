@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { bColor, pColor, bColorH, pColorH, allColor } from './data/constants';
+import { bColor, pColor, bColorH, pColorH, allColor } from '../data/constants';
 
 export type DatasetKey = 'M' | 'M_b' | 'M_p' | 'H' | 'H_b' | 'H_p';
 export type DatasetFilterState = Record<DatasetKey, boolean>;

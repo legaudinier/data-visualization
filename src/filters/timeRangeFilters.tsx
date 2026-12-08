@@ -1,49 +1,66 @@
-import { allColor } from "./data/constants";
+import { allColor } from "../data/constants";
 
-type DataRangeFilterProps = {
-    min: number;
-    max: number;
-    value: [number, number];
+type TimeRangeFilterProps = {
+    value: [number, number]; // Hours from 0 to 24 (e.g., [0, 24] or [6.5, 18])
     onRangeChange: (range: [number, number]) => void;
-    step?: number;
-    formatLabel?: (value: number) => string;
+    step?: number; // 0.5 = 30-min increments, 1 = 1-hour increments
 };
 
-export const DataRangeFilter = ({
-    min,
-    max,
+const MIN_HOUR = 0;
+const MAX_HOUR = 24;
+
+// Major 6-hour landmarks across the 24-hour day
+const TIME_TICKS = [
+    { hour: 0, label: "12am" },
+    { hour: 6, label: "6am" },
+    { hour: 12, label: "12pm" },
+    { hour: 18, label: "6pm" },
+    { hour: 24, label: "12am" },
+];
+
+export const formatHourLabel = (hourValue: number): string => {
+    if (hourValue === 0 || hourValue === 24) return "12:00 AM";
+    if (hourValue === 12) return "12:00 PM";
+
+    const totalMinutes = Math.round(hourValue * 60);
+    const hours24 = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    const period = hours24 >= 12 ? "PM" : "AM";
+    const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+    const paddedMinutes = String(minutes).padStart(2, "0");
+
+    return `${hours12}:${paddedMinutes} ${period}`;
+};
+
+export const TimeRangeFilter = ({
     value,
     onRangeChange,
-    step = 1,
-    formatLabel = (val) => String(val),
-}: DataRangeFilterProps) => {
+    step = 0.5,
+}: TimeRangeFilterProps) => {
     const [minVal, maxVal] = value;
 
-    const safeMin = Math.max(min, Math.min(minVal, max));
-    const safeMax = Math.min(max, Math.max(maxVal, safeMin));
+    const safeMin = Math.max(MIN_HOUR, Math.min(minVal, MAX_HOUR));
+    const safeMax = Math.min(MAX_HOUR, Math.max(maxVal, safeMin));
 
-    const span = max - min;
-    if (span <= 0) {
-        return null;
-    }
-
-    const minPercent = ((safeMin - min) / span) * 100;
-    const maxPercent = ((safeMax - min) / span) * 100;
+    const span = MAX_HOUR - MIN_HOUR;
+    const minPercent = ((safeMin - MIN_HOUR) / span) * 100;
+    const maxPercent = ((safeMax - MIN_HOUR) / span) * 100;
 
     const handleMinChange = (nextRaw: number) => {
         const clamped = Math.min(nextRaw, safeMax - step);
-        const nextMin = Math.max(min, clamped);
+        const nextMin = Math.max(MIN_HOUR, clamped);
         onRangeChange([nextMin, safeMax]);
     };
 
     const handleMaxChange = (nextRaw: number) => {
         const clamped = Math.max(nextRaw, safeMin + step);
-        const nextMax = Math.min(max, clamped);
+        const nextMax = Math.min(MAX_HOUR, clamped);
         onRangeChange([safeMin, nextMax]);
     };
 
     return (
-        <div style={{ width: "150px", padding: "8px 0" }}>
+        <div style={{ width: "180px", padding: "8px 0" }}>
             <div
                 style={{
                     fontSize: "12px",
@@ -54,7 +71,7 @@ export const DataRangeFilter = ({
                     color: "rgb(71, 85, 105)",
                 }}
             >
-                By Date
+                By Time
             </div>
 
             <div style={{ position: "relative", height: "24px" }}>
@@ -85,12 +102,12 @@ export const DataRangeFilter = ({
 
                 <input
                     type="range"
-                    min={min}
-                    max={max}
+                    min={MIN_HOUR}
+                    max={MAX_HOUR}
                     step={step}
                     value={safeMin}
                     onChange={(e) => handleMinChange(Number(e.target.value))}
-                    aria-label="Minimum value"
+                    aria-label="Minimum time"
                     style={{
                         position: "absolute",
                         width: "100%",
@@ -101,19 +118,19 @@ export const DataRangeFilter = ({
                         pointerEvents: "none",
                         appearance: "none",
                         WebkitAppearance: "none",
-                        zIndex: safeMin > max - span * 0.1 ? 5 : 3,
+                        zIndex: safeMin > MAX_HOUR - span * 0.1 ? 5 : 3,
                     }}
                     className="dual-range-input"
                 />
 
                 <input
                     type="range"
-                    min={min}
-                    max={max}
+                    min={MIN_HOUR}
+                    max={MAX_HOUR}
                     step={step}
                     value={safeMax}
                     onChange={(e) => handleMaxChange(Number(e.target.value))}
-                    aria-label="Maximum value"
+                    aria-label="Maximum time"
                     style={{
                         position: "absolute",
                         width: "100%",
@@ -130,19 +147,68 @@ export const DataRangeFilter = ({
                 />
             </div>
 
+            {/* AM / PM Tick Marks */}
+            <div
+                aria-hidden="true"
+                style={{
+                    position: "relative",
+                    width: "calc(100% - 16px)",
+                    margin: "0 8px",
+                    height: "18px",
+                }}
+            >
+                {TIME_TICKS.map((tick) => {
+                    const percent = ((tick.hour - MIN_HOUR) / span) * 100;
+                    const isNoonOrMidnight = tick.hour === 0 || tick.hour === 12 || tick.hour === 24;
+
+                    return (
+                        <div
+                            key={tick.hour}
+                            style={{
+                                position: "absolute",
+                                left: `${percent}%`,
+                                transform: "translateX(-50%)",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                            }}
+                        >
+                            <div
+                                style={{
+                                    width: "1px",
+                                    height: isNoonOrMidnight ? "6px" : "4px",
+                                    backgroundColor: "rgb(148, 163, 184)",
+                                }}
+                            />
+                            <span
+                                style={{
+                                    fontSize: "9px",
+                                    fontWeight: isNoonOrMidnight ? 600 : 400,
+                                    color: "rgb(100, 116, 139)",
+                                    marginTop: "2px",
+                                }}
+                            >
+                                {tick.label}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Selected Start & End Time Readout */}
             <div
                 style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    fontSize: "12px",
+                    fontSize: "11px",
                     fontWeight: 600,
-                    marginTop: "4px",
-                    letterSpacing: "0.05em",
+                    marginTop: "6px",
+                    letterSpacing: "0.03em",
                     color: "rgb(71, 85, 105)",
                 }}
             >
-                <span>{formatLabel(safeMin)}</span>
-                <span>{formatLabel(safeMax)}</span>
+                <span>{formatHourLabel(safeMin)}</span>
+                <span>{formatHourLabel(safeMax)}</span>
             </div>
 
             <style>{`
