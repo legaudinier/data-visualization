@@ -30,7 +30,7 @@ import DatasetFilters, {
   type DatasetKey,
 } from './dataSetFilters';
 import { DataRangeFilter } from './dataRangeFilter';
-import {TimeRangeFilter} from './timeRangeFilters'
+import { TimeRangeFilter } from './timeRangeFilters'
 import { ChartPreview } from './chartPreview/chartPreview'
 
 function App() {
@@ -71,10 +71,10 @@ function App() {
   const [dateRange, setDateRange] = useState<[number, number]>([dataMin, dataMax]);
   const [timeRange, setTimeRange] = useState<[number, number]>([0, 24]);
 
-  const activeDataBM = selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange) : [];
-  const activeDataPM = selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange) : [];
-  const activeDataBH = selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange) : [];
-  const activeDataPH = selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange) : [];
+  const activeDataBM = selectedFilters.M_b ? filterData(allDataSets, 'B', 'M', dateRange, timeRange) : [];
+  const activeDataPM = selectedFilters.M_p ? filterData(allDataSets, 'P', 'M', dateRange, timeRange) : [];
+  const activeDataBH = selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange, timeRange) : [];
+  const activeDataPH = selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange, timeRange) : [];
 
   useEffect(() => {
     setDateRange([dataMin, dataMax]);
@@ -82,16 +82,16 @@ function App() {
 
   const { scatterPlotData, combinedData, bubbleData } = useMemo(
     () => ({
-      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange),
-      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange),
-      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange),
+      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange, timeRange),
+      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange),
+      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange, timeRange),
     }),
-    [selectedFilters, dateRange]
+    [selectedFilters, dateRange, timeRange]
   );
 
   const modalDatasets = useMemo(
-    () => getDatasetsForChart(active, selectedFilters, dateRange),
-    [active, selectedFilters, dateRange]
+    () => getDatasetsForChart(active, selectedFilters, dateRange, timeRange),
+    [active, selectedFilters, dateRange, timeRange]
   );
 
   const totalEventsCount =

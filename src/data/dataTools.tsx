@@ -12,17 +12,52 @@ import {
 const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
 const ROWS_PER_COL = 31; // roughly 30 days in a month
 
-export const filterByDateRange = (
+// Converts decimal hours (e.g. 14.5) or "HH:MM(:SS)" strings into hours (0 - 24)
+const parseTimeToHours = (timeVal: any): number => {
+    if (typeof timeVal === "number") return timeVal;
+    if (typeof timeVal === "string" && timeVal.includes(":")) {
+        const [hours, minutes = 0, seconds = 0] = timeVal.split(":").map(Number);
+        return hours + minutes / 60 + seconds / 3600;
+    }
+    return Number(timeVal);
+};
+
+export const filterByDateAndTimeRange = (
     data: any[],
-    dateRange?: [number, number] | null
+    dateRange?: [number, number] | null,
+    timeRange?: [number, number] | null
 ) => {
-    if (!Array.isArray(dateRange) || dateRange.length < 2) {
+    const hasDateRange =
+        Array.isArray(dateRange) &&
+        dateRange.length >= 2 &&
+        !Number.isNaN(dateRange[0]) &&
+        !Number.isNaN(dateRange[1]);
+
+    const hasTimeRange =
+        Array.isArray(timeRange) &&
+        timeRange.length >= 2 &&
+        !Number.isNaN(timeRange[0]) &&
+        !Number.isNaN(timeRange[1]);
+
+    if (!hasDateRange && !hasTimeRange) {
         return data;
     }
-    const [min, max] = dateRange;
+
     return data.filter((item) => {
-        const d = Number(item.date);
-        return d >= min && d <= max;
+        if (hasDateRange) {
+            const [minDate, maxDate] = dateRange!;
+            const d = Number(item.date);
+            if (Number.isNaN(d) || d < minDate || d > maxDate) return false;
+        }
+
+        if (hasTimeRange) {
+            const [minTime, maxTime] = timeRange!;
+            // Update 'item.time' if your property is named differently (e.g., item.hour, item.startTime)
+            const t = parseTimeToHours(item.time);
+            if (Number.isNaN(t) || t < minTime || t > maxTime) return false;
+        }
+
+        return true;
     });
 };
 
@@ -30,12 +65,13 @@ export const filterData = (
     data: any[],
     eventName: string,
     dataSet: string,
-    dateRange?: [number, number] | null
+    dateRange?: [number, number] | null,
+    timeRange?: [number, number] | null
 ) => {
     const byMetadata = data.filter(
         (x: any) => x.event === eventName && x.dataSet === dataSet
     );
-    return filterByDateRange(byMetadata, dateRange);
+    return filterByDateAndTimeRange(byMetadata, dateRange, timeRange);
 };
 
 export const allDataBM = filterData(allDataSets, "B", "M");
@@ -65,7 +101,7 @@ const combinedDateCalculation = (data: any[]) => {
     }, {});
 };
 
-// Compute grouped date maps once and reuse for both arrays and heatmaps
+// Default unfiltered combined maps
 const combinedMapBM = combinedDateCalculation(allDataBM);
 const combinedMapBH = combinedDateCalculation(allDataBH);
 const combinedMapPM = combinedDateCalculation(allDataPM);
@@ -76,28 +112,39 @@ export const resultPM = Object.values(combinedMapPM);
 export const resultBH = Object.values(combinedMapBH);
 export const resultPH = Object.values(combinedMapPH);
 
+// Helper: filter raw records by date & time FIRST, then aggregate daily totals
+const getFilteredCombinedResult = (
+    rawData: any[],
+    dateRange?: [number, number] | null,
+    timeRange?: [number, number] | null
+) => {
+    const filtered = filterByDateAndTimeRange(rawData, dateRange, timeRange);
+    return Object.values(combinedDateCalculation(filtered));
+};
+
 export function getDatasetsForChart(
     chartKey: ChartType | "",
     selectedFilters: DatasetFilterState,
-    dateRange?: [number, number] | null
+    dateRange?: [number, number] | null,
+    timeRange?: [number, number] | null
 ) {
     switch (chartKey) {
         case "lineChart":
         case "barChart":
         case "bubble":
             return {
-                dataBM: selectedFilters.M_b ? filterByDateRange(resultBM, dateRange) : [],
-                dataPM: selectedFilters.M_p ? filterByDateRange(resultPM, dateRange) : [],
-                dataBH: selectedFilters.H_b ? filterByDateRange(resultBH, dateRange) : [],
-                dataPH: selectedFilters.H_p ? filterByDateRange(resultPH, dateRange) : [],
+                dataBM: selectedFilters.M_b ? getFilteredCombinedResult(allDataBM, dateRange, timeRange) : [],
+                dataPM: selectedFilters.M_p ? getFilteredCombinedResult(allDataPM, dateRange, timeRange) : [],
+                dataBH: selectedFilters.H_b ? getFilteredCombinedResult(allDataBH, dateRange, timeRange) : [],
+                dataPH: selectedFilters.H_p ? getFilteredCombinedResult(allDataPH, dateRange, timeRange) : [],
             };
 
         case "scatterplot":
             return {
-                dataBM: selectedFilters.M_b ? filterByDateRange(allDataBM, dateRange) : [],
-                dataPM: selectedFilters.M_p ? filterByDateRange(allDataPM, dateRange) : [],
-                dataBH: selectedFilters.H_b ? filterByDateRange(allDataBH, dateRange) : [],
-                dataPH: selectedFilters.H_p ? filterByDateRange(allDataPH, dateRange) : [],
+                dataBM: selectedFilters.M_b ? filterByDateAndTimeRange(allDataBM, dateRange, timeRange) : [],
+                dataPM: selectedFilters.M_p ? filterByDateAndTimeRange(allDataPM, dateRange, timeRange) : [],
+                dataBH: selectedFilters.H_b ? filterByDateAndTimeRange(allDataBH, dateRange, timeRange) : [],
+                dataPH: selectedFilters.H_p ? filterByDateAndTimeRange(allDataPH, dateRange, timeRange) : [],
             };
 
         default:
@@ -164,25 +211,28 @@ function createHeatmapGrid({
 }
 
 const HEATMAP_CONFIG = {
-    MB: { result: resultBM, source: combinedMapBM, color: bColor },
-    HB: { result: resultBH, source: combinedMapBH, color: bColorH },
-    MP: { result: resultPM, source: combinedMapPM, color: pColor },
-    HP: { result: resultPH, source: combinedMapPH, color: pColorH },
+    MB: { raw: allDataBM, color: bColor },
+    HB: { raw: allDataBH, color: bColorH },
+    MP: { raw: allDataPM, color: pColor },
+    HP: { raw: allDataPH, color: pColorH },
 };
 
 export const getHeatmapData = (
     version: HeatmapVersion,
-    dateRange?: [number, number] | null
+    dateRange?: [number, number] | null,
+    timeRange?: [number, number] | null
 ) => {
-    const { result, source, color } = HEATMAP_CONFIG[version];
-    const filteredData = filterByDateRange(result, dateRange);
+    const { raw, color } = HEATMAP_CONFIG[version];
+    const filteredRaw = filterByDateAndTimeRange(raw, dateRange, timeRange);
+    const filteredSource = combinedDateCalculation(filteredRaw);
+    const filteredData = Object.values(filteredSource);
     const { startCol, endCol } = getGridColBounds(filteredData);
 
     const data = createHeatmapGrid({
         startCol,
         endCol,
         rows: ROWS_PER_COL,
-        source,
+        source: filteredSource,
     });
 
     return { data, colorChoice: color };
