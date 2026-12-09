@@ -43,7 +43,7 @@ export const DataRangeFilter = ({
     };
 
     return (
-        <div style={{ width: "150px", padding: "8px 0" }}>
+        <div style={{ width: "150px", padding: '30px 0 18px 0' }}>
             <div
                 style={{
                     fontSize: "12px",
@@ -54,7 +54,7 @@ export const DataRangeFilter = ({
                     color: "rgb(71, 85, 105)",
                 }}
             >
-                By Date
+                Date
             </div>
 
             <div style={{ position: "relative", height: "24px" }}>

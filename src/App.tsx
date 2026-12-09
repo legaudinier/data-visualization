@@ -216,10 +216,10 @@ function App() {
               margin: 0,
               fontSize: '24px',
               fontWeight: 700,
-              color: '#0f172a',
+              color: 'rgb(71, 85, 105)'
             }}
           >
-            Data Visualization Project
+            730<span style={{fontSize: '16px'}}>ish</span> - Data Visualization Project
           </h1>
         </div>
 
@@ -252,8 +252,8 @@ function App() {
               <h2
                 style={{
                   margin: '0 0 6px 0',
-                  fontSize: '12px',
-                  fontWeight: 600,
+                  fontSize: '18px',
+                  fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   color: '#475569',
@@ -332,8 +332,8 @@ function App() {
               <h2
                 style={{
                   margin: '0 0 6px 0',
-                  fontSize: '12px',
-                  fontWeight: 600,
+                  fontSize: '18px',
+                  fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   color: '#475569',

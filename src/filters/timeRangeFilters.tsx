@@ -60,7 +60,7 @@ export const TimeRangeFilter = ({
     };
 
     return (
-        <div style={{ width: "180px", padding: "8px 0" }}>
+        <div style={{ width: "180px", padding: '30px 0 18px 0' }}>
             <div
                 style={{
                     fontSize: "12px",
@@ -71,7 +71,7 @@ export const TimeRangeFilter = ({
                     color: "rgb(71, 85, 105)",
                 }}
             >
-                By Time
+                Time
             </div>
 
             <div style={{ position: "relative", height: "24px" }}>

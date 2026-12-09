@@ -9,6 +9,7 @@ export interface DatasetFiltersProps {
     selected: DatasetFilterState;
     onToggle: (key: DatasetKey) => void;
     title?: string;
+    subtitle?: string;
     /** Optional color overrides for any parent or child checkbox */
     colors?: DatasetColorMap;
 }
@@ -39,13 +40,13 @@ const filterGroups: FilterGroup[] = [
                 key: 'M_b',
                 label: 'Feed',
                 ariaLabel: 'Dataset M Feed',
-                accentColor: bColor
+                accentColor: bColor,
             },
             {
                 key: 'M_p',
                 label: 'Pump',
                 ariaLabel: 'Dataset M Pump',
-                accentColor: pColor, // Optional: specify a distinct child color
+                accentColor: pColor,
             },
         ],
     },
@@ -100,15 +101,17 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
         }
     }, [isIndeterminate]);
 
-    // Priority: 1. Prop override -> 2. Group default color
     const parentAccentColor = colors?.[group.parentKey] ?? group.accentColor;
 
     return (
         <fieldset
             style={{
-                padding: '10px',
                 margin: 0,
-                border: 'none',
+                padding: '12px 20px 14px 14px',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                backgroundColor: '#f8fafc',
+                minWidth: '124px',
             }}
         >
             {/* Parent Checkbox */}
@@ -118,10 +121,11 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     alignItems: 'center',
                     gap: '10px',
                     cursor: 'pointer',
-                    fontSize: '16px',
+                    fontSize: '15px',
                     fontWeight: 600,
-                    color: '#1f2937',
-                    marginBottom: '8px',
+                    color: 'rgb(71, 85, 105)',
+                    marginBottom: '10px',
+                    userSelect: 'none',
                 }}
             >
                 <input
@@ -132,10 +136,11 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     aria-label={group.parentAriaLabel}
                     onChange={() => onToggle(group.parentKey)}
                     style={{
-                        width: '18px',
-                        height: '18px',
+                        width: '17px',
+                        height: '17px',
+                        margin: 0,
                         accentColor: parentAccentColor,
-                        cursor: 'pointer'
+                        cursor: 'pointer',
                     }}
                 />
                 <span>{group.parentLabel}</span>
@@ -147,11 +152,10 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '8px',
-                    paddingLeft: '28px'
+                    paddingLeft: '24px',
                 }}
             >
                 {group.children.map((child) => {
-                    // Priority: 1. Prop override -> 2. Child config color -> 3. Parent color
                     const childAccentColor =
                         colors?.[child.key] ??
                         child.accentColor ??
@@ -163,11 +167,12 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '10px',
+                                gap: '9px',
                                 cursor: 'pointer',
-                                fontSize: '15px',
+                                fontSize: '14px',
                                 fontWeight: 500,
-                                color: '#374151',
+                                color: 'rgb(71, 85, 105)',
+                                userSelect: 'none',
                             }}
                         >
                             <input
@@ -178,8 +183,9 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                                 style={{
                                     width: '16px',
                                     height: '16px',
+                                    margin: 0,
                                     accentColor: childAccentColor,
-                                    cursor: 'pointer'
+                                    cursor: 'pointer',
                                 }}
                             />
                             <span>{child.label}</span>
@@ -195,24 +201,44 @@ export const DatasetFilters = ({
     selected,
     onToggle,
     title = 'Filters',
+    subtitle = 'Dataset',
     colors,
 }: DatasetFiltersProps) => {
     return (
         <div>
+            {title && (
+                <div
+                    style={{
+                        fontSize: '18px',
+                        fontWeight: 700,
+                        marginBottom: '10px',
+                        textTransform: 'uppercase',
+                        color: 'rgb(71, 85, 105)',
+                    }}
+                >
+                    {title}
+                </div>
+            )}
             <div
                 style={{
                     fontSize: '12px',
-                    fontWeight: '600',
+                    fontWeight: 600,
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
                     color: 'rgb(71, 85, 105)',
-                    marginBottom: '6px',
+                    marginBottom: '10px',
                 }}
             >
-                {title}
+                {subtitle}
             </div>
 
-            <div style={{ display: 'flex' }}>
+            <div
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '12px',
+                }}
+            >
                 {filterGroups.map((group) => (
                     <NestedCheckboxGroup
                         key={group.parentKey}
