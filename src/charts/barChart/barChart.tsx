@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { bColor, pColor, bColorH, pColorH } from '../../data/constants'
+import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 
 const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
 
@@ -69,7 +69,7 @@ export const BarChart = ({
     ) => {
         const slotX = xSubgroup(slotKey);
         if (rawVal === undefined || slotX === undefined) {
-            return null; // Leaves intentional whitespace in this slot
+            return null;
         }
 
         const minutes = rawVal / 60;
@@ -120,22 +120,10 @@ export const BarChart = ({
 
         return (
             <g key={date}>
-                {/* 4 independent slots: Slot 1 = BM, Slot 2 = PM, Slot 3 = BH, Slot 4 = PH */}
                 {renderSlotBar(x, 'BM', dBM?.totals, bColor)}
-                {renderSlotBar(x, 'PM', dPM?.totals ?? dPM?.totals, pColor)}
+                {renderSlotBar(x, 'PM', dPM?.totals, pColor)}
                 {renderSlotBar(x, 'BH', dBH?.totals, bColorH)}
-                {renderSlotBar(x, 'PH', dPH?.totals ?? dPH?.totals, pColorH)}
-
-                {!hideData && (
-                    <text
-                        x={x + xScale.bandwidth() / 2}
-                        y={boundsHeight + 16}
-                        textAnchor="middle"
-                        fontSize={12}
-                    >
-                        {date}
-                    </text>
-                )}
+                {renderSlotBar(x, 'PH', dPH?.totals, pColorH)}
             </g>
         );
     });
@@ -164,12 +152,62 @@ export const BarChart = ({
         </g>
     ));
 
+    // Show a tick every 100 days when zoomed out (hideData = true), or every day when zoomed in
+    const hundredTicks = dateGroups.filter((date) => Number(date) % 100 === 0);
+    const visibleTicks = hideData
+        ? hundredTicks.length > 0
+            ? hundredTicks
+            : dateGroups.filter((_, idx) => idx === 0 || idx === dateGroups.length - 1)
+        : dateGroups;
+
+    const bottomAxis = (
+        <g transform={`translate(0, ${boundsHeight})`}>
+            {/* Solid bottom baseline */}
+            <line
+                x1={0}
+                x2={boundsWidth}
+                y1={0}
+                y2={0}
+                stroke="#808080"
+                strokeWidth={1}
+                opacity={0.6}
+            />
+            {/* Tick marks and labels every 100 */}
+            {visibleTicks.map((date: any) => {
+                const x = xScale(date);
+                if (x === undefined) return null;
+                const tickX = x + xScale.bandwidth() / 2;
+
+                return (
+                    <g key={date} transform={`translate(${tickX}, 0)`}>
+                        <line
+                            y1={0}
+                            y2={6}
+                            stroke="#808080"
+                            strokeWidth={1}
+                            opacity={0.6}
+                        />
+                        <text
+                            y={20}
+                            textAnchor="middle"
+                            fontSize={11}
+                            fill="#374151"
+                        >
+                            {date}
+                        </text>
+                    </g>
+                );
+            })}
+        </g>
+    );
+
     return (
         <div>
             <svg width={effectiveWidth} height={height}>
                 <g transform={`translate(${MARGIN.left}, ${MARGIN.top})`}>
                     {grid}
                     {allShapes}
+                    {bottomAxis}
                 </g>
             </svg>
         </div>
