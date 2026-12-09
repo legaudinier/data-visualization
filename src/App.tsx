@@ -219,7 +219,7 @@ function App() {
               color: 'rgb(71, 85, 105)'
             }}
           >
-            730<span style={{fontSize: '16px'}}>ish</span> - Data Visualization Project
+            730<span style={{fontSize: '16px'}}>ish</span> Days - Data Visualization Project
           </h1>
         </div>
 
