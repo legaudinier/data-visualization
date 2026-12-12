@@ -13,7 +13,7 @@ const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
 const ROWS_PER_COL = 31; // roughly 30 days in a month
 
 // Converts decimal hours (e.g. 14.5) or "HH:MM(:SS)" strings into hours (0 - 24)
-const parseTimeToHours = (timeVal: any): number => {
+const parseTimeToHours = (timeVal: number | string): number => {
     if (typeof timeVal === "number") return timeVal;
     if (typeof timeVal === "string" && timeVal.includes(":")) {
         const [hours, minutes = 0, seconds = 0] = timeVal.split(":").map(Number);

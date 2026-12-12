@@ -14,10 +14,10 @@ export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     lineChart: 'Daily Line Plot',
     barChart: 'Bar Chart Totals',
-    bHeatmapM: 'HeatMap - Feed Data',
-    pHeatmapM: 'HeatMap - Pump Data',
-    bHeatmapH: 'HeatMap - Feed Data',
-    pHeatmapH: 'HeatMap - Pump Data',
+    bHeatmapM: 'M: HeatMap - Feed Data',
+    pHeatmapM: 'M: HeatMap - Pump Data',
+    bHeatmapH: 'H: HeatMap - Feed Data',
+    pHeatmapH: 'H: HeatMap - Pump Data',
     bubble: 'Bubble Plot',
 };
 
