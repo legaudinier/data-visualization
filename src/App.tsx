@@ -32,6 +32,8 @@ import DatasetFilters, {
 import { DataRangeFilter } from './filters/dataRangeFilter';
 import { TimeRangeFilter } from './filters/timeRangeFilters'
 import { ChartPreview } from './chartPreview/chartPreview'
+import { HeaderTotalChips } from './header/headerTotalChips';
+import { buildChipItems } from './header/headerTotalChips.helpers';
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
@@ -172,11 +174,29 @@ function App() {
     });
   };
 
-  const badgeStyle = {
-    padding: '3px 8px',
-    borderRadius: '6px',
-    backgroundColor: '#ffffff',
-  };
+  const eventItems = buildChipItems(
+    {
+      bm: activeDataBM.length,
+      bh: activeDataBH.length,
+      pm: activeDataPM.length,
+      ph: activeDataPH.length,
+    },
+    selectedFilters,
+    '',
+    'events'
+  );
+
+  const durationItems = buildChipItems(
+    {
+      bm: MBDurationDays,
+      bh: HBDurationDays,
+      pm: MPDurationDays,
+      ph: HPDurationDays,
+    },
+    selectedFilters,
+    'd',
+    'days'
+  );
 
   return (
     <div
@@ -253,176 +273,22 @@ function App() {
             aria-label="Dataset Summary Metrics"
             className="header-summary-section"
           >
-            {/* Total Events */}
-            <div className="header-metric-card">
-              <h2
-                style={{
-                  margin: '0 0 6px 0',
-                  fontSize: '18px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#475569',
-                }}
-              >
-                Total Events
-              </h2>
-              <p
-                style={{
-                  margin: '0 0 12px 0',
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: allColor,
-                }}
-              >
-                {totalEventsCount}
-              </p>
-              <ul
-                aria-label="Event breakdown by dataset"
-                style={{
-                  listStyle: 'none',
-                  margin: 0,
-                  padding: 0,
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                }}
-              >
-                <li
-                  aria-label={`B M: ${activeDataBM.length} events`}
-                  style={{
-                    ...badgeStyle,
-                    border: selectedFilters.M_b ? `1px solid ${bColor}` : 'none',
-                    color: bColor,
-                  }}
-                >
-                  {selectedFilters.M_b && `Feed: ${activeDataBM.length}`}
-                </li>
-                <li
-                  aria-label={`B H: ${activeDataBH.length} events`}
-                  style={{
-                    ...badgeStyle,
-                    border: selectedFilters.H_b ? `1px solid ${bColorH}` : 'none',
-                    color: bColorH,
-                  }}
-                >
-                  {selectedFilters.H_b && `Feed: ${activeDataBH.length}`}
-                </li>
-                <li
-                  aria-label={`P M: ${activeDataPM.length} events`}
-                  style={{
-                    ...badgeStyle,
-                    border: selectedFilters.M_p ? `1px solid ${pColor}` : 'none',
-                    color: pColor,
-                  }}
-                >
-                  {selectedFilters.M_p && `Pump: ${activeDataPM.length}`}
-                </li>
-                <li
-                  aria-label={`P H: ${activeDataPH.length} events`}
-                  style={{
-                    ...badgeStyle,
-                    border: selectedFilters.H_p ? `1px solid ${pColorH}` : 'none',
-                    color: pColorH,
-                  }}
-                >
-                  {selectedFilters.H_p && `Pump: ${activeDataPH.length}`}
-                </li>
-              </ul>
-            </div>
+            <HeaderTotalChips
+              title="Total Events"
+              value={totalEventsCount}
+              accentColor={allColor}
+              breakdownAriaLabel="Event breakdown by dataset"
+              items={eventItems}
+            />
 
-            {/* Total Duration */}
-            <div className="header-metric-card">
-              <h2
-                style={{
-                  margin: '0 0 6px 0',
-                  fontSize: '18px',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#475569',
-                }}
-              >
-                Total Duration
-              </h2>
-              <p
-                style={{
-                  margin: '0 0 12px 0',
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: allColor,
-                }}
-              >
-                {totalDurationDays}{' '}
-                <span style={{ fontSize: '15px', fontWeight: 600 }}>days</span>
-              </p>
-              <ul
-                aria-label="Duration breakdown"
-                style={{
-                  listStyle: 'none',
-                  margin: 0,
-                  padding: 0,
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                }}
-              >
-                <li
-                  aria-label={`B: ${MBDurationDays} days`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: selectedFilters.M_b ? `1px solid ${bColor}` : 'none',
-                    color: bColor,
-                  }}
-                >
-                  {selectedFilters.M_b && `Feed: ${MBDurationDays}d`}
-                </li>
-                <li
-                  aria-label={`P: ${HBDurationDays} days`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: selectedFilters.H_b ? `1px solid ${bColorH}` : 'none',
-                    color: bColorH,
-                  }}
-                >
-                  {selectedFilters.H_b && `Feed: ${HBDurationDays}d`}
-                </li>
-                <li
-                  aria-label={`P: ${MPDurationDays} days`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: selectedFilters.M_p ? `1px solid ${pColor}` : 'none',
-                    color: pColor,
-                  }}
-                >
-                  {selectedFilters.M_p && `Pump: ${MPDurationDays}d`}
-                </li>
-                <li
-                  aria-label={`P: ${HPDurationDays} days`}
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    backgroundColor: '#ffffff',
-                    border: selectedFilters.H_p ? `1px solid ${pColorH}` : 'none',
-                    color: pColorH,
-                  }}
-                >
-                  {selectedFilters.H_p && `Pump: ${HPDurationDays}d`}
-                </li>
-
-              </ul>
-            </div>
-
+            <HeaderTotalChips
+              title="Total Duration"
+              value={totalDurationDays}
+              unit="days"
+              accentColor={allColor}
+              breakdownAriaLabel="Duration breakdown"
+              items={durationItems}
+            />
             {/* Total Amount */}
             {/* <div className="header-metric-card--last">
               <h2

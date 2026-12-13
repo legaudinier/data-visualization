@@ -1,3 +1,5 @@
+import type { DatasetFilterState } from '../filters/dataSetFilters'
+
 export type ChartType =
     'scatterplot'
     | 'lineChart'
@@ -26,3 +28,42 @@ export const pColor = '#004973'
 export const pColorH = '#ff9a17'
 export const bColorH = '#e62103'
 export const allColor = '#0b7028'
+
+type ChipSlotConfig = {
+    id: 'bm' | 'bh' | 'pm' | 'ph';
+    filterKey: keyof DatasetFilterState;
+    label: string;
+    ariaPrefix: string;
+    color: string;
+};
+
+export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
+    {
+        id: 'bm',
+        filterKey: 'M_b',
+        label: 'Feed',
+        ariaPrefix: 'B M',
+        color: bColor,
+    },
+    {
+        id: 'bh',
+        filterKey: 'H_b',
+        label: 'Feed',
+        ariaPrefix: 'B H',
+        color: bColorH,
+    },
+    {
+        id: 'pm',
+        filterKey: 'M_p',
+        label: 'Pump',
+        ariaPrefix: 'P M',
+        color: pColor,
+    },
+    {
+        id: 'ph',
+        filterKey: 'H_p',
+        label: 'Pump',
+        ariaPrefix: 'P H',
+        color: pColorH,
+    },
+];
