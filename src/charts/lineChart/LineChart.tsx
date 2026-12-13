@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import type { InteractionData } from "../tooltips/ScatterplotTooltip";
 import { LineChartTooltip } from "../tooltips/LineChartTooltip";
 import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
+import { EmptyChart } from "../emptyChart"
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
 
@@ -22,10 +23,10 @@ export const LineChart = ({
     height,
     circleSize = 3,
     hideToolTip,
-    dataBM,
-    dataPM,
-    dataBH,
-    dataPH,
+    dataBM = [],
+    dataPM = [],
+    dataBH = [],
+    dataPH = [],
 }: LineChartProps) => {
     const axesRef = useRef<SVGGElement | null>(null);
     const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
@@ -58,7 +59,7 @@ export const LineChart = ({
 
     // Render X and Y axes with automatic tick spacing based on current domain
     useEffect(() => {
-        if (!axesRef.current) return;
+        if (!axesRef.current || activeData.length === 0) return;
 
         const svgElement = d3.select(axesRef.current);
         svgElement.selectAll("*").remove();
@@ -76,7 +77,7 @@ export const LineChart = ({
 
         const yAxisGenerator = d3.axisLeft(yScale);
         svgElement.append("g").call(yAxisGenerator);
-    }, [xScale, yScale, boundsWidth, boundsHeight, hideToolTip]);
+    }, [xScale, yScale, boundsWidth, boundsHeight, hideToolTip, activeData.length]);
 
     const lineBuilder = d3
         .line<any>()
@@ -118,7 +119,9 @@ export const LineChart = ({
         });
     };
 
-    return (
+    return activeData.length === 0 ? (
+        <EmptyChart width={width} height={height} />
+    ) : (
         <div style={{ position: "relative" }}>
             <svg width={width} height={height}>
                 <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
