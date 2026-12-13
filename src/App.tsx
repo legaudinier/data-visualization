@@ -16,10 +16,6 @@ import {
   sumTotals
 } from './data/dataTools';
 import {
-  bColor,
-  bColorH,
-  pColor,
-  pColorH,
   allColor,
   type ChartType
 } from './data/constants';
