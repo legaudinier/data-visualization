@@ -1,5 +1,6 @@
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
+import { EmptyChart } from '../emptyChart'
 
 const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
 
@@ -17,12 +18,17 @@ export const BarChart = ({
     width,
     height,
     hideData,
-    dataBM,
-    dataPM,
-    dataBH,
-    dataPH,
+    dataBM = [],
+    dataPM = [],
+    dataBH = [],
+    dataPH = [],
 }: BarplotProps) => {
     const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
+
+    if (activeData.length === 0) {
+        return <EmptyChart width={width} height={height} />;
+    }
+
     const dateGroups = Array.from(new Set(activeData.map((d: any) => d.date)))
         .sort((a, b) => Number(a) - Number(b));
 
