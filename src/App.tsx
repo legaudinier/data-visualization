@@ -76,6 +76,12 @@ function App() {
   const activeDataBH = selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange, timeRange) : [];
   const activeDataPH = selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange, timeRange) : [];
 
+  const isChartEmpty =
+    activeDataBM.length === 0 &&
+    activeDataPM.length === 0 &&
+    activeDataBH.length === 0 &&
+    activeDataPH.length === 0;
+
   useEffect(() => {
     setDateRange([dataMin, dataMax]);
   }, [dataMin, dataMax]);
@@ -219,7 +225,7 @@ function App() {
               color: 'rgb(71, 85, 105)'
             }}
           >
-            730<span style={{fontSize: '16px'}}>ish</span> Days - Data Visualization Project
+            730<span style={{ fontSize: '16px' }}>ish</span> Days - Data Visualization Project
           </h1>
         </div>
 
@@ -464,6 +470,7 @@ function App() {
           chartKey="scatterplot"
           fallbackTitle="ScatterPlot Chart"
           onOpenChart={handleOpenChart}
+          isEmpty={isChartEmpty}
         >
           <Scatterplot
             {...scatterPlotData}
@@ -478,6 +485,7 @@ function App() {
           chartKey="lineChart"
           fallbackTitle="Line Chart"
           onOpenChart={handleOpenChart}
+          isEmpty={isChartEmpty}
         >
           <LineChart
             {...combinedData}
@@ -492,6 +500,7 @@ function App() {
           chartKey="barChart"
           fallbackTitle="Bar Chart"
           onOpenChart={handleOpenChart}
+          isEmpty={isChartEmpty}
         >
           <BarChart
             {...combinedData}
@@ -505,6 +514,7 @@ function App() {
           chartKey="bubble"
           fallbackTitle="Bubble Plot Chart"
           onOpenChart={handleOpenChart}
+          isEmpty={isChartEmpty}
         >
           <BubblePlot
             {...bubbleData}
@@ -519,6 +529,7 @@ function App() {
             chartKey="bHeatmapM"
             fallbackTitle="M: Feed - HeatMap"
             onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
           >
             <Heatmap
               width={375}
@@ -536,6 +547,7 @@ function App() {
             chartKey="pHeatmapM"
             fallbackTitle="M: Pump - Heatmap"
             onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
           >
             <Heatmap
               width={375}
@@ -553,6 +565,7 @@ function App() {
             chartKey="bHeatmapH"
             fallbackTitle="H: Feed - Heatmap"
             onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
           >
             <Heatmap
               width={375}
@@ -570,6 +583,7 @@ function App() {
             chartKey="pHeatmapH"
             fallbackTitle="H: Pump Heatmap"
             onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
           >
             <Heatmap
               width={375}
