@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
 import * as d3 from "d3";
-import {
-    getHeatmapData
-} from "../../data/dataTools";
-import 
-    {type HeatmapVersion} from '../../data/constants'
+import { getHeatmapData } from "../../data/dataTools";
+import { type HeatmapVersion } from '../../data/constants'
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
+import { EmptyChart } from "../emptyChart";
 
 type HeatmapProps = {
     width: number;
@@ -148,7 +146,11 @@ export const Heatmap = ({
         );
     });
 
-    return (
+    const isEmpty = data.length === 0 || data.every((d) => !d.value);
+
+    return isEmpty ? (
+        <EmptyChart width={width} height={height} />
+    ) : (
         <div>
             <svg width={width} height={height} id={`${heatmapVersion}svg`}>
                 <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
