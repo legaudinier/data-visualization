@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip';
 import type { InteractionData } from '../tooltips/ScatterplotTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
+import { EmptyChart } from '../emptyChart'
 
 const MARGIN = { top: 60, right: 60, bottom: 60, left: 60 };
 
@@ -24,13 +25,11 @@ export const Scatterplot = ({
     height,
     circleSize,
     hideToolTip,
-    dataBM,
-    dataPM,
-    dataBH,
-    dataPH
+    dataBM = [],
+    dataPM = [],
+    dataBH = [],
+    dataPH = [],
 }: ScatterplotProps) => {
-    const boundsWidth = width - MARGIN.right - MARGIN.left;
-    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
     // Explicitly bind each dataset to its fixed color before merging
@@ -40,6 +39,13 @@ export const Scatterplot = ({
         ...dataBH.map((d) => ({ ...d, circleColor: bColorH })),
         ...dataPH.map((d) => ({ ...d, circleColor: pColorH })),
     ];
+
+    if (activeData.length === 0) {
+        return <EmptyChart width={width} height={height} />;
+    }
+
+    const boundsWidth = width - MARGIN.right - MARGIN.left;
+    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
 
     const [min, max] = d3.extent(activeData, (d) => d.date);
 
