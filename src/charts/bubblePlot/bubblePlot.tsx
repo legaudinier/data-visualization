@@ -68,19 +68,32 @@ export const BubblePlot = ({
         const svgElement = d3.select(axesRef.current);
         svgElement.selectAll("*").remove();
 
-        // add more ticks here
-        const xAxisGenerator = d3.axisBottom(xScale);
+        const [xMin, xMax] = xScale.domain();
+        const xSpan = Math.max(1, Math.round(xMax - xMin));
+        const maxXTicks = hideData ? 5 : Math.max(2, Math.floor(boundsWidth / 60));
+        const xTickCount = Math.min(xSpan, maxXTicks);
+
+        const xAxisGenerator = d3
+            .axisBottom(xScale)
+            .ticks(xTickCount)
+            .tickFormat(d3.format("d"));
+
         svgElement
             .append("g")
             .attr("transform", "translate(0," + (boundsHeight + 20) + ")")
             .call(xAxisGenerator);
 
-        const yAxisGenerator = d3.axisLeft(yScale);
+        const [yMin, yMax] = yScale.domain();
+        const ySpan = Math.max(2, Math.ceil(yMax - yMin));
+        const maxYTicks = Math.max(2, Math.floor(boundsHeight / 40));
+        const yTickCount = Math.min(ySpan, maxYTicks);
+
+        const yAxisGenerator = d3.axisLeft(yScale).ticks(yTickCount);
         svgElement
             .append("g")
             .attr("transform", "translate(" + -20 + ",0)")
             .call(yAxisGenerator);
-    }, [xScale, yScale, boundsHeight, boundsWidth, activeData.length]);
+    }, [xScale, yScale, boundsHeight, boundsWidth, hideData, activeData.length]);
 
     // Build the shapes
     const allShapesBuilder = (data: any, color: string) => {

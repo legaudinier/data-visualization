@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import * as d3 from 'd3';
 import { Scatterplot } from '../charts/scatterplot/Scatterplot';
 import { LineChart } from '../charts/lineChart/LineChart';
 import { BarChart } from '../charts/barChart/barChart';
@@ -16,19 +18,32 @@ export interface ChartModalProps {
     dataPM: any;
     dataBH: any;
     dataPH: any;
-    dateRange: any
+    dateRange: any;
 }
+
+const MIN_MODAL_WIDTH = 900;
 
 export function ChartModal({
     activeChart,
     isOpen,
     onClose,
-    dataBM,
-    dataPM,
-    dataBH,
-    dataPH,
-    dateRange
+    dataBM = [],
+    dataPM = [],
+    dataBH = [],
+    dataPH = [],
+    dateRange,
 }: ChartModalProps) {
+
+    const daySpan = useMemo(() => {
+        const allData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
+        if (allData.length === 0) return 0;
+
+        const [minDate, maxDate] = d3.extent(allData, (d: any) => Number(d.date));
+        if (minDate === undefined || maxDate === undefined) return allData.length;
+
+        return Math.max(1, maxDate - minDate + 1);
+    }, [dataBM, dataPM, dataBH, dataPH]);
+
     if (!isOpen) {
         return null;
     }
@@ -36,13 +51,18 @@ export function ChartModal({
     const title = activeChart ? modalTitles[activeChart] ?? '' : '';
     const datasets = { dataBM, dataPM, dataBH, dataPH };
 
+    const getProportionalWidth = (pixelsPerDay: number) => {
+        if (daySpan === 0) return MIN_MODAL_WIDTH;
+        return Math.max(MIN_MODAL_WIDTH, daySpan * pixelsPerDay);
+    };
+
     const renderChart = () => {
         switch (activeChart) {
             case 'scatterplot':
                 return (
                     <Scatterplot
                         {...datasets}
-                        width={20000}
+                        width={getProportionalWidth(40)}
                         height={500}
                         circleSize={10}
                         hideToolTip={false}
@@ -53,7 +73,7 @@ export function ChartModal({
                 return (
                     <LineChart
                         {...datasets}
-                        width={18000}
+                        width={getProportionalWidth(40)}
                         height={500}
                         circleSize={8}
                         hideToolTip={false}
@@ -64,7 +84,7 @@ export function ChartModal({
                 return (
                     <BarChart
                         {...datasets}
-                        width={20000}
+                        width={MIN_MODAL_WIDTH}
                         height={500}
                         hideData={false}
                     />
@@ -118,7 +138,7 @@ export function ChartModal({
                 return (
                     <BubblePlot
                         {...datasets}
-                        width={15000}
+                        width={getProportionalWidth(40)}
                         height={500}
                         hideData={false}
                     />
