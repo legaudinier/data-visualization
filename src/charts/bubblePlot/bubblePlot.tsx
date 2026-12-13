@@ -6,6 +6,7 @@ import {
     bColor,
     pColor
 } from "../../data/constants";
+import { EmptyChart } from "../emptyChart";
 
 const MARGIN = { top: 30, right: 0, bottom: 50, left: 100 }
 
@@ -23,10 +24,10 @@ export const BubblePlot = ({
     width,
     height,
     hideData,
-    dataBM,
-    dataPM,
-    dataBH,
-    dataPH
+    dataBM = [],
+    dataPM = [],
+    dataBH = [],
+    dataPH = []
 }: BubblePlotProps) => {
     const BUBBLE_MIN_SIZE = hideData ? 5 : 1;
     const BUBBLE_MAX_SIZE = hideData ? 10 : 50;
@@ -41,7 +42,7 @@ export const BubblePlot = ({
             number,
             number
         ];
-        return d3.scaleLinear().domain([min, max]).range([boundsHeight, 0]).nice();
+        return d3.scaleLinear().domain([min ?? 0, max ?? 0]).range([boundsHeight, 0]).nice();
     }, [activeData, height]);
 
     const xScale = useMemo(() => {
@@ -49,19 +50,21 @@ export const BubblePlot = ({
             number,
             number
         ];
-        return d3.scaleLinear().domain([min, max]).range([0, boundsWidth]).nice();
+        return d3.scaleLinear().domain([min ?? 0, max ?? 0]).range([0, boundsWidth]).nice();
     }, [activeData, width]);
 
     const sizeScale = useMemo(() => {
         const [min, max] = d3.extent(activeData.map((d: any) => d.totals / 60)) as [number, number];
         return d3
             .scaleSqrt()
-            .domain([min, max])
+            .domain([min ?? 0, max ?? 0])
             .range([BUBBLE_MIN_SIZE, BUBBLE_MAX_SIZE]);
     }, [activeData, width]);
 
     // Render the X and Y axis using d3.js, not react
     useEffect(() => {
+        if (!axesRef.current || activeData.length === 0) return;
+
         const svgElement = d3.select(axesRef.current);
         svgElement.selectAll("*").remove();
 
@@ -77,7 +80,7 @@ export const BubblePlot = ({
             .append("g")
             .attr("transform", "translate(" + -20 + ",0)")
             .call(yAxisGenerator);
-    }, [xScale, yScale, boundsHeight, boundsWidth]);
+    }, [xScale, yScale, boundsHeight, boundsWidth, activeData.length]);
 
     // Build the shapes
     const allShapesBuilder = (data: any, color: string) => {
@@ -98,7 +101,9 @@ export const BubblePlot = ({
         });
     }
 
-    return (
+    return activeData.length === 0 ? (
+        <EmptyChart width={width} height={height} />
+    ) : (
         <div>
             <svg width={width} height={height}>
                 <g
