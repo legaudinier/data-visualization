@@ -13,12 +13,13 @@ export interface HourlyDataPoint {
 
 export interface RadialChartProps {
   data: HourlyDataPoint[];
+  width?: number;
+  height?: number;
   size?: number;
+  color?: string;
   accentColor?: string;
   unit?: string;
-  /** Which numeric metric key to plot ('totals' or 'totalP'). Default: 'totals' */
   metricKey?: 'totals' | 'totalP';
-  /** Optional divisor for unit conversion (e.g., 60 to convert seconds in `totals` to minutes). Default: 1 */
   valueDivisor?: number;
 }
 
@@ -122,13 +123,21 @@ function formatDisplayValue(val: number): string {
 
 export const RadialChart: React.FC<RadialChartProps> = ({
   data,
+  width,
+  height,
   size = 440,
+  color,
   accentColor = '#3b82f6',
   unit = 'min',
   metricKey = 'totals',
   valueDivisor = 1,
 }) => {
   const [hoveredSlice, setHoveredSlice] = useState<ThinPieSlice | null>(null);
+
+  const mainColor = color ?? accentColor;
+  const chartWidth = width ?? size;
+  const chartHeight = height ?? size;
+  const effectiveDiameter = Math.min(chartWidth, chartHeight);
 
   // Parse all 730+ entries at minute-level precision across the 24-hour circle
   const { entries, days, maxValue } = useMemo(() => {
@@ -172,9 +181,9 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     };
   }, [data, metricKey, valueDivisor]);
 
-  // Distinct shade of accentColor per day (earliest day = lighter tint, latest day = deeper shade)
+  // Distinct shade of mainColor per day (earliest day = lighter tint, latest day = deeper shade)
   const dayShades = useMemo(() => {
-    const base = d3.hsl(accentColor);
+    const base = d3.hsl(mainColor);
     const count = days.length;
     const map = new Map<number, string>();
 
@@ -193,11 +202,11 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     });
 
     return map;
-  }, [days, accentColor]);
+  }, [days, mainColor]);
 
   // --- THIN PIE SLICE RADIAL CLOCK CALCULATIONS ---
   const radialConfig = useMemo(() => {
-    const outerRadius = size / 2 - 42;
+    const outerRadius = Math.max(20, effectiveDiameter / 2 - 42);
     const innerRadius = outerRadius * 0.3;
 
     // Continuous 24-hour angle scale (1,440 minutes = 2π radians)
@@ -234,7 +243,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
       minuteOfDay: entry.minuteOfDay,
       timeStr: entry.timeStr,
       value: entry.value,
-      color: dayShades.get(entry.dayNum) ?? accentColor,
+      color: dayShades.get(entry.dayNum) ?? mainColor,
       path: arcGenerator({ minuteOfDay: entry.minuteOfDay, value: entry.value }) ?? '',
     }));
 
@@ -251,22 +260,25 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     const ticks = radiusScale.ticks(3).filter((t) => t > 0);
 
     return { innerRadius, outerRadius, slices, hourLabels, ticks, radiusScale };
-  }, [entries, dayShades, accentColor, maxValue, size]);
+  }, [entries, dayShades, mainColor, maxValue, effectiveDiameter]);
 
   return (
     <div
       style={{
         display: 'inline-flex',
         flexDirection: 'column',
-        padding: '16px',
-        borderRadius: '12px',
-        border: '1px solid #e2e8f0',
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#ffffff',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <g transform={`translate(${size / 2}, ${size / 2})`}>
+      <svg
+        width={chartWidth}
+        height={chartHeight}
+        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+      >
+        <g transform={`translate(${chartWidth / 2}, ${chartHeight / 2})`}>
           {/* Concentric Reference Ticks */}
           {radialConfig.ticks.map((tick) => (
             <g key={tick}>
@@ -343,7 +355,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
             fontWeight={600}
             fill="#475569"
           >
-            {hoveredSlice ? formatDayLabel(hoveredSlice.dayNum) : '24 HR'}
+            {hoveredSlice ? formatDayLabel(hoveredSlice.dayNum) : ''}
           </text>
           {hoveredSlice && (
             <text

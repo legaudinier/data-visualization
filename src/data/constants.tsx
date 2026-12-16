@@ -8,7 +8,8 @@ export type ChartType =
     | 'bHeatmapH'
     | 'pHeatmapM'
     | 'bubble'
-    | 'pHeatmapH';
+    | 'pHeatmapH'
+    | 'radialChart';
 
 export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
 
@@ -21,6 +22,7 @@ export const modalTitles: Record<ChartType, string> = {
     bHeatmapH: 'H: HeatMap - Feed Data',
     pHeatmapH: 'H: HeatMap - Pump Data',
     bubble: 'Bubble Plot',
+    radialChart: 'Radial Chart',
 };
 
 export const bColor = '#672be0'

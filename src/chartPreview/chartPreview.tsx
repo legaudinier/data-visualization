@@ -22,7 +22,13 @@ export const ChartPreview = ({
 
     if (!isVisible) return null;
 
-    const title = modalTitles[chartKey] ?? fallbackTitle;
+    // these are one off charts, so they need custom names
+    const useFallback =
+        chartKey.startsWith("heatmap") || chartKey.startsWith("radial");
+
+    const title = useFallback
+        ? (fallbackTitle ?? modalTitles[chartKey])
+        : (modalTitles[chartKey] ?? fallbackTitle);
 
     return (
         <button

@@ -453,47 +453,109 @@ function App() {
             />
           </ChartPreview>
         )}
+
+        {selectedFilters.M_b && (
+          <ChartPreview
+            chartKey="radialChart"
+            fallbackTitle="M: Radial Chart - Feed Data Time"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataBM}
+              metricKey="totals"
+              valueDivisor={60}
+              unit="min"
+            />
+          </ChartPreview>
+        )}
+        {selectedFilters.M_p && (
+          <>
+            <ChartPreview
+              chartKey="radialChart"
+              fallbackTitle="M: Radial Chart - Pump Data Time"
+              onOpenChart={handleOpenChart}
+              isEmpty={isChartEmpty}
+            >
+              <RadialChart
+                width={375}
+                height={300}
+                data={activeDataPM}
+                metricKey="totals"
+                valueDivisor={60}
+                unit="min"
+              />
+            </ChartPreview>
+            <ChartPreview
+              chartKey="radialChart"
+              fallbackTitle="M: Radial Chart - Pump Data Oz"
+              onOpenChart={handleOpenChart}
+              isEmpty={isChartEmpty}
+            >
+              <RadialChart
+                width={375}
+                height={300}
+                data={activeDataPM}
+                metricKey="totalP"
+                unit="oz"
+              />
+            </ChartPreview>
+          </>
+        )}
+        {selectedFilters.H_b && (
+          <ChartPreview
+            chartKey="radialChart"
+            fallbackTitle="H: Radial Chart - Feed Data - Time"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataBH}
+              metricKey="totals"
+              valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+              unit="min"
+            />
+          </ChartPreview>
+        )}
+
+        {selectedFilters.H_p && (
+          <>
+            <ChartPreview
+              chartKey="radialChart"
+              fallbackTitle="H: Radial Chart - Pump Data Time"
+              onOpenChart={handleOpenChart}
+              isEmpty={isChartEmpty}
+            >
+              <RadialChart
+                width={375}
+                height={300}
+                data={activeDataPH}
+                metricKey="totals"
+                valueDivisor={60}
+                unit="min"
+              />
+            </ChartPreview>
+            <ChartPreview
+              chartKey="radialChart"
+              fallbackTitle="H: Radial Chart - Pump Data Oz"
+              onOpenChart={handleOpenChart}
+              isEmpty={isChartEmpty}
+            >
+              <RadialChart
+                width={375}
+                height={300}
+                data={activeDataPH}
+                metricKey="totalP"
+                unit="oz"
+              />
+            </ChartPreview>
+          </>
+        )}
       </main>
-
-      <RadialChart
-        data={activeDataBM}
-        metricKey="totals"
-        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="min"
-      />
-      <RadialChart
-        data={activeDataPM}
-        metricKey="totals"
-        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="min"
-      />
-      <RadialChart
-        data={activeDataPM}
-        metricKey="totalP"
-        // valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="oz"
-      />
-      <RadialChart
-        data={activeDataBH}
-        metricKey="totals"
-        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="min"
-      />
-      <RadialChart
-        data={activeDataPH}
-        metricKey="totals"
-        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="min"
-      />
-      <RadialChart
-        data={activeDataPH}
-        metricKey="totalP"
-        // valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-        unit="oz"
-      />
-
-
-
 
       {/* Expanded Chart Modal */}
       <ChartModal
