@@ -45,7 +45,8 @@ export const ChartPreview = ({
             className="svgContainer"
             style={{
                 position: "relative",
-                display: "inline-block",
+                display: "inline-flex",
+                flexDirection: "column",
                 padding: 0,
                 background: "none",
                 textAlign: "left",
@@ -55,6 +56,18 @@ export const ChartPreview = ({
                 overflow: "hidden",
             }}
         >
+            {/* Title on top above the chart */}
+            <div
+                style={{
+                    padding: "12px 16px 4px",
+                    fontSize: "15px",
+                    fontWeight: 600,
+                    color: "rgb(30, 41, 59)",
+                }}
+            >
+                {title}
+            </div>
+
             <div aria-hidden="true">{children}</div>
 
             {/* Gray Hover Overlay */}
@@ -65,29 +78,11 @@ export const ChartPreview = ({
                         position: "absolute",
                         inset: 0,
                         backgroundColor: "rgba(31, 41, 55, 0.55)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
                         opacity: isHovered ? 1 : 0,
                         transition: "opacity 160ms ease-in-out",
                         pointerEvents: "none",
                     }}
-                >
-                    <span
-                        style={{
-                            color: "#ffffff",
-                            fontSize: "16px",
-                            fontWeight: 600,
-                            letterSpacing: "0.01em",
-                            padding: "8px 16px",
-                            borderRadius: "6px",
-                            backgroundColor: "rgba(17, 24, 39, 0.75)",
-                            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
-                        }}
-                    >
-                        {title}
-                    </span>
-                </div>
+                />
             )}
         </button>
     );

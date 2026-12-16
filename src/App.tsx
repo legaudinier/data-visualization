@@ -5,7 +5,7 @@ import { BarChart } from "./charts/barChart/barChart";
 // import { PieChart } from './pieChart/pieChart';
 import { Heatmap } from './charts/heatmap/Heatmap';
 import { BubblePlot } from './charts//bubblePlot/bubblePlot';
-// import { RadialChart } from './charts/radialChart/radialChart'
+import { RadialChart } from './charts/radialChart/radialChart'
 import { allDataSets } from './data/orderedData'
 import {
   allDataBM,
@@ -455,12 +455,45 @@ function App() {
         )}
       </main>
 
-      {/* <RadialChart
+      <RadialChart
+        data={activeDataBM}
+        metricKey="totals"
+        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="min"
+      />
+      <RadialChart
         data={activeDataPM}
         metricKey="totals"
         valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
         unit="min"
-      /> */}
+      />
+      <RadialChart
+        data={activeDataPM}
+        metricKey="totalP"
+        // valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="oz"
+      />
+      <RadialChart
+        data={activeDataBH}
+        metricKey="totals"
+        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="min"
+      />
+      <RadialChart
+        data={activeDataPH}
+        metricKey="totals"
+        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="min"
+      />
+      <RadialChart
+        data={activeDataPH}
+        metricKey="totalP"
+        // valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="oz"
+      />
+
+
+
 
       {/* Expanded Chart Modal */}
       <ChartModal
