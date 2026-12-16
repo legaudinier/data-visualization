@@ -18,7 +18,7 @@ export interface RadialChartProps {
     width?: number;
     height?: number;
     size?: number;
-    radialChartType?: RadialChartType;
+    radialChartType: RadialChartType;
     unit?: string;
     metricKey?: 'totals' | 'totalP';
     valueDivisor?: number;

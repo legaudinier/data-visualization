@@ -5,6 +5,7 @@ import { LineChart } from '../charts/lineChart/LineChart';
 import { BarChart } from '../charts/barChart/barChart';
 import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
+import { RadialChart } from '../charts/radialChart/radialChart'
 import { modalTitles, type ChartType } from '../data/constants';
 import { Modal } from './modal';
 import type { DatasetFilterState } from '../filters/dataSetFilters';
@@ -141,6 +142,78 @@ export function ChartModal({
                         width={getProportionalWidth(40)}
                         height={500}
                         hideData={false}
+                    />
+                );
+
+            case 'radialChartBM':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataBM}
+                        radialChartType={'BM'}
+                        metricKey="totals"
+                        valueDivisor={60}
+                        unit="min"
+                    />
+                );
+            case 'radialChartPM':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataPM}
+                        radialChartType={'PM'}
+                        metricKey="totals"
+                        valueDivisor={60}
+                        unit="min"
+                    />
+                );
+            case 'radialChartPTM':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataPM}
+                        radialChartType={'PTM'}
+                        metricKey="totalP"
+                        unit="oz"
+                    />
+                );
+
+            case 'radialChartBH':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataBH}
+                        radialChartType={'BH'}
+                        metricKey="totals"
+                        valueDivisor={60}
+                        unit="min"
+                    />
+                );
+            case 'radialChartPH':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataPH}
+                        radialChartType={'PH'}
+                        metricKey="totals"
+                        valueDivisor={60}
+                        unit="min"
+                    />
+                );
+            case 'radialChartPTH':
+                return (
+                    <RadialChart
+                        width={975}
+                        height={600}
+                        data={dataPH}
+                        radialChartType={'PTH'}
+                        metricKey="totalP"
+                        unit="oz"
                     />
                 );
 

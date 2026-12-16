@@ -89,7 +89,7 @@ function App() {
     () => ({
       scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange, timeRange),
       combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange),
-      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange, timeRange),
+      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange, timeRange)
     }),
     [selectedFilters, dateRange, timeRange]
   );
@@ -456,7 +456,7 @@ function App() {
 
         {selectedFilters.M_b && (
           <ChartPreview
-            chartKey="radialChart"
+            chartKey="radialChartBM"
             fallbackTitle="M: Radial Chart - Feed Data Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
@@ -475,7 +475,7 @@ function App() {
         {selectedFilters.M_p && (
           <>
             <ChartPreview
-              chartKey="radialChart"
+              chartKey="radialChartPM"
               fallbackTitle="M: Radial Chart - Pump Data Time"
               onOpenChart={handleOpenChart}
               isEmpty={isChartEmpty}
@@ -491,7 +491,7 @@ function App() {
               />
             </ChartPreview>
             <ChartPreview
-              chartKey="radialChart"
+              chartKey="radialChartPTM"
               fallbackTitle="M: Radial Chart - Pump Data Oz"
               onOpenChart={handleOpenChart}
               isEmpty={isChartEmpty}
@@ -509,7 +509,7 @@ function App() {
         )}
         {selectedFilters.H_b && (
           <ChartPreview
-            chartKey="radialChart"
+            chartKey="radialChartBH"
             fallbackTitle="H: Radial Chart - Feed Data - Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
@@ -529,7 +529,7 @@ function App() {
         {selectedFilters.H_p && (
           <>
             <ChartPreview
-              chartKey="radialChart"
+              chartKey="radialChartPH"
               fallbackTitle="H: Radial Chart - Pump Data Time"
               onOpenChart={handleOpenChart}
               isEmpty={isChartEmpty}
@@ -545,7 +545,7 @@ function App() {
               />
             </ChartPreview>
             <ChartPreview
-              chartKey="radialChart"
+              chartKey="radialChartPTM"
               fallbackTitle="H: Radial Chart - Pump Data Oz"
               onOpenChart={handleOpenChart}
               isEmpty={isChartEmpty}

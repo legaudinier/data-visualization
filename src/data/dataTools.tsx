@@ -155,6 +155,39 @@ export function getDatasetsForChart(
                 dataBH: selectedFilters.H_b ? filterByDateAndTimeRange(allDataBH, dateRange, timeRange) : [],
                 dataPH: selectedFilters.H_p ? filterByDateAndTimeRange(allDataPH, dateRange, timeRange) : [],
             };
+        case 'radialChartBM':
+            return {
+                dataPM: [],
+                dataBH: [],
+                dataPH: [],
+                dataBM: selectedFilters.M_b ? filterByDateAndTimeRange(allDataBM, dateRange, timeRange) : [],
+            }
+
+        case 'radialChartPM':
+        case 'radialChartPTM':
+            return {
+                dataBM: [],
+                dataBH: [],
+                dataPH: [],
+                dataPM: selectedFilters.M_p ? filterByDateAndTimeRange(allDataPM, dateRange, timeRange) : [],
+            }
+
+        case 'radialChartBH':
+            return {
+                dataBM: [],
+                dataPM: [],
+                dataPH: [],
+                dataBH: selectedFilters.H_b ? filterByDateAndTimeRange(allDataBH, dateRange, timeRange) : [],
+            }
+
+        case 'radialChartPH':
+        case 'radialChartPTH':
+            return {
+                dataBM: [],
+                dataPM: [],
+                dataBH: [],
+                dataPH: selectedFilters.H_p ? filterByDateAndTimeRange(allDataPH, dateRange, timeRange) : [],
+            }
 
         default:
             return {
@@ -248,7 +281,7 @@ export const getHeatmapData = (
 };
 
 
-export const getRadialColor = (radialChartType?: RadialChartType) => {
+export const getRadialColor = (radialChartType: RadialChartType) => {
     switch (radialChartType) {
         case 'BM':
             return bColor;
