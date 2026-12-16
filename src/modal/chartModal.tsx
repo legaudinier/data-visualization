@@ -216,7 +216,6 @@ export function ChartModal({
                         unit="oz"
                     />
                 );
-
             default:
                 return null;
         }

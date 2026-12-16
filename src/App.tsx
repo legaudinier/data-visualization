@@ -545,7 +545,7 @@ function App() {
               />
             </ChartPreview>
             <ChartPreview
-              chartKey="radialChartPTM"
+              chartKey="radialChartPTH"
               fallbackTitle="H: Radial Chart - Pump Data Oz"
               onOpenChart={handleOpenChart}
               isEmpty={isChartEmpty}
