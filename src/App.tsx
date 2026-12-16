@@ -1,10 +1,11 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { Scatterplot } from "./charts//scatterplot/Scatterplot";
+import { Scatterplot } from "./charts/scatterplot/Scatterplot";
 import { LineChart } from './charts/lineChart/LineChart';
-import { BarChart } from "./charts//barChart/barChart";
+import { BarChart } from "./charts/barChart/barChart";
 // import { PieChart } from './pieChart/pieChart';
-import { Heatmap } from './charts//heatmap/Heatmap';
+import { Heatmap } from './charts/heatmap/Heatmap';
 import { BubblePlot } from './charts//bubblePlot/bubblePlot';
+// import { RadialChart } from './charts/radialChart/radialChart'
 import { allDataSets } from './data/orderedData'
 import {
   allDataBM,
@@ -208,6 +209,7 @@ function App() {
     'oz',
     'ounces'
   );
+
 
   return (
     <div
@@ -452,6 +454,13 @@ function App() {
           </ChartPreview>
         )}
       </main>
+
+      {/* <RadialChart
+        data={activeDataPM}
+        metricKey="totals"
+        valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
+        unit="min"
+      /> */}
 
       {/* Expanded Chart Modal */}
       <ChartModal
