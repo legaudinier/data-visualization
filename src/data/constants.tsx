@@ -13,6 +13,14 @@ export type ChartType =
 
 export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
 
+export type RadialChartType =
+    | 'BM'
+    | 'PM'
+    | 'BH'
+    | 'PH'
+    | 'PTM'
+    | 'PTH';
+
 export const modalTitles: Record<ChartType, string> = {
     scatterplot: 'Daily Scatterplot',
     lineChart: 'Daily Line Plot',

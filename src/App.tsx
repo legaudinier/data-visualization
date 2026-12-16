@@ -465,6 +465,7 @@ function App() {
               width={375}
               height={300}
               data={activeDataBM}
+              radialChartType={'BM'}
               metricKey="totals"
               valueDivisor={60}
               unit="min"
@@ -483,6 +484,7 @@ function App() {
                 width={375}
                 height={300}
                 data={activeDataPM}
+                radialChartType={'PM'}
                 metricKey="totals"
                 valueDivisor={60}
                 unit="min"
@@ -500,6 +502,7 @@ function App() {
                 data={activeDataPM}
                 metricKey="totalP"
                 unit="oz"
+                radialChartType={'PTM'}
               />
             </ChartPreview>
           </>
@@ -515,6 +518,7 @@ function App() {
               width={375}
               height={300}
               data={activeDataBH}
+              radialChartType={'BH'}
               metricKey="totals"
               valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
               unit="min"
@@ -535,6 +539,7 @@ function App() {
                 height={300}
                 data={activeDataPH}
                 metricKey="totals"
+                radialChartType={'PH'}
                 valueDivisor={60}
                 unit="min"
               />
@@ -549,6 +554,7 @@ function App() {
                 width={375}
                 height={300}
                 data={activeDataPH}
+                radialChartType={'PTH'}
                 metricKey="totalP"
                 unit="oz"
               />

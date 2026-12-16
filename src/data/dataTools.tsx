@@ -7,6 +7,7 @@ import {
     pColorH,
     type HeatmapVersion,
     type ChartType,
+    type RadialChartType,
 } from "./constants";
 
 const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
@@ -80,20 +81,20 @@ export const allDataBH = filterData(allDataSets, "B", "H");
 export const allDataPH = filterData(allDataSets, "P", "H");
 
 export const sumTotals = (
-  arr: any[],
-  event?: string,
-  field: "totals" | "totalP" = "totals"
+    arr: any[],
+    event?: string,
+    field: "totals" | "totalP" = "totals"
 ): number => {
-  const sum = arr.reduce((acc, item) => {
-    if (event && item.event !== event) return acc;
-    return acc + (Number(item[field]) || 0);
-  }, 0);
+    const sum = arr.reduce((acc, item) => {
+        if (event && item.event !== event) return acc;
+        return acc + (Number(item[field]) || 0);
+    }, 0);
 
-  if (field === "totalP") {
-    return sum;
-  }
+    if (field === "totalP") {
+        return sum;
+    }
 
-  return Number((sum / SECONDS_PER_DAY).toFixed(0));
+    return Number((sum / SECONDS_PER_DAY).toFixed(0));
 };
 
 const combinedDateCalculation = (data: any[]) => {
@@ -245,3 +246,21 @@ export const getHeatmapData = (
 
     return { data, colorChoice: color };
 };
+
+
+export const getRadialColor = (radialChartType?: RadialChartType) => {
+    switch (radialChartType) {
+        case 'BM':
+            return bColor;
+        case 'BH':
+            return bColorH;
+        case 'PM':
+        case 'PTM':
+            return pColor;
+        case 'PH':
+        case 'PTH':
+            return pColorH;
+        default:
+            return bColor;
+    }
+}
