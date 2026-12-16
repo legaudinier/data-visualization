@@ -30,8 +30,9 @@ export const HeaderTotalChips = ({
     unit,
     accentColor,
     breakdownAriaLabel,
-    items,
+    items
 }: HeaderTotalChipsProps) => {
+
     return (
         <div className="header-metric-card">
             <h2
@@ -80,19 +81,37 @@ export const HeaderTotalChips = ({
                 }}
             >
                 {items.map((item) => (
-                    <li
-                        key={item.id}
-                        aria-label={item.ariaLabel}
-                        style={{
-                            ...badgeStyle,
-                            border: item.isVisible
-                                ? `1px solid ${item.color}`
-                                : 'none',
-                            color: item.color,
-                        }}
-                    >
-                        {item.isVisible && `${item.label}: ${item.value}`}
-                    </li>
+                    <>
+                        {((item.id === 'bm' || item.id === 'bh') && unit === 'ounces') ?
+                            <li
+                                key={item.id}
+                                aria-label={item.ariaLabel}
+                                style={{
+                                    ...badgeStyle,
+                                    border: 'none',
+                                    color: item.color,
+                                }}
+                            >
+                                &nbsp;
+                            </li>
+
+                            :
+                            (
+                                <li
+                                    key={item.id}
+                                    aria-label={item.ariaLabel}
+                                    style={{
+                                        ...badgeStyle,
+                                        border: item.isVisible
+                                            ? `1px solid ${item.color}`
+                                            : 'none',
+                                        color: item.color,
+                                    }}
+                                >
+                                    {item.isVisible && `${item.label}: ${item.value}`}
+                                </li>)
+                        }
+                    </>
                 ))}
             </ul>
         </div>

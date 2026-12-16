@@ -79,13 +79,21 @@ export const allDataPM = filterData(allDataSets, "P", "M");
 export const allDataBH = filterData(allDataSets, "B", "H");
 export const allDataPH = filterData(allDataSets, "P", "H");
 
-export const sumTotals = (arr: any[], event?: string): number => {
-    const totals = arr.reduce((sum, item) => {
-        if (event && item.event !== event) return sum;
-        return sum + (Number(item.totals) || 0);
-    }, 0);
+export const sumTotals = (
+  arr: any[],
+  event?: string,
+  field: "totals" | "totalP" = "totals"
+): number => {
+  const sum = arr.reduce((acc, item) => {
+    if (event && item.event !== event) return acc;
+    return acc + (Number(item[field]) || 0);
+  }, 0);
 
-    return Number((totals / SECONDS_PER_DAY).toFixed(0));
+  if (field === "totalP") {
+    return sum;
+  }
+
+  return Number((sum / SECONDS_PER_DAY).toFixed(0));
 };
 
 const combinedDateCalculation = (data: any[]) => {

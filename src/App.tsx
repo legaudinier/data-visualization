@@ -108,6 +108,9 @@ function App() {
 
   const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
 
+  const pmOzTotal = Math.floor(sumTotals(activeDataPM, 'P', 'totalP'))
+  const phOzTotal = Math.floor(sumTotals(activeDataPH, 'P', 'totalP'))
+
   const handleOpenChart = (
     chartKey: ChartType,
     event: React.MouseEvent<HTMLButtonElement>
@@ -192,6 +195,18 @@ function App() {
     selectedFilters,
     'd',
     'days'
+  );
+
+  const ounceItems = buildChipItems(
+    {
+      bm: 0,
+      bh: 0,
+      pm: pmOzTotal,
+      ph: phOzTotal,
+    },
+    selectedFilters,
+    'oz',
+    'ounces'
   );
 
   return (
@@ -285,36 +300,15 @@ function App() {
               breakdownAriaLabel="Duration breakdown"
               items={durationItems}
             />
-            {/* Total Amount */}
-            {/* <div className="header-metric-card--last">
-              <h2
-                style={{
-                  margin: '0 0 6px 0',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: '#475569',
-                }}
-              >
-                Total Amount
-              </h2>
-              <p
-                style={{
-                  margin: '0 0 12px 0',
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  color: pColor,
-                }}
-              >
-                P{' '}
-                <span style={{ fontSize: '15px', fontWeight: 600 }}>
-                  <abbr title="ounces" style={{ textDecoration: 'none' }}>
-                    oz
-                  </abbr>
-                </span>
-              </p>
-            </div> */}
+
+            <HeaderTotalChips
+              title="Total Ounces"
+              value={pmOzTotal + phOzTotal}
+              unit="ounces"
+              accentColor={allColor}
+              breakdownAriaLabel="P breakdown"
+              items={ounceItems}
+            />
           </section>
         </div>
       </header>

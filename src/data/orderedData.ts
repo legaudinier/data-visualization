@@ -1,8 +1,10 @@
 export type OrderedDataType = {
     date: number;
-    time: any;
+    time: any; // fix this any
     event: string;
     totals: number;
+    dataSet: string;
+    totalP: number;
 };
 
 import rawDataAll from './consolidatedData.json';

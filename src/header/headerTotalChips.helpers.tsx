@@ -51,12 +51,12 @@ export const buildChipItems = (
 ): MetricBreakdownItem[] =>
     CHIP_SLOT_CONFIG.map((slot) => {
         const rawValue = values[slot.id];
-        return {
-            id: slot.id,
-            label: slot.label,
-            value: `${rawValue}${unitSuffix}`,
-            color: slot.color,
-            isVisible: Boolean(selectedFilters[slot.filterKey]),
-            ariaLabel: `${slot.ariaPrefix}: ${rawValue} ${ariaUnit}`,
-        };
+            return {
+                id: slot.id,
+                label: slot.label,
+                value: `${rawValue}${unitSuffix}`,
+                color: slot.color,
+                isVisible: Boolean(selectedFilters[slot.filterKey]),
+                ariaLabel: `${slot.ariaPrefix}: ${rawValue} ${ariaUnit}`,
+            };
     });
