@@ -18,6 +18,7 @@ import {
 } from './data/dataTools';
 import {
   allColor,
+  CHART_OPTIONS,
   type ChartType
 } from './data/constants';
 import { ChartModal } from './modal/chartModal'
@@ -31,6 +32,7 @@ import { TimeRangeFilter } from './filters/timeRangeFilters'
 import { ChartPreview } from './chartPreview/chartPreview'
 import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
+import { ChartVisibilityFilter } from './filters/chartVisibilityFilter'
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
@@ -210,6 +212,30 @@ function App() {
     'ounces'
   );
 
+  const [visibleCharts, setVisibleCharts] = useState<Record<ChartType, boolean>>(() =>
+    CHART_OPTIONS.reduce((acc, chart) => {
+      acc[chart.key] = true;
+      return acc;
+    }, {} as Record<ChartType, boolean>)
+  );
+
+  const handleToggleChartVisibility = (key: ChartType, label: string) => {
+    setVisibleCharts((prev) => {
+      const nextState = !prev[key];
+      setFilterAnnouncement(`${label} ${nextState ? 'shown' : 'hidden'}.`);
+      return { ...prev, [key]: nextState };
+    });
+  };
+
+  const handleToggleAllCharts = (showAll: boolean) => {
+    setVisibleCharts(
+      CHART_OPTIONS.reduce((acc, chart) => {
+        acc[chart.key] = showAll;
+        return acc;
+      }, {} as Record<ChartType, boolean>)
+    );
+    setFilterAnnouncement(showAll ? 'All charts shown.' : 'All charts hidden.');
+  };
 
   return (
     <div
@@ -263,11 +289,31 @@ function App() {
         </div>
 
         <div className="header-controls-row">
-          <DatasetFilters
-            selected={selectedFilters}
-            onToggle={handleToggle}
-            title="Filters"
-          />
+          <div>
+            <div
+              style={{
+                fontSize: '18px',
+                fontWeight: 700,
+                marginBottom: '10px',
+                textTransform: 'uppercase',
+                color: 'rgb(71, 85, 105)',
+              }}
+            >
+              Filters
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <DatasetFilters
+                selected={selectedFilters}
+                onToggle={handleToggle}
+              />
+              <ChartVisibilityFilter
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                onToggleChart={handleToggleChartVisibility}
+                onToggleAll={handleToggleAllCharts}
+              />
+            </div>
+          </div>
           <DataRangeFilter
             min={dataMin}
             max={dataMax}
@@ -324,20 +370,21 @@ function App() {
           flexWrap: 'wrap',
         }}
       >
-        <ChartPreview
-          chartKey="scatterplot"
-          fallbackTitle="ScatterPlot Chart"
-          onOpenChart={handleOpenChart}
-          isEmpty={isChartEmpty}
-        >
-          <Scatterplot
-            {...scatterPlotData}
-            width={375}
-            height={300}
-            circleSize={1}
-            hideToolTip={true}
-          />
-        </ChartPreview>
+        {visibleCharts.scatterplot &&
+          <ChartPreview
+            chartKey="scatterplot"
+            fallbackTitle="ScatterPlot Chart"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <Scatterplot
+              {...scatterPlotData}
+              width={375}
+              height={300}
+              circleSize={1}
+              hideToolTip={true}
+            />
+          </ChartPreview>}
 
         <ChartPreview
           chartKey="lineChart"

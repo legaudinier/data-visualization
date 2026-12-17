@@ -87,3 +87,26 @@ export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
         color: pColorH,
     },
 ];
+
+interface ChartOption {
+  key: ChartType;
+  label: string;
+  requiredFilter?: keyof DatasetFilterState;
+}
+
+export const CHART_OPTIONS: ChartOption[] = [
+  { key: 'scatterplot', label: 'ScatterPlot Chart' },
+  { key: 'lineChart', label: 'Line Chart' },
+  { key: 'barChart', label: 'Bar Chart' },
+  { key: 'bubble', label: 'Bubble Plot Chart' },
+  { key: 'bHeatmapM', label: 'M: Feed - Heatmap', requiredFilter: 'M_b' },
+  { key: 'pHeatmapM', label: 'M: Pump - Heatmap', requiredFilter: 'M_p' },
+  { key: 'bHeatmapH', label: 'H: Feed - Heatmap', requiredFilter: 'H_b' },
+  { key: 'pHeatmapH', label: 'H: Pump - Heatmap', requiredFilter: 'H_p' },
+  { key: 'radialChartBM', label: 'M: Radial - Feed Time', requiredFilter: 'M_b' },
+  { key: 'radialChartPM', label: 'M: Radial - Pump Time', requiredFilter: 'M_p' },
+  { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', requiredFilter: 'M_p' },
+  { key: 'radialChartBH', label: 'H: Radial - Feed Time', requiredFilter: 'H_b' },
+  { key: 'radialChartPH', label: 'H: Radial - Pump Time', requiredFilter: 'H_p' },
+  { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', requiredFilter: 'H_p' },
+];

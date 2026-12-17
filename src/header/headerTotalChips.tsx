@@ -50,7 +50,7 @@ export const HeaderTotalChips = ({
 
             <p
                 style={{
-                    margin: '0 0 12px 0',
+                    margin: '5px 0 12px 0',
                     fontSize: '28px',
                     fontWeight: 800,
                     color: accentColor,
