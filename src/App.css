@@ -36,17 +36,7 @@
 
 .header-metric-card {
   padding: 0 20px;
-  border-left: 1px solid #64748b;
-}
-
-.header-metric-card--bordered-both {
-  border-right: 1px solid #64748b;
-  min-height: 120px;
-}
-
-.header-metric-card--last {
-  padding: 0 20px;
-  min-height: 120px;
+  margin-top: 18px;
 }
 
 /* Mobile & Tablet: Stack Header in a Column */

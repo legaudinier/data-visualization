@@ -35,37 +35,29 @@ export const HeaderTotalChips = ({
 
     return (
         <div className="header-metric-card">
-            <h2
-                style={{
-                    margin: '0 0 6px 0',
-                    fontSize: '18px',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: '#475569',
-                }}
-            >
-                {title}
-            </h2>
-
-            <p
-                style={{
-                    margin: '5px 0 12px 0',
-                    fontSize: '28px',
-                    fontWeight: 800,
-                    color: accentColor,
-                }}
-            >
-                {value}
-                {unit && (
-                    <>
-                        {' '}
-                        <span style={{ fontSize: '15px', fontWeight: 600 }}>
-                            {unit}
-                        </span>
-                    </>
-                )}
-            </p>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
+                <h2
+                    style={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        color: 'rgb(71, 85, 105)'
+                    }}
+                >
+                    {title}
+                </h2>
+                <p
+                    style={{
+                        margin: '5px 0 12px 0',
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        color: accentColor,
+                    }}
+                >
+                   {value} {unit}
+                </p>
+            </div>
 
             <ul
                 aria-label={breakdownAriaLabel}

@@ -292,7 +292,7 @@ function App() {
           <div>
             <div
               style={{
-                fontSize: '18px',
+                fontSize: '20px',
                 fontWeight: 700,
                 marginBottom: '10px',
                 textTransform: 'uppercase',
@@ -332,8 +332,21 @@ function App() {
             aria-label="Dataset Summary Metrics"
             className="header-summary-section"
           >
+            <div
+              style={{
+                fontSize: '20px',
+                fontWeight: 700,
+                marginBottom: '10px',
+                textTransform: 'uppercase',
+                color: 'rgb(71, 85, 105)',
+                borderLeft: '1px solid #64748b',
+                paddingLeft: '20px'
+              }}
+            >
+              Totals
+            </div>
             <HeaderTotalChips
-              title="Total Events"
+              title="Events"
               value={totalEventsCount}
               accentColor={allColor}
               breakdownAriaLabel="Event breakdown by dataset"
@@ -341,7 +354,7 @@ function App() {
             />
 
             <HeaderTotalChips
-              title="Total Duration"
+              title="Duration"
               value={totalDurationDays}
               unit="days"
               accentColor={allColor}
@@ -350,7 +363,7 @@ function App() {
             />
 
             <HeaderTotalChips
-              title="Total Ounces"
+              title="Ounces"
               value={pmOzTotal + phOzTotal}
               unit="ounces"
               accentColor={allColor}

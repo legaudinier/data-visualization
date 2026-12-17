@@ -60,10 +60,10 @@ export const TimeRangeFilter = ({
     };
 
     return (
-        <div style={{ width: "180px", padding: '30px 0 18px 0' }}>
+        <div style={{ width: "180px", padding: '31px 0 18px 0' }}>
             <div
                 style={{
-                    fontSize: "12px",
+                    fontSize: "16px",
                     fontWeight: 600,
                     marginBottom: "6px",
                     textTransform: "uppercase",
