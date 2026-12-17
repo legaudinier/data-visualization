@@ -519,6 +519,7 @@ function App() {
               metricKey="totals"
               valueDivisor={60}
               unit="min"
+              hideTooltip={true}
             />
           </ChartPreview>
         )}
@@ -537,6 +538,7 @@ function App() {
               metricKey="totals"
               valueDivisor={60}
               unit="min"
+              hideTooltip={true}
             />
           </ChartPreview>
         )}
@@ -554,6 +556,7 @@ function App() {
               metricKey="totalP"
               unit="oz"
               radialChartType={'PTM'}
+              hideTooltip={true}
             />
           </ChartPreview>)}
         {visibleCharts.radialChartBH && selectedFilters.H_b && (
@@ -571,6 +574,7 @@ function App() {
               metricKey="totals"
               valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
               unit="min"
+              hideTooltip={true}
             />
           </ChartPreview>
         )}
@@ -590,6 +594,7 @@ function App() {
               radialChartType={'PH'}
               valueDivisor={60}
               unit="min"
+              hideTooltip={true}
             />
           </ChartPreview>
         )}
@@ -607,6 +612,7 @@ function App() {
               radialChartType={'PTH'}
               metricKey="totalP"
               unit="oz"
+              hideTooltip={true}
             />
           </ChartPreview>)}
 

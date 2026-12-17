@@ -22,6 +22,7 @@ export interface RadialChartProps {
     unit?: string;
     metricKey?: 'totals' | 'totalP';
     valueDivisor?: number;
+    hideTooltip?: boolean;
 }
 
 interface ParsedEntry {
@@ -126,10 +127,12 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     metricKey = 'totals',
     radialChartType,
     valueDivisor = 1,
+    hideTooltip = false,
 }) => {
     const [hoveredSlice, setHoveredSlice] = useState<ThinPieSlice | null>(null);
+    const activeSlice = hideTooltip ? null : hoveredSlice;
 
-    const mainColor = getRadialColor(radialChartType)
+    const mainColor = getRadialColor(radialChartType);
     const chartWidth = width ?? size;
     const chartHeight = height ?? size;
     const effectiveDiameter = Math.min(chartWidth, chartHeight);
@@ -304,8 +307,8 @@ export const RadialChart: React.FC<RadialChartProps> = ({
 
                     {/* Thin Pie Slices for Every Entry Across All Days */}
                     {radialConfig.slices.map((slice) => {
-                        const isHovered = hoveredSlice?.id === slice.id;
-                        const isSameDay = hoveredSlice?.dayNum === slice.dayNum;
+                        const isHovered = activeSlice?.id === slice.id;
+                        const isSameDay = activeSlice?.dayNum === slice.dayNum;
 
                         return (
                             <path
@@ -315,9 +318,16 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                                 fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : 0.72}
                                 stroke={isHovered ? '#0f172a' : 'none'}
                                 strokeWidth={isHovered ? 1.25 : 0}
-                                style={{ cursor: 'pointer' }}
-                                onMouseEnter={() => setHoveredSlice(slice)}
-                                onMouseLeave={() => setHoveredSlice(null)}
+                                style={{
+                                    cursor: hideTooltip ? 'default' : 'pointer',
+                                    pointerEvents: hideTooltip ? 'none' : 'auto',
+                                }}
+                                onMouseEnter={
+                                    hideTooltip ? undefined : () => setHoveredSlice(slice)
+                                }
+                                onMouseLeave={
+                                    hideTooltip ? undefined : () => setHoveredSlice(null)
+                                }
                             />
                         );
                     })}
@@ -342,28 +352,30 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                     )}
 
                     {/* Center Label */}
-                    <text
-                        y={hoveredSlice ? -6 : 0}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        fontSize="11"
-                        fontWeight={600}
-                        fill="#475569"
-                    >
-                        {hoveredSlice ? `Day ${hoveredSlice.dayNum}` : ''}
-                    </text>
-                    {hoveredSlice && (
-                        <text
-                            y={10}
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            fontSize="10"
-                            fill="#64748b"
-                        >
-                            {`${formatMinuteAmPm(hoveredSlice.minuteOfDay)} • ${formatDisplayValue(
-                                hoveredSlice.value
-                            )}${unit}`}
-                        </text>
+                    {activeSlice && (
+                        <>
+                            <text
+                                y={-6}
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                fontSize="11"
+                                fontWeight={600}
+                                fill="#475569"
+                            >
+                                {`Day ${activeSlice.dayNum}`}
+                            </text>
+                            <text
+                                y={10}
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                fontSize="10"
+                                fill="#64748b"
+                            >
+                                {`${formatMinuteAmPm(activeSlice.minuteOfDay)} • ${formatDisplayValue(
+                                    activeSlice.value
+                                )}${unit}`}
+                            </text>
+                        </>
                     )}
                 </g>
             </svg>
