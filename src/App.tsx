@@ -385,51 +385,54 @@ function App() {
               hideToolTip={true}
             />
           </ChartPreview>}
+        {visibleCharts.lineChart &&
+          <ChartPreview
+            chartKey="lineChart"
+            fallbackTitle="Line Chart"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <LineChart
+              {...combinedData}
+              width={375}
+              height={300}
+              circleSize={1}
+              hideToolTip={true}
+            />
+          </ChartPreview>
+        }
+        {visibleCharts.barChart &&
+          <ChartPreview
+            chartKey="barChart"
+            fallbackTitle="Bar Chart"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <BarChart
+              {...combinedData}
+              width={375}
+              height={300}
+              hideData={true}
+            />
+          </ChartPreview>
+        }
 
-        <ChartPreview
-          chartKey="lineChart"
-          fallbackTitle="Line Chart"
-          onOpenChart={handleOpenChart}
-          isEmpty={isChartEmpty}
-        >
-          <LineChart
-            {...combinedData}
-            width={375}
-            height={300}
-            circleSize={1}
-            hideToolTip={true}
-          />
-        </ChartPreview>
-
-        <ChartPreview
-          chartKey="barChart"
-          fallbackTitle="Bar Chart"
-          onOpenChart={handleOpenChart}
-          isEmpty={isChartEmpty}
-        >
-          <BarChart
-            {...combinedData}
-            width={375}
-            height={300}
-            hideData={true}
-          />
-        </ChartPreview>
-
-        <ChartPreview
-          chartKey="bubble"
-          fallbackTitle="Bubble Plot Chart"
-          onOpenChart={handleOpenChart}
-          isEmpty={isChartEmpty}
-        >
-          <BubblePlot
-            {...bubbleData}
-            width={375}
-            height={300}
-            hideData={true}
-          />
-        </ChartPreview>
-
-        {selectedFilters.M_b && (
+        {visibleCharts.bubble &&
+          <ChartPreview
+            chartKey="bubble"
+            fallbackTitle="Bubble Plot Chart"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <BubblePlot
+              {...bubbleData}
+              width={375}
+              height={300}
+              hideData={true}
+            />
+          </ChartPreview>
+        }
+        {visibleCharts.bHeatmapM && selectedFilters.M_b && (
           <ChartPreview
             chartKey="bHeatmapM"
             fallbackTitle="M: Feed - HeatMap"
@@ -447,7 +450,7 @@ function App() {
           </ChartPreview>
         )}
 
-        {selectedFilters.M_p && (
+        {visibleCharts.pHeatmapM && selectedFilters.M_p && (
           <ChartPreview
             chartKey="pHeatmapM"
             fallbackTitle="M: Pump - Heatmap"
@@ -465,7 +468,7 @@ function App() {
           </ChartPreview>
         )}
 
-        {selectedFilters.H_b && (
+        {visibleCharts.bHeatmapH && selectedFilters.H_b && (
           <ChartPreview
             chartKey="bHeatmapH"
             fallbackTitle="H: Feed - Heatmap"
@@ -483,7 +486,7 @@ function App() {
           </ChartPreview>
         )}
 
-        {selectedFilters.H_p && (
+        {visibleCharts.pHeatmapH && selectedFilters.H_p && (
           <ChartPreview
             chartKey="pHeatmapH"
             fallbackTitle="H: Pump Heatmap"
@@ -501,7 +504,7 @@ function App() {
           </ChartPreview>
         )}
 
-        {selectedFilters.M_b && (
+        {visibleCharts.radialChartBM && selectedFilters.M_b && (
           <ChartPreview
             chartKey="radialChartBM"
             fallbackTitle="M: Radial Chart - Feed Data Time"
@@ -519,42 +522,41 @@ function App() {
             />
           </ChartPreview>
         )}
-        {selectedFilters.M_p && (
-          <>
-            <ChartPreview
-              chartKey="radialChartPM"
-              fallbackTitle="M: Radial Chart - Pump Data Time"
-              onOpenChart={handleOpenChart}
-              isEmpty={isChartEmpty}
-            >
-              <RadialChart
-                width={375}
-                height={300}
-                data={activeDataPM}
-                radialChartType={'PM'}
-                metricKey="totals"
-                valueDivisor={60}
-                unit="min"
-              />
-            </ChartPreview>
-            <ChartPreview
-              chartKey="radialChartPTM"
-              fallbackTitle="M: Radial Chart - Pump Data Oz"
-              onOpenChart={handleOpenChart}
-              isEmpty={isChartEmpty}
-            >
-              <RadialChart
-                width={375}
-                height={300}
-                data={activeDataPM}
-                metricKey="totalP"
-                unit="oz"
-                radialChartType={'PTM'}
-              />
-            </ChartPreview>
-          </>
+        {visibleCharts.radialChartPM && selectedFilters.M_p && (
+          <ChartPreview
+            chartKey="radialChartPM"
+            fallbackTitle="M: Radial Chart - Pump Data Time"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataPM}
+              radialChartType={'PM'}
+              metricKey="totals"
+              valueDivisor={60}
+              unit="min"
+            />
+          </ChartPreview>
         )}
-        {selectedFilters.H_b && (
+        {visibleCharts.radialChartPTM && selectedFilters.M_p && (
+          <ChartPreview
+            chartKey="radialChartPTM"
+            fallbackTitle="M: Radial Chart - Pump Data Oz"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataPM}
+              metricKey="totalP"
+              unit="oz"
+              radialChartType={'PTM'}
+            />
+          </ChartPreview>)}
+        {visibleCharts.radialChartBH && selectedFilters.H_b && (
           <ChartPreview
             chartKey="radialChartBH"
             fallbackTitle="H: Radial Chart - Feed Data - Time"
@@ -573,41 +575,41 @@ function App() {
           </ChartPreview>
         )}
 
-        {selectedFilters.H_p && (
-          <>
-            <ChartPreview
-              chartKey="radialChartPH"
-              fallbackTitle="H: Radial Chart - Pump Data Time"
-              onOpenChart={handleOpenChart}
-              isEmpty={isChartEmpty}
-            >
-              <RadialChart
-                width={375}
-                height={300}
-                data={activeDataPH}
-                metricKey="totals"
-                radialChartType={'PH'}
-                valueDivisor={60}
-                unit="min"
-              />
-            </ChartPreview>
-            <ChartPreview
-              chartKey="radialChartPTH"
-              fallbackTitle="H: Radial Chart - Pump Data Oz"
-              onOpenChart={handleOpenChart}
-              isEmpty={isChartEmpty}
-            >
-              <RadialChart
-                width={375}
-                height={300}
-                data={activeDataPH}
-                radialChartType={'PTH'}
-                metricKey="totalP"
-                unit="oz"
-              />
-            </ChartPreview>
-          </>
+        {visibleCharts.radialChartPH && selectedFilters.H_p && (
+          <ChartPreview
+            chartKey="radialChartPH"
+            fallbackTitle="H: Radial Chart - Pump Data Time"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataPH}
+              metricKey="totals"
+              radialChartType={'PH'}
+              valueDivisor={60}
+              unit="min"
+            />
+          </ChartPreview>
         )}
+        {visibleCharts.radialChartPTH && selectedFilters.H_p && (
+          <ChartPreview
+            chartKey="radialChartPTH"
+            fallbackTitle="H: Radial Chart - Pump Data Oz"
+            onOpenChart={handleOpenChart}
+            isEmpty={isChartEmpty}
+          >
+            <RadialChart
+              width={375}
+              height={300}
+              data={activeDataPH}
+              radialChartType={'PTH'}
+              metricKey="totalP"
+              unit="oz"
+            />
+          </ChartPreview>)}
+
       </main>
 
       {/* Expanded Chart Modal */}
