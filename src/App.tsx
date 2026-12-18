@@ -386,7 +386,6 @@ function App() {
         {visibleCharts.scatterplot &&
           <ChartPreview
             chartKey="scatterplot"
-            fallbackTitle="ScatterPlot Chart"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -401,7 +400,6 @@ function App() {
         {visibleCharts.lineChart &&
           <ChartPreview
             chartKey="lineChart"
-            fallbackTitle="Line Chart"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -417,7 +415,6 @@ function App() {
         {visibleCharts.barChart &&
           <ChartPreview
             chartKey="barChart"
-            fallbackTitle="Bar Chart"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -433,7 +430,6 @@ function App() {
         {visibleCharts.bubble &&
           <ChartPreview
             chartKey="bubble"
-            fallbackTitle="Bubble Plot Chart"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -448,7 +444,6 @@ function App() {
         {visibleCharts.bHeatmapM && selectedFilters.M_b && (
           <ChartPreview
             chartKey="bHeatmapM"
-            fallbackTitle="M: Feed - HeatMap"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -466,7 +461,6 @@ function App() {
         {visibleCharts.pHeatmapM && selectedFilters.M_p && (
           <ChartPreview
             chartKey="pHeatmapM"
-            fallbackTitle="M: Pump - Heatmap"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -484,7 +478,6 @@ function App() {
         {visibleCharts.bHeatmapH && selectedFilters.H_b && (
           <ChartPreview
             chartKey="bHeatmapH"
-            fallbackTitle="DataSet H: Feed - Heatmap"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -502,7 +495,6 @@ function App() {
         {visibleCharts.pHeatmapH && selectedFilters.H_p && (
           <ChartPreview
             chartKey="pHeatmapH"
-            fallbackTitle="H: Pump Heatmap"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -572,7 +564,6 @@ function App() {
         {visibleCharts.radialChartBH && selectedFilters.H_b && (
           <ChartPreview
             chartKey="radialChartBH"
-            fallbackTitle="H: Radial Chart - Feed Data - Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -592,7 +583,6 @@ function App() {
         {visibleCharts.radialChartPH && selectedFilters.H_p && (
           <ChartPreview
             chartKey="radialChartPH"
-            fallbackTitle="H: Radial Chart - Pump Data Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -611,7 +601,6 @@ function App() {
         {visibleCharts.radialChartPTH && selectedFilters.H_p && (
           <ChartPreview
             chartKey="radialChartPTH"
-            fallbackTitle="H: Radial Chart - Pump Data Oz"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
