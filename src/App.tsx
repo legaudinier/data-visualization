@@ -320,7 +320,6 @@ function App() {
             value={dateRange}
             onRangeChange={setDateRange}
           />
-          {/* To Do, an time/hour filter */}
           <TimeRangeFilter
             value={timeRange}
             onRangeChange={setTimeRange}
@@ -330,7 +329,7 @@ function App() {
           {/* Dataset Summary Region */}
           <section
             aria-label="Dataset Summary Metrics"
-            className="header-summary-section"
+            style={{ borderLeft: '1px solid rgb(100, 116, 139)' }}
           >
             <div
               style={{
@@ -339,37 +338,38 @@ function App() {
                 marginBottom: '10px',
                 textTransform: 'uppercase',
                 color: 'rgb(71, 85, 105)',
-                borderLeft: '1px solid #64748b',
                 paddingLeft: '20px'
               }}
             >
               Totals
             </div>
-            <HeaderTotalChips
-              title="Events"
-              value={totalEventsCount}
-              accentColor={allColor}
-              breakdownAriaLabel="Event breakdown by dataset"
-              items={eventItems}
-            />
+            <div className="header-summary-section">
+              <HeaderTotalChips
+                title="Events"
+                value={totalEventsCount}
+                accentColor={allColor}
+                breakdownAriaLabel="Event breakdown by dataset"
+                items={eventItems}
+              />
 
-            <HeaderTotalChips
-              title="Duration"
-              value={totalDurationDays}
-              unit="days"
-              accentColor={allColor}
-              breakdownAriaLabel="Duration breakdown"
-              items={durationItems}
-            />
+              <HeaderTotalChips
+                title="Duration"
+                value={totalDurationDays}
+                unit="days"
+                accentColor={allColor}
+                breakdownAriaLabel="Duration breakdown"
+                items={durationItems}
+              />
 
-            <HeaderTotalChips
-              title="Ounces"
-              value={pmOzTotal + phOzTotal}
-              unit="ounces"
-              accentColor={allColor}
-              breakdownAriaLabel="P breakdown"
-              items={ounceItems}
-            />
+              <HeaderTotalChips
+                title="Ounces"
+                value={pmOzTotal + phOzTotal}
+                unit="ounces"
+                accentColor={allColor}
+                breakdownAriaLabel="P breakdown"
+                items={ounceItems}
+              />
+            </div>
           </section>
         </div>
       </header>

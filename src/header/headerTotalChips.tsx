@@ -35,21 +35,22 @@ export const HeaderTotalChips = ({
 
     return (
         <div className="header-metric-card">
-            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
+            <div style={{display: 'flex', justifyContent: 'space-between'}}>
                 <h2
                     style={{
                         fontSize: '16px',
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
-                        color: 'rgb(71, 85, 105)'
+                        color: 'rgb(71, 85, 105)',
+                        marginTop: '0px'
                     }}
                 >
                     {title}
                 </h2>
                 <p
                     style={{
-                        margin: '5px 0 12px 0',
+                        margin: '0px 0 12px 0',
                         fontSize: '16px',
                         fontWeight: 600,
                         color: accentColor,
@@ -80,7 +81,6 @@ export const HeaderTotalChips = ({
                                 aria-label={item.ariaLabel}
                                 style={{
                                     ...badgeStyle,
-                                    border: 'none',
                                     color: item.color,
                                 }}
                             >

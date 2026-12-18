@@ -1,4 +1,3 @@
-// ./filters/chartVisibilityFilter.tsx
 import { useState, useRef, useEffect } from 'react';
 import { CHART_OPTIONS } from '../data/constants';
 import type { ChartType } from '../data/constants';
