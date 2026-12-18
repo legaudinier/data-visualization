@@ -484,7 +484,7 @@ function App() {
         {visibleCharts.bHeatmapH && selectedFilters.H_b && (
           <ChartPreview
             chartKey="bHeatmapH"
-            fallbackTitle="H: Feed - Heatmap"
+            fallbackTitle="DataSet H: Feed - Heatmap"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -520,7 +520,6 @@ function App() {
         {visibleCharts.radialChartBM && selectedFilters.M_b && (
           <ChartPreview
             chartKey="radialChartBM"
-            fallbackTitle="M: Radial Chart - Feed Data Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -539,7 +538,6 @@ function App() {
         {visibleCharts.radialChartPM && selectedFilters.M_p && (
           <ChartPreview
             chartKey="radialChartPM"
-            fallbackTitle="M: Radial Chart - Pump Data Time"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >
@@ -558,7 +556,6 @@ function App() {
         {visibleCharts.radialChartPTM && selectedFilters.M_p && (
           <ChartPreview
             chartKey="radialChartPTM"
-            fallbackTitle="M: Radial Chart - Pump Data Oz"
             onOpenChart={handleOpenChart}
             isEmpty={isChartEmpty}
           >

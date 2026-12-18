@@ -1,55 +1,61 @@
-import type { DatasetFilterState } from '../filters/dataSetFilters'
+import type { DatasetFilterState } from '../filters/dataSetFilters';
 
-export type ChartType =
-    'scatterplot'
-    | 'lineChart'
-    | 'barChart'
-    | 'bHeatmapM'
-    | 'bHeatmapH'
-    | 'pHeatmapM'
-    | 'bubble'
-    | 'pHeatmapH'
-    | 'radialChartBM'
-    | 'radialChartPM'
-    | 'radialChartBH'
-    | 'radialChartPH'
-    | 'radialChartPTM'
-    | 'radialChartPTH';
+// 1. Colors
+export const bColor = '#672be0';
+export const pColor = '#004973';
+export const pColorH = '#ff9a17';
+export const bColorH = '#e62103';
+export const allColor = '#0b7028';
 
-export type HeatmapVersion = "HB" | "MB" | "HP" | "MP";
+// 2. Sub-chart Variant Types
+export type HeatmapVersion = 'HB' | 'MB' | 'HP' | 'MP';
+export type RadialChartType = 'BM' | 'PM' | 'BH' | 'PH' | 'PTM' | 'PTH';
 
-export type RadialChartType =
-    | 'BM'
-    | 'PM'
-    | 'BH'
-    | 'PH'
-    | 'PTM'
-    | 'PTH';
+// 3. Single Source of Truth for all 14 Charts
+export interface ChartOption {
+    key: ChartType;
+    label: string;
+    modalTitle: string;
+    requiredFilter?: keyof DatasetFilterState;
+    noScroll?: boolean;
+}
 
-export const modalTitles: Record<ChartType, string> = {
-    scatterplot: 'Daily Scatterplot',
-    lineChart: 'Daily Line Plot',
-    barChart: 'Bar Chart Totals',
-    bHeatmapM: 'M: HeatMap - Feed Data',
-    pHeatmapM: 'M: HeatMap - Pump Data',
-    bHeatmapH: 'H: HeatMap - Feed Data',
-    pHeatmapH: 'H: HeatMap - Pump Data',
-    bubble: 'Bubble Plot',
-    radialChartBM: 'Radial Chart',
-    radialChartPM: 'Radial Chart',
-    radialChartBH: 'Radial Chart',
-    radialChartPH: 'Radial Chart',
-    radialChartPTM: 'Radial Chart',
-    radialChartPTH: 'Radial Chart',
-};
+export const CHART_OPTIONS = [
+    { key: 'scatterplot', label: 'ScatterPlot Chart', modalTitle: 'Daily Scatterplot' },
+    { key: 'lineChart', label: 'Line Chart', modalTitle: 'Daily Line Plot' },
+    { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart Totals' },
+    { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },
+    { key: 'bHeatmapH', label: 'H: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_b', noScroll: true },
+    { key: 'pHeatmapM', label: 'M: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_p', noScroll: true },
+    { key: 'bubble', label: 'Bubble Plot Chart', modalTitle: 'Bubble Plot' },
+    { key: 'pHeatmapH', label: 'H: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_p', noScroll: true },
+    { key: 'radialChartBM', label: 'M: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'M_b', noScroll: true },
+    { key: 'radialChartPM', label: 'M: Radial - Pump Time', modalTitle: 'Radial Chart', requiredFilter: 'M_p', noScroll: true },
+    { key: 'radialChartBH', label: 'H: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'H_b', noScroll: true },
+    { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart', requiredFilter: 'H_p', noScroll: true },
+    { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart', requiredFilter: 'M_p', noScroll: true },
+    { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart', requiredFilter: 'H_p', noScroll: true },
+] as const satisfies readonly {
+    key: string;
+    label: string;
+    modalTitle: string;
+    requiredFilter?: keyof DatasetFilterState;
+    noScroll?: boolean;
+}[];
 
-export const bColor = '#672be0'
-export const pColor = '#004973'
-export const pColorH = '#ff9a17'
-export const bColorH = '#e62103'
-export const allColor = '#0b7028'
+// 4. Derived Types & Lookups
+export type ChartType = (typeof CHART_OPTIONS)[number]['key'];
 
-type ChipSlotConfig = {
+export const modalTitles = Object.fromEntries(
+    CHART_OPTIONS.map((c) => [c.key, c.modalTitle])
+) as Record<ChartType, string>;
+
+export const chartsWithoutScroll = new Set<ChartType>(
+    CHART_OPTIONS.filter((c) => 'noScroll' in c && c.noScroll).map((c) => c.key)
+);
+
+// 5. Chip Slots
+export type ChipSlotConfig = {
     id: 'bm' | 'bh' | 'pm' | 'ph';
     filterKey: keyof DatasetFilterState;
     label: string;
@@ -58,68 +64,8 @@ type ChipSlotConfig = {
 };
 
 export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
-    {
-        id: 'bm',
-        filterKey: 'M_b',
-        label: 'Feed',
-        ariaPrefix: 'B M',
-        color: bColor,
-    },
-    {
-        id: 'bh',
-        filterKey: 'H_b',
-        label: 'Feed',
-        ariaPrefix: 'B H',
-        color: bColorH,
-    },
-    {
-        id: 'pm',
-        filterKey: 'M_p',
-        label: 'Pump',
-        ariaPrefix: 'P M',
-        color: pColor,
-    },
-    {
-        id: 'ph',
-        filterKey: 'H_p',
-        label: 'Pump',
-        ariaPrefix: 'P H',
-        color: pColorH,
-    },
+    { id: 'bm', filterKey: 'M_b', label: 'Feed', ariaPrefix: 'B M', color: bColor },
+    { id: 'bh', filterKey: 'H_b', label: 'Feed', ariaPrefix: 'B H', color: bColorH },
+    { id: 'pm', filterKey: 'M_p', label: 'Pump', ariaPrefix: 'P M', color: pColor },
+    { id: 'ph', filterKey: 'H_p', label: 'Pump', ariaPrefix: 'P H', color: pColorH },
 ];
-
-interface ChartOption {
-  key: ChartType;
-  label: string;
-  requiredFilter?: keyof DatasetFilterState;
-}
-
-export const CHART_OPTIONS: ChartOption[] = [
-  { key: 'scatterplot', label: 'ScatterPlot Chart' },
-  { key: 'lineChart', label: 'Line Chart' },
-  { key: 'barChart', label: 'Bar Chart' },
-  { key: 'bubble', label: 'Bubble Plot Chart' },
-  { key: 'bHeatmapM', label: 'M: Feed - Heatmap', requiredFilter: 'M_b' },
-  { key: 'pHeatmapM', label: 'M: Pump - Heatmap', requiredFilter: 'M_p' },
-  { key: 'bHeatmapH', label: 'H: Feed - Heatmap', requiredFilter: 'H_b' },
-  { key: 'pHeatmapH', label: 'H: Pump - Heatmap', requiredFilter: 'H_p' },
-  { key: 'radialChartBM', label: 'M: Radial - Feed Time', requiredFilter: 'M_b' },
-  { key: 'radialChartPM', label: 'M: Radial - Pump Time', requiredFilter: 'M_p' },
-  { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', requiredFilter: 'M_p' },
-  { key: 'radialChartBH', label: 'H: Radial - Feed Time', requiredFilter: 'H_b' },
-  { key: 'radialChartPH', label: 'H: Radial - Pump Time', requiredFilter: 'H_p' },
-  { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', requiredFilter: 'H_p' },
-];
-
-export const chartsWithoutScroll = new Set<ChartType>([
-    'bHeatmapM',
-    'pHeatmapM',
-    'bHeatmapH',
-    'pHeatmapH',
-    'radialChartBM',
-    'radialChartPM',
-    'radialChartPTM',
-    'radialChartBH',
-    'radialChartPH',
-    'radialChartPTH',
-]);

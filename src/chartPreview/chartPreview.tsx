@@ -5,7 +5,6 @@ type ChartPreviewProps = {
     chartKey: ChartType;
     onOpenChart: (chartKey: ChartType, e: MouseEvent<HTMLButtonElement>) => void;
     children: ReactNode;
-    fallbackTitle?: string;
     isVisible?: boolean;
     isEmpty?: boolean;
 };
@@ -14,7 +13,6 @@ export const ChartPreview = ({
     chartKey,
     onOpenChart,
     children,
-    fallbackTitle = "Chart",
     isVisible = true,
     isEmpty = false,
 }: ChartPreviewProps) => {
@@ -22,13 +20,7 @@ export const ChartPreview = ({
 
     if (!isVisible) return null;
 
-    // these are one off charts, so they need custom names
-    const useFallback =
-        chartKey.startsWith("heatmap") || chartKey.startsWith("radial");
-
-    const title = useFallback
-        ? (fallbackTitle ?? modalTitles[chartKey])
-        : (modalTitles[chartKey] ?? fallbackTitle);
+    const title = modalTitles[chartKey]
 
     return (
         <button
@@ -69,7 +61,8 @@ export const ChartPreview = ({
                     fontSize: "15px",
                     fontWeight: 600,
                     color: "rgb(71, 85, 105)",
-                    textTransform: 'uppercase'
+                    textTransform: 'uppercase',
+                    textAlign: 'center'
                 }}
             >
                 {title}
