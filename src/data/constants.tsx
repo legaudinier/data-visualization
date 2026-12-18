@@ -11,16 +11,31 @@ export const allColor = '#0b7028';
 export type HeatmapVersion = 'HB' | 'MB' | 'HP' | 'MP';
 export type RadialChartType = 'BM' | 'PM' | 'BH' | 'PH' | 'PTM' | 'PTH';
 
-// 3. Single Source of Truth for all 14 Charts
+export type ChartType =
+    | 'scatterplot'
+    | 'lineChart'
+    | 'barChart'
+    | 'bHeatmapM'
+    | 'bHeatmapH'
+    | 'pHeatmapM'
+    | 'bubble'
+    | 'pHeatmapH'
+    | 'radialChartBM'
+    | 'radialChartPM'
+    | 'radialChartBH'
+    | 'radialChartPH'
+    | 'radialChartPTM'
+    | 'radialChartPTH';
+
 export interface ChartOption {
-    key: ChartType;
-    label: string;
-    modalTitle: string;
-    requiredFilter?: keyof DatasetFilterState;
-    noScroll?: boolean;
+    readonly key: ChartType;
+    readonly label: string;
+    readonly modalTitle: string;
+    readonly requiredFilter?: keyof DatasetFilterState;
+    readonly noScroll?: boolean;
 }
 
-export const CHART_OPTIONS = [
+export const CHART_OPTIONS: readonly ChartOption[] = [
     { key: 'scatterplot', label: 'ScatterPlot Chart', modalTitle: 'Daily Scatterplot' },
     { key: 'lineChart', label: 'Line Chart', modalTitle: 'Daily Line Plot' },
     { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart Totals' },
@@ -35,16 +50,7 @@ export const CHART_OPTIONS = [
     { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'H_p', noScroll: true },
     { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'H_p', noScroll: true },
-] as const satisfies readonly {
-    key: string;
-    label: string;
-    modalTitle: string;
-    requiredFilter?: keyof DatasetFilterState;
-    noScroll?: boolean;
-}[];
-
-// 4. Derived Types & Lookups
-export type ChartType = (typeof CHART_OPTIONS)[number]['key'];
+];
 
 export const modalTitles = Object.fromEntries(
     CHART_OPTIONS.map((c) => [c.key, c.modalTitle])
