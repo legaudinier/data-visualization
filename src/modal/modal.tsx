@@ -5,9 +5,10 @@ interface ModalProps {
     onClose: () => void;
     title: string;
     children: React.ReactNode;
+    hideScroll?: boolean
 }
 
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, hideScroll }) => {
     if (!isOpen) return null;
 
     return (
@@ -53,7 +54,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
                     </button>
                 </div>
                 <div style={{
-                    overflowX: 'scroll'
+                    overflowX: !hideScroll ? 'scroll' : 'hidden'
                 }}>{children}</div>
             </div>
         </div>

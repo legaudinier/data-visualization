@@ -110,3 +110,17 @@ export const CHART_OPTIONS: ChartOption[] = [
   { key: 'radialChartPH', label: 'H: Radial - Pump Time', requiredFilter: 'H_p' },
   { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', requiredFilter: 'H_p' },
 ];
+
+export const chartsWithoutScroll = new Set<ChartType>([
+    'barChart',
+    'bHeatmapM',
+    'pHeatmapM',
+    'bHeatmapH',
+    'pHeatmapH',
+    'radialChartBM',
+    'radialChartPM',
+    'radialChartPTM',
+    'radialChartBH',
+    'radialChartPH',
+    'radialChartPTH',
+]);

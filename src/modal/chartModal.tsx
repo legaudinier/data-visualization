@@ -6,7 +6,7 @@ import { BarChart } from '../charts/barChart/barChart';
 import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
 import { RadialChart } from '../charts/radialChart/radialChart'
-import { modalTitles, type ChartType } from '../data/constants';
+import { chartsWithoutScroll, modalTitles, type ChartType } from '../data/constants';
 import { Modal } from './modal';
 import type { DatasetFilterState } from '../filters/dataSetFilters';
 
@@ -56,6 +56,8 @@ export function ChartModal({
         if (daySpan === 0) return MIN_MODAL_WIDTH;
         return Math.max(MIN_MODAL_WIDTH, daySpan * pixelsPerDay);
     };
+
+    const shouldHideScroll = activeChart ? chartsWithoutScroll.has(activeChart) : false
 
     const renderChart = () => {
         switch (activeChart) {
@@ -222,7 +224,7 @@ export function ChartModal({
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={title}>
+        <Modal isOpen={isOpen} onClose={onClose} title={title} hideScroll={shouldHideScroll}>
             {renderChart()}
         </Modal>
     );
