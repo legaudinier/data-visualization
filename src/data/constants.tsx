@@ -30,11 +30,11 @@ export const CHART_OPTIONS = [
     { key: 'bubble', label: 'Bubble Plot Chart', modalTitle: 'Bubble Plot' },
     { key: 'pHeatmapH', label: 'H: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_p', noScroll: true },
     { key: 'radialChartBM', label: 'M: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'M_b', noScroll: true },
-    { key: 'radialChartPM', label: 'M: Radial - Pump Time', modalTitle: 'Radial Chart', requiredFilter: 'M_p', noScroll: true },
+    { key: 'radialChartPM', label: 'M: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartBH', label: 'H: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'H_b', noScroll: true },
-    { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart', requiredFilter: 'H_p', noScroll: true },
-    { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart', requiredFilter: 'M_p', noScroll: true },
-    { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart', requiredFilter: 'H_p', noScroll: true },
+    { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'H_p', noScroll: true },
+    { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'M_p', noScroll: true },
+    { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'H_p', noScroll: true },
 ] as const satisfies readonly {
     key: string;
     label: string;
