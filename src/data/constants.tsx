@@ -112,7 +112,6 @@ export const CHART_OPTIONS: ChartOption[] = [
 ];
 
 export const chartsWithoutScroll = new Set<ChartType>([
-    'barChart',
     'bHeatmapM',
     'pHeatmapM',
     'bHeatmapH',

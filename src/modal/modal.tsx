@@ -39,7 +39,10 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
                 }}
             >
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <h3 style={{ textAlign: 'center' }}>
+                    <h3 style={{
+                        textAlign: 'center', color: 'rgb(71, 85, 105)',
+                        textTransform: 'uppercase'
+                    }}>
                         {title}
                     </h3>
                     <button onClick={onClose}

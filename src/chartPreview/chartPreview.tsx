@@ -68,7 +68,8 @@ export const ChartPreview = ({
                     padding: "12px 16px 4px",
                     fontSize: "15px",
                     fontWeight: 600,
-                    color: "rgb(30, 41, 59)",
+                    color: "rgb(71, 85, 105)",
+                    textTransform: 'uppercase'
                 }}
             >
                 {title}

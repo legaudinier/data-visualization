@@ -8,7 +8,7 @@ import {
 } from "../../data/constants";
 import { EmptyChart } from "../emptyChart";
 
-const MARGIN = { top: 30, right: 0, bottom: 50, left: 100 }
+const MARGIN = { top: 30, right: 0, bottom: 50, left: 50 }
 
 type BubblePlotProps = {
     width: number;
