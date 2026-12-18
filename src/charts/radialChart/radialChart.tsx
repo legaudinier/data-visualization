@@ -202,7 +202,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
         return map;
     }, [days, mainColor]);
 
-    // --- THIN PIE SLICE RADIAL CLOCK CALCULATIONS ---
+    // --- PROPORTIONAL PIE SLICE RADIAL CLOCK CALCULATIONS ---
     const radialConfig = useMemo(() => {
         const outerRadius = Math.max(20, effectiveDiameter / 2 - 42);
         const innerRadius = outerRadius * 0.3;
@@ -213,8 +213,16 @@ export const RadialChart: React.FC<RadialChartProps> = ({
             .domain([0, 1440])
             .range([0, 2 * Math.PI]);
 
-        // Thin angular width per slice (~6 minutes / 1.5 degrees wide) so hundreds of slices stay crisp
-        const sliceHalfAngle = (2 * Math.PI) / 480;
+        // Scale slice angular width inversely with the number of entries:
+        // - Fewer entries (e.g., 1–30 on a single day) -> wider wedges (up to 12° total width)
+        // - Hundreds of entries (e.g., 730+ days) -> crisp thin slices (down to 1.2° total width)
+        const entryCount = Math.max(1, entries.length);
+        const maxHalfAngle = (2 * Math.PI) / 60;  // ~6° half-angle (12° full wedge) when sparse
+        const minHalfAngle = (2 * Math.PI) / 600; // ~0.6° half-angle (1.2° full wedge) when dense
+        const sliceHalfAngle = Math.max(
+            minHalfAngle,
+            Math.min(maxHalfAngle, (2 * Math.PI) / (entryCount * 1.6))
+        );
 
         const radiusScale = d3
             .scaleLinear()
@@ -230,7 +238,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
             .endAngle((d) => angleScale(d.minuteOfDay) + sliceHalfAngle)
             .cornerRadius(1);
 
-        // Draw taller slices first (back) and shorter slices in front so every thin slice remains visible
+        // Draw taller slices first (back) and shorter slices in front so every slice remains visible
         const sortedEntries = [...entries].sort(
             (a, b) => b.value - a.value || a.dayNum - b.dayNum
         );
@@ -259,6 +267,8 @@ export const RadialChart: React.FC<RadialChartProps> = ({
 
         return { innerRadius, outerRadius, slices, hourLabels, ticks, radiusScale };
     }, [entries, dayShades, mainColor, maxValue, effectiveDiameter]);
+
+    const baseFillOpacity = entries.length <= 20 ? 0.88 : 0.72;
 
     return (
         <div
@@ -305,7 +315,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                         strokeWidth={1}
                     />
 
-                    {/* Thin Pie Slices for Every Entry Across All Days */}
+                    {/* Proportional Pie Slices for Every Entry */}
                     {radialConfig.slices.map((slice) => {
                         const isHovered = activeSlice?.id === slice.id;
                         const isSameDay = activeSlice?.dayNum === slice.dayNum;
@@ -315,7 +325,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                                 key={slice.id}
                                 d={slice.path}
                                 fill={slice.color}
-                                fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : 0.72}
+                                fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : baseFillOpacity}
                                 stroke={isHovered ? '#0f172a' : 'none'}
                                 strokeWidth={isHovered ? 1.25 : 0}
                                 style={{
