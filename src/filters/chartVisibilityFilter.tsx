@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { CHART_OPTIONS } from '../data/constants';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { allColor, CHART_OPTIONS } from '../data/constants';
 import type { ChartType } from '../data/constants';
 import type { DatasetFilterState } from './dataSetFilters';
 
@@ -8,6 +8,14 @@ interface ChartVisibilityFilterProps {
     selectedFilters: DatasetFilterState;
     onToggleChart: (key: ChartType, label: string) => void;
     onToggleAll: (showAll: boolean) => void;
+}
+
+type ChartOption = (typeof CHART_OPTIONS)[number];
+
+interface ChartGroup {
+    id: string;
+    title: string;
+    items: ChartOption[];
 }
 
 export function ChartVisibilityFilter({
@@ -20,7 +28,6 @@ export function ChartVisibilityFilter({
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
 
-    // Close dropdown on outside click or Escape key
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -41,12 +48,32 @@ export function ChartVisibilityFilter({
         };
     }, [isOpen]);
 
+    const groupedOptions = useMemo<ChartGroup[]>(() => {
+        const groups: Record<string, ChartGroup> = {
+            general: { id: 'general', title: 'General', items: [] },
+            heatmap: { id: 'heatmap', title: 'Heatmaps', items: [] },
+            radial: { id: 'radial', title: 'Radial Charts', items: [] },
+        };
+
+        CHART_OPTIONS.forEach((option) => {
+            const keyLower = option.key.toLowerCase();
+            if (keyLower.includes('heatmap')) {
+                groups.heatmap.items.push(option);
+            } else if (keyLower.startsWith('radial')) {
+                groups.radial.items.push(option);
+            } else {
+                groups.general.items.push(option);
+            }
+        });
+
+        return Object.values(groups).filter((group) => group.items.length > 0);
+    }, []);
+
     const visibleCount = Object.values(visibleCharts).filter(Boolean).length;
     const hasHiddenCharts = visibleCount < CHART_OPTIONS.length;
 
     return (
         <div ref={containerRef} style={{ position: 'relative', display: 'inline-block', marginTop: '10px' }}>
-            {/* Toggle Dropdown Button */}
             <button
                 ref={triggerRef}
                 type="button"
@@ -95,7 +122,6 @@ export function ChartVisibilityFilter({
                 </svg>
             </button>
 
-            {/* Dropdown Popover */}
             {isOpen && (
                 <div
                     id="chart-visibility-menu"
@@ -107,7 +133,7 @@ export function ChartVisibilityFilter({
                         left: 0,
                         zIndex: 50,
                         minWidth: '260px',
-                        maxHeight: '340px',
+                        maxHeight: '360px',
                         overflowY: 'auto',
                         padding: '12px',
                         backgroundColor: '#ffffff',
@@ -166,36 +192,67 @@ export function ChartVisibilityFilter({
                         </button>
                     </div>
 
-                    {CHART_OPTIONS.map(({ key, label, requiredFilter }) => {
-                        const isDatasetDisabled = requiredFilter ? !selectedFilters[requiredFilter] : false;
-
-                        return (
-                            <label
-                                key={key}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        {groupedOptions.map((group, groupIndex) => (
+                            <div
+                                key={group.id}
+                                role="group"
+                                aria-labelledby={`chart-group-${group.id}`}
                                 style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px',
-                                    padding: '5px 4px',
-                                    borderRadius: '6px',
-                                    fontSize: '13px',
-                                    color: isDatasetDisabled ? '#94a3b8' : 'rgb(71, 85, 105)',
-                                    cursor: 'pointer',
+                                    paddingTop: groupIndex > 0 ? '8px' : 0,
+                                    borderTop: groupIndex > 0 ? '1px solid #f1f5f9' : 'none',
                                 }}
                             >
-                                <input
-                                    type="checkbox"
-                                    checked={visibleCharts[key]}
-                                    onChange={() => onToggleChart(key, label)}
-                                    style={{ accentColor: 'rgb(71, 85, 105)', cursor: 'pointer' }}
-                                />
-                                <span>
-                                    {label}
-                                    {isDatasetDisabled && <em> (dataset off)</em>}
-                                </span>
-                            </label>
-                        );
-                    })}
+                                <div
+                                    id={`chart-group-${group.id}`}
+                                    style={{
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.05em',
+                                        color: allColor,
+                                        padding: '0 4px 4px',
+
+                                    }}
+                                >
+                                    {group.title}
+                                </div>
+
+                                {group.items.map(({ key, label, requiredFilter }) => {
+                                    const isDatasetDisabled = requiredFilter
+                                        ? !selectedFilters[requiredFilter]
+                                        : false;
+
+                                    return (
+                                        <label
+                                            key={key}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                padding: '5px 4px',
+                                                borderRadius: '6px',
+                                                fontSize: '13px',
+                                                color: isDatasetDisabled ? '#94a3b8' : 'rgb(71, 85, 105)',
+                                                cursor: 'pointer',
+                                            }}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={visibleCharts[key]}
+                                                onChange={() => onToggleChart(key, label)}
+                                                style={{ accentColor: 'rgb(71, 85, 105)', cursor: 'pointer' }}
+                                            />
+                                            <span>
+                                                {label}
+                                                {isDatasetDisabled && <em> (dataset off)</em>}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>
