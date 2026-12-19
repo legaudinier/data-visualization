@@ -513,7 +513,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartBM"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataBM.length === 0}
           >
             <RadialChart
               width={375}
@@ -531,7 +531,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartPM"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataPM.length === 0}
           >
             <RadialChart
               width={375}
@@ -549,7 +549,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartPTM"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataPM.length === 0}
           >
             <RadialChart
               width={375}
@@ -565,7 +565,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartBH"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataBH.length === 0}
           >
             <RadialChart
               width={375}
@@ -584,7 +584,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartPH"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataPH.length === 0}
           >
             <RadialChart
               width={375}
@@ -602,7 +602,7 @@ function App() {
           <ChartPreview
             chartKey="radialChartPTH"
             onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
+            isEmpty={activeDataPH.length === 0}
           >
             <RadialChart
               width={375}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import { getHeatmapData } from "../../data/dataTools";
-import { type HeatmapVersion } from '../../data/constants'
+import { type HeatmapVersion } from "../../data/constants";
 import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
 import { EmptyChart } from "../emptyChart";
 
@@ -11,7 +11,10 @@ type HeatmapProps = {
     hideTooltip: boolean;
     heatmapVersion: HeatmapVersion;
     dateRange?: any;
-    timeRange?: any
+    timeRange?: any;
+    showAxisLabels?: boolean;
+    xAxisLabel?: string;
+    yAxisLabel?: string;
 };
 
 export type InteractionData = {
@@ -22,34 +25,45 @@ export type InteractionData = {
     value: number;
 };
 
-const MARGIN = { top: 10, right: 50, bottom: 30, left: 50 };
-
 export const Heatmap = ({
     width,
     height,
     hideTooltip,
     heatmapVersion,
     dateRange,
-    timeRange
+    timeRange,
+    showAxisLabels = !hideTooltip,
+    xAxisLabel = "Month",
+    yAxisLabel = "Day",
 }: HeatmapProps) => {
     const [hoveredCell, setHoveredCell] = useState<InteractionData | null>(null);
 
-    const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
-    const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
+    const margin = useMemo(
+        () => ({
+            top: 10,
+            right: 50,
+            bottom: showAxisLabels ? 46 : 30,
+            left: showAxisLabels ? 64 : 50,
+        }),
+        [showAxisLabels]
+    );
+
+    const boundsWidth = Math.max(0, width - margin.right - margin.left);
+    const boundsHeight = Math.max(0, height - margin.top - margin.bottom);
 
     const { data, colorChoice } = useMemo(
         () => getHeatmapData(heatmapVersion, dateRange, timeRange),
         [heatmapVersion, dateRange, timeRange]
     );
 
-    const allYGroups = useMemo(() => [...new Set(data.map((d) => d.y))], [data]);
-    const allXGroups = useMemo(() => [...new Set(data.map((d) => d.x))], [data]);
+    const allYGroups = useMemo(() => [...new Set(data.map((d) => String(d.y)))], [data]);
+    const allXGroups = useMemo(() => [...new Set(data.map((d) => String(d.x)))], [data]);
 
     const [min = 0, max = 0] = d3.extent(data.map((d) => d.value));
 
     const xScale = useMemo(() => {
         return d3
-            .scaleBand<number>()
+            .scaleBand<string>()
             .range([0, boundsWidth])
             .domain(allXGroups)
             .padding(0.01);
@@ -57,24 +71,29 @@ export const Heatmap = ({
 
     const yScale = useMemo(() => {
         return d3
-            .scaleBand<number>()
+            .scaleBand<string>()
             .range([boundsHeight, 0])
             .domain(allYGroups)
             .padding(0.01);
     }, [allYGroups, boundsHeight]);
 
     const colorScale = useMemo(() => {
+        const domainMax = min === max ? max || 1 : max;
+        const domainMin = min === max ? 0 : min;
+
         return d3
             .scaleLinear<string, string>()
             .range(["#e5dff0", colorChoice])
-            .domain([min, max]);
+            .domain([domainMin, domainMax]);
     }, [colorChoice, min, max]);
 
     const allShapes = data.map((d, i) => {
-        const x = xScale(d.x);
-        const y = yScale(d.y);
+        const xKey = String(d.x);
+        const yKey = String(d.y);
+        const x = xScale(xKey);
+        const y = yScale(yKey);
 
-        if (d.value === null || x === undefined || y === undefined) {
+        if (d.value === null || d.value === undefined || x === undefined || y === undefined) {
             return null;
         }
 
@@ -91,10 +110,10 @@ export const Heatmap = ({
                 stroke="white"
                 onMouseEnter={() => {
                     setHoveredCell({
-                        x: "group " + d.x,
-                        y: "group " + d.y,
-                        xPos: x + xScale.bandwidth() + MARGIN.left,
-                        yPos: y + yScale.bandwidth() / 2 + MARGIN.top,
+                        x: "group " + xKey,
+                        y: "group " + yKey,
+                        xPos: x + xScale.bandwidth() + margin.left,
+                        yPos: y + yScale.bandwidth() / 2 + margin.top,
                         value: Math.round(d.value * 100) / 100,
                     });
                 }}
@@ -115,10 +134,11 @@ export const Heatmap = ({
             <text
                 key={i}
                 x={x + xScale.bandwidth() / 2}
-                y={boundsHeight + 10}
+                y={boundsHeight + 14}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fontSize={10}
+                fill="#475569"
             >
                 {name}
             </text>
@@ -135,11 +155,12 @@ export const Heatmap = ({
         return (
             <text
                 key={i}
-                x={-5}
+                x={-8}
                 y={y + yScale.bandwidth() / 2}
                 textAnchor="end"
                 dominantBaseline="middle"
                 fontSize={10}
+                fill="#475569"
             >
                 {name}
             </text>
@@ -153,10 +174,37 @@ export const Heatmap = ({
     ) : (
         <div>
             <svg width={width} height={height} id={`${heatmapVersion}svg`}>
-                <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+                <g transform={`translate(${margin.left},${margin.top})`}>
                     {allShapes}
                     {xLabels}
                     {yLabels}
+
+                    {showAxisLabels && xAxisLabel && (
+                        <text
+                            x={boundsWidth / 2}
+                            y={boundsHeight + 34}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            fontSize={12}
+                            fontWeight={600}
+                            fill="#475569"
+                        >
+                            {xAxisLabel}
+                        </text>
+                    )}
+
+                    {showAxisLabels && yAxisLabel && (
+                        <text
+                            transform={`translate(${-margin.left + 16}, ${boundsHeight / 2}) rotate(-90)`}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            fontSize={12}
+                            fontWeight={600}
+                            fill="#475569"
+                        >
+                            {yAxisLabel}
+                        </text>
+                    )}
                 </g>
             </svg>
             {!hideTooltip && <HeatapTooltip interactionData={hoveredCell} />}

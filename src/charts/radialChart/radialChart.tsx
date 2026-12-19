@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import * as d3 from 'd3';
 import type { RadialChartType } from '../../data/constants'
 import { getRadialColor } from '../../data/dataTools'
+import { EmptyChart } from "../emptyChart";
 
 export interface HourlyDataPoint {
     date: number | string;
@@ -137,7 +138,6 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     const chartHeight = height ?? size;
     const effectiveDiameter = Math.min(chartWidth, chartHeight);
 
-    // Parse all 730+ entries at minute-level precision across the 24-hour circle
     const { entries, days, maxValue } = useMemo(() => {
         const safeList = Array.isArray(data) ? data : [];
         const divisor = valueDivisor > 0 ? valueDivisor : 1;
@@ -205,7 +205,7 @@ export const RadialChart: React.FC<RadialChartProps> = ({
     // --- PROPORTIONAL PIE SLICE RADIAL CLOCK CALCULATIONS ---
     const radialConfig = useMemo(() => {
         const outerRadius = Math.max(20, effectiveDiameter / 2 - 42);
-        const innerRadius = outerRadius * 0.3;
+        const innerRadius = hideTooltip ? outerRadius * 0.15 : outerRadius * 0.3;
 
         // Continuous 24-hour angle scale (1,440 minutes = 2π radians)
         const angleScale = d3
@@ -215,7 +215,6 @@ export const RadialChart: React.FC<RadialChartProps> = ({
 
         // Scale slice angular width inversely with the number of entries:
         // - Fewer entries (e.g., 1–30 on a single day) -> wider wedges (up to 12° total width)
-        // - Hundreds of entries (e.g., 730+ days) -> crisp thin slices (down to 1.2° total width)
         const entryCount = Math.max(1, entries.length);
         const maxHalfAngle = (2 * Math.PI) / 60;  // ~6° half-angle (12° full wedge) when sparse
         const minHalfAngle = (2 * Math.PI) / 600; // ~0.6° half-angle (1.2° full wedge) when dense
@@ -270,126 +269,130 @@ export const RadialChart: React.FC<RadialChartProps> = ({
 
     const baseFillOpacity = entries.length <= 20 ? 0.88 : 0.72;
 
+    const isEmpty = data.length === 0
+
+
     return (
-        <div
-            style={{
-                display: 'inline-flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#ffffff',
-                fontFamily: 'system-ui, -apple-system, sans-serif',
-            }}
-        >
-            <svg
-                width={chartWidth}
-                height={chartHeight}
-                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+        isEmpty ? (
+            <EmptyChart width={width} height={height} />) :
+            <div
+                style={{
+                    display: 'inline-flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: '#ffffff',
+                }}
             >
-                <g transform={`translate(${chartWidth / 2}, ${chartHeight / 2})`}>
-                    {/* Concentric Reference Ticks */}
-                    {radialConfig.ticks.map((tick) => (
-                        <g key={tick}>
-                            <circle
-                                r={radialConfig.radiusScale(tick)}
-                                fill="none"
-                                stroke="#e2e8f0"
-                                strokeDasharray="3 3"
-                            />
-                            <text
-                                y={-radialConfig.radiusScale(tick) - 3}
-                                textAnchor="middle"
-                                fontSize="10"
-                                fill="#94a3b8"
-                            >
-                                {formatDisplayValue(tick)}
-                            </text>
-                        </g>
-                    ))}
+                <svg
+                    width={chartWidth}
+                    height={chartHeight}
+                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                >
+                    <g transform={`translate(${chartWidth / 2}, ${chartHeight / 2})`}>
+                        {/* Concentric Reference Ticks */}
+                        {radialConfig.ticks.map((tick) => (
+                            <g key={tick}>
+                                <circle
+                                    r={radialConfig.radiusScale(tick)}
+                                    fill="none"
+                                    stroke="#e2e8f0"
+                                    strokeDasharray="3 3"
+                                />
+                                {!hideTooltip && <text
+                                    y={-radialConfig.radiusScale(tick) - 3}
+                                    textAnchor="middle"
+                                    fontSize="10"
+                                    fill="#94a3b8"
+                                >
+                                    {formatDisplayValue(tick)}
+                                </text>}
+                            </g>
+                        ))}
 
-                    {/* Single Inner Base Circle */}
-                    <circle
-                        r={radialConfig.innerRadius}
-                        fill="#f8fafc"
-                        stroke="#cbd5e1"
-                        strokeWidth={1}
-                    />
+                        {/* Single Inner Base Circle */}
+                        <circle
+                            r={radialConfig.innerRadius}
+                            fill="#f8fafc"
+                            stroke="#cbd5e1"
+                            strokeWidth={1}
+                        />
 
-                    {/* Proportional Pie Slices for Every Entry */}
-                    {radialConfig.slices.map((slice) => {
-                        const isHovered = activeSlice?.id === slice.id;
-                        const isSameDay = activeSlice?.dayNum === slice.dayNum;
+                        {/* Proportional Pie Slices for Every Entry */}
+                        {radialConfig.slices.map((slice) => {
+                            const isHovered = activeSlice?.id === slice.id;
+                            const isSameDay = activeSlice?.dayNum === slice.dayNum;
 
-                        return (
-                            <path
-                                key={slice.id}
-                                d={slice.path}
-                                fill={slice.color}
-                                fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : baseFillOpacity}
-                                stroke={isHovered ? '#0f172a' : 'none'}
-                                strokeWidth={isHovered ? 1.25 : 0}
-                                style={{
-                                    cursor: hideTooltip ? 'default' : 'pointer',
-                                    pointerEvents: hideTooltip ? 'none' : 'auto',
-                                }}
-                                onMouseEnter={
-                                    hideTooltip ? undefined : () => setHoveredSlice(slice)
-                                }
-                                onMouseLeave={
-                                    hideTooltip ? undefined : () => setHoveredSlice(null)
-                                }
-                            />
-                        );
-                    })}
+                            return (
+                                <path
+                                    key={slice.id}
+                                    d={slice.path}
+                                    fill={slice.color}
+                                    fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : baseFillOpacity}
+                                    stroke={isHovered ? '#0f172a' : 'none'}
+                                    strokeWidth={isHovered ? 1.25 : 0}
+                                    style={{
+                                        cursor: hideTooltip ? 'default' : 'pointer',
+                                        pointerEvents: hideTooltip ? 'none' : 'auto',
+                                    }}
+                                    onMouseEnter={
+                                        hideTooltip ? undefined : () => setHoveredSlice(slice)
+                                    }
+                                    onMouseLeave={
+                                        hideTooltip ? undefined : () => setHoveredSlice(null)
+                                    }
+                                />
+                            );
+                        })}
 
-                    {/* Perimeter AM/PM Hour Labels */}
-                    {radialConfig.hourLabels.map(
-                        ({ hour, x, y }) =>
-                            hour % 3 === 0 && (
+                        Perimeter AM/PM Hour Labels
+                        {radialConfig.hourLabels.map(
+                            ({ hour, x, y }) =>
+                                hour % 3 === 0 && (
+                                    <text
+                                        key={hour}
+                                        x={x}
+                                        y={y}
+                                        textAnchor="middle"
+                                        dominantBaseline="middle"
+                                        fontSize="10"
+                                        fontWeight={500}
+                                        fill={'#0f172a'}
+                                    >
+                                        {formatHourAmPm(hour)}
+                                    </text>
+                                )
+                        )}
+
+                        {/* Center Label */}
+                        {activeSlice && (
+                            <>
                                 <text
-                                    key={hour}
-                                    x={x}
-                                    y={y}
+                                    y={-6}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                    fontSize="11"
+                                    fontWeight={600}
+                                    fill="#475569"
+                                >
+                                    {`Day ${activeSlice.dayNum}`}
+                                </text>
+                                <text
+                                    y={10}
                                     textAnchor="middle"
                                     dominantBaseline="middle"
                                     fontSize="10"
-                                    fontWeight={500}
-                                    fill={'#0f172a'}
+                                    fill="#64748b"
                                 >
-                                    {formatHourAmPm(hour)}
+                                    {`${formatMinuteAmPm(activeSlice.minuteOfDay)} • ${formatDisplayValue(
+                                        activeSlice.value
+                                    )}${unit}`}
                                 </text>
-                            )
-                    )}
-
-                    {/* Center Label */}
-                    {activeSlice && (
-                        <>
-                            <text
-                                y={-6}
-                                textAnchor="middle"
-                                dominantBaseline="middle"
-                                fontSize="11"
-                                fontWeight={600}
-                                fill="#475569"
-                            >
-                                {`Day ${activeSlice.dayNum}`}
-                            </text>
-                            <text
-                                y={10}
-                                textAnchor="middle"
-                                dominantBaseline="middle"
-                                fontSize="10"
-                                fill="#64748b"
-                            >
-                                {`${formatMinuteAmPm(activeSlice.minuteOfDay)} • ${formatDisplayValue(
-                                    activeSlice.value
-                                )}${unit}`}
-                            </text>
-                        </>
-                    )}
-                </g>
-            </svg>
-        </div>
+                            </>
+                        )}
+                    </g>
+                </svg>
+            </div>
     );
 };
 
