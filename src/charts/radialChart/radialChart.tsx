@@ -16,8 +16,8 @@ export interface HourlyDataPoint {
 
 export interface RadialChartProps {
     data: HourlyDataPoint[];
-    width?: number;
-    height?: number;
+    width: number;
+    height: number;
     size?: number;
     radialChartType: RadialChartType;
     unit?: string;
