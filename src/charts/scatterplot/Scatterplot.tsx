@@ -45,7 +45,7 @@ export const Scatterplot = ({
     }
 
     const boundsWidth = width - MARGIN.right - MARGIN.left;
-    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
+    const boundsHeight = height - 100;
 
     const [min, max] = d3.extent(activeData, (d) => d.date);
 
@@ -92,7 +92,7 @@ export const Scatterplot = ({
                 <g
                     width={boundsWidth}
                     height={boundsHeight}
-                    transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
+                    transform={`translate(${[MARGIN.left, 30].join(",")})`}
                 >
                     {/* Y axis */}
                     <AxisLeft yScale={yScale} pixelsPerTick={40} width={boundsWidth} />

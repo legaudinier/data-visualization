@@ -2,7 +2,7 @@ import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart'
 
-const MARGIN = { top: 30, right: 30, bottom: 80, left: 50 };
+const MARGIN = { top: 10, right: 30, bottom: 80, left: 50 };
 
 type BarplotProps = {
     width: number;
@@ -34,7 +34,7 @@ export const BarChart = ({
 
     const effectiveWidth = hideData ? width : Math.max(width, dateGroups.length * 80);
     const boundsWidth = Math.max(0, effectiveWidth - MARGIN.right - MARGIN.left);
-    const boundsHeight = height - MARGIN.top - MARGIN.bottom;
+    const boundsHeight = hideData ? height - MARGIN.top - 50 : height - MARGIN.top - MARGIN.bottom;
     const BAR_PADDING = 0.1;
 
     const xScale = d3
