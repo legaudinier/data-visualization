@@ -80,7 +80,7 @@ export const BubblePlot = ({
 
         svgElement
             .append("g")
-            .attr("transform", "translate(0," + (boundsHeight + 20) + ")")
+            .attr("transform", "translate(0," + (boundsHeight + 5) + ")")
             .call(xAxisGenerator);
 
         const [yMin, yMax] = yScale.domain();
