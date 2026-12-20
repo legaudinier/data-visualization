@@ -37,10 +37,10 @@ export interface ChartOption {
 }
 
 export const CHART_OPTIONS: readonly ChartOption[] = [
-    { key: 'scatterplot', label: 'ScatterPlot Chart', modalTitle: 'Daily Scatterplot' },
+    { key: 'scatterplot', label: 'ScatterPlot Chart', modalTitle: 'Scatterplot' },
     { key: 'swimlane', label: 'Swim Lane', modalTitle: 'Swim Lane' },
-    { key: 'lineChart', label: 'Line Chart', modalTitle: 'Daily Line Plot' },
-    { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart Totals' },
+    { key: 'lineChart', label: 'Line Chart', modalTitle: 'Line Plot' },
+    { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart' },
     { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },
     { key: 'bHeatmapH', label: 'H: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_b', noScroll: true },
     { key: 'pHeatmapM', label: 'M: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_p', noScroll: true },

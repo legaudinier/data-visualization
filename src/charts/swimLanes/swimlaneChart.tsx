@@ -29,8 +29,7 @@ const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
 };
 
 const LANES: SwimlaneItem['lane'][] = ['M_Feed', 'M_Pump', 'H_Feed', 'H_Pump'];
-const MARGIN = { top: 24, right: 16, bottom: 28, left: 44 };
-const MAX_NON_SCROLLABLE_TICKS = 10;
+const MARGIN = { top: 25, right: 20, bottom: 50, left: 50 };
 
 // Helper to convert raw items ({ date, time, totals } or already-formatted items)
 function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null {
@@ -62,6 +61,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
   dayWidth = 40,
   scrollable = true,
 }) => {
+
   const data = useMemo(() => {
     const combined = [
       ...dataBM.map((d) => toSwimlaneItem(d, 'M_Feed')),
@@ -129,10 +129,10 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               fill="#64748b"
             >
               {min === 0 || min === 1440
-                ? '12a'
+                ? '12am'
                 : min === 720
-                ? '12p'
-                : `${min / 60 > 12 ? min / 60 - 12 + 'p' : min / 60 + 'a'}`}
+                ? '12pm'
+                : `${min / 60 > 12 ? min / 60 - 12 + 'pm' : min / 60 + 'am'}`}
             </text>
           ))}
         </g>
@@ -148,18 +148,6 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
       >
         <svg width={innerWidth + MARGIN.right} height={height}>
           <g transform={`translate(0, ${MARGIN.top})`}>
-            {/* Horizontal grid lines */}
-            {hourTicks.map((min) => (
-              <line
-                key={min}
-                x1={0}
-                x2={innerWidth}
-                y1={yScale(min)}
-                y2={yScale(min)}
-                stroke="#e2e8f0"
-                strokeDasharray="3 3"
-              />
-            ))}
 
             {/* Day columns & labels */}
             {days.map((day) => {

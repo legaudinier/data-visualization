@@ -90,8 +90,8 @@ function App() {
 
   const { scatterPlotData, combinedData, bubbleData } = useMemo(
     () => ({
-      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange, timeRange),
-      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange),
+      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange, timeRange), // also swimlane
+      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange), // line and bar
       bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange, timeRange)
     }),
     [selectedFilters, dateRange, timeRange]
@@ -407,7 +407,7 @@ function App() {
           <SwimlaneChart
             {...scatterPlotData}
             width={375}
-            height={300}
+            height={270}
             scrollable={false}
           />
         </ChartPreview>

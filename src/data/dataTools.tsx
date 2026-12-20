@@ -149,6 +149,7 @@ export function getDatasetsForChart(
             };
 
         case "scatterplot":
+        case "swimlane":
             return {
                 dataBM: selectedFilters.M_b ? filterByDateAndTimeRange(allDataBM, dateRange, timeRange) : [],
                 dataPM: selectedFilters.M_p ? filterByDateAndTimeRange(allDataPM, dateRange, timeRange) : [],

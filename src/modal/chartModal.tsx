@@ -72,7 +72,15 @@ export function ChartModal({
                         hideToolTip={false}
                     />
                 );
-                
+            case 'swimlane':
+                return (
+                    <SwimlaneChart
+                        {...datasets}
+                        width={getProportionalWidth(80)}
+                        height={500}
+                        scrollable={true}
+                    />
+                )
             case 'lineChart':
                 return (
                     <LineChart

@@ -2,7 +2,7 @@ import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart'
 
-const MARGIN = { top: 10, right: 30, bottom: 80, left: 50 };
+const MARGIN = { top: 10, right: 30, bottom: 80, left: 60 };
 
 type BarplotProps = {
     width: number;
@@ -153,7 +153,7 @@ export const BarChart = ({
                 stroke="#808080"
                 opacity={0.8}
             >
-                {value} mins
+                {value} {!hideData && `mins`}
             </text>
         </g>
     ));
