@@ -393,7 +393,7 @@ function App() {
             <Scatterplot
               {...scatterPlotData}
               width={375}
-              height={300}
+              height={315}
               circleSize={1}
               hideToolTip={true}
             />

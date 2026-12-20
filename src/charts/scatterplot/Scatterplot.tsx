@@ -7,7 +7,7 @@ import type { InteractionData } from '../tooltips/ScatterplotTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart'
 
-const MARGIN = { top: 60, right: 60, bottom: 60, left: 60 };
+const MARGIN = { top: 60, right: 60, bottom: 20, left: 60 };
 
 type ScatterplotProps = {
     width: number;

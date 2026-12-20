@@ -44,7 +44,7 @@ export const AxisBottom = ({
                                 fontSize: "10px",
                                 textAnchor: "middle",
                                 fill: "#353936",
-                                transform: "rotate(52deg) translateX(39px) translate(-5px, 10px)",
+                                transform: "translate(0px, 25px)",
                             }}
                         >
                             {numericValue}

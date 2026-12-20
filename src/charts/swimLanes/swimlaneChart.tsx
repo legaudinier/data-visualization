@@ -129,10 +129,10 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               fill="#64748b"
             >
               {min === 0 || min === 1440
-                ? '12am'
+                ? '12AM'
                 : min === 720
-                ? '12pm'
-                : `${min / 60 > 12 ? min / 60 - 12 + 'pm' : min / 60 + 'am'}`}
+                ? '12PM'
+                : `${min / 60 > 12 ? min / 60 - 12 + 'PM' : min / 60 + 'AM'}`}
             </text>
           ))}
         </g>
