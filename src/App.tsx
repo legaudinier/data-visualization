@@ -6,6 +6,7 @@ import { BarChart } from "./charts/barChart/barChart";
 import { Heatmap } from './charts/heatmap/Heatmap';
 import { BubblePlot } from './charts//bubblePlot/bubblePlot';
 import { RadialChart } from './charts/radialChart/radialChart'
+import { SwimlaneChart } from './charts/swimLanes/swimlaneChart'
 import { allDataSets } from './data/orderedData'
 import {
   allDataBM,
@@ -397,6 +398,19 @@ function App() {
               hideToolTip={true}
             />
           </ChartPreview>}
+
+        <ChartPreview
+          chartKey="swimlane"
+          onOpenChart={handleOpenChart}
+          isEmpty={isChartEmpty}
+        >
+          <SwimlaneChart
+            {...scatterPlotData}
+            width={375}
+            height={300}
+            scrollable={false}
+          />
+        </ChartPreview>
         {visibleCharts.lineChart &&
           <ChartPreview
             chartKey="lineChart"
@@ -614,7 +628,6 @@ function App() {
               hideTooltip={true}
             />
           </ChartPreview>)}
-
       </main>
 
       {/* Expanded Chart Modal */}

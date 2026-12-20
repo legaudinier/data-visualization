@@ -13,6 +13,7 @@ export type RadialChartType = 'BM' | 'PM' | 'BH' | 'PH' | 'PTM' | 'PTH';
 
 export type ChartType =
     | 'scatterplot'
+    | 'swimlane'
     | 'lineChart'
     | 'barChart'
     | 'bHeatmapM'
@@ -37,6 +38,7 @@ export interface ChartOption {
 
 export const CHART_OPTIONS: readonly ChartOption[] = [
     { key: 'scatterplot', label: 'ScatterPlot Chart', modalTitle: 'Daily Scatterplot' },
+    { key: 'swimlane', label: 'Swim Lane', modalTitle: 'Swim Lane' },
     { key: 'lineChart', label: 'Line Chart', modalTitle: 'Daily Line Plot' },
     { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart Totals' },
     { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },

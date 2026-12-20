@@ -9,6 +9,7 @@ import { RadialChart } from '../charts/radialChart/radialChart'
 import { chartsWithoutScroll, modalTitles, type ChartType } from '../data/constants';
 import { Modal } from './modal';
 import type { DatasetFilterState } from '../filters/dataSetFilters';
+import { SwimlaneChart } from '../charts/swimLanes/swimlaneChart';
 
 export interface ChartModalProps {
     activeChart: ChartType | '';
@@ -71,7 +72,7 @@ export function ChartModal({
                         hideToolTip={false}
                     />
                 );
-
+                
             case 'lineChart':
                 return (
                     <LineChart
