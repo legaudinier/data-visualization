@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import * as d3 from 'd3';
 import { Scatterplot } from '../charts/scatterplot/Scatterplot';
 import { LineChart } from '../charts/lineChart/LineChart';
-import { BarChart } from '../charts/barChart/barChart';
 import { Heatmap } from '../charts/heatmap/Heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
 import { RadialChart } from '../charts/radialChart/radialChart'
@@ -89,16 +88,6 @@ export function ChartModal({
                         height={500}
                         circleSize={8}
                         hideToolTip={false}
-                    />
-                );
-
-            case 'barChart':
-                return (
-                    <BarChart
-                        {...datasets}
-                        width={MIN_MODAL_WIDTH}
-                        height={500}
-                        hideData={false}
                     />
                 );
 

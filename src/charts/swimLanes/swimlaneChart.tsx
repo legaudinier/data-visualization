@@ -29,7 +29,7 @@ const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
 };
 
 const LANES: SwimlaneItem['lane'][] = ['M_Feed', 'M_Pump', 'H_Feed', 'H_Pump'];
-const MARGIN = { top: 25, right: 20, bottom: 50, left: 50 };
+const MARGIN = { top: 30, right: 20, bottom: 25, left: 50 };
 
 // Helper to convert raw items ({ date, time, totals } or already-formatted items)
 function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null {

@@ -426,21 +426,6 @@ function App() {
             />
           </ChartPreview>
         }
-        {visibleCharts.barChart &&
-          <ChartPreview
-            chartKey="barChart"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <BarChart
-              {...combinedData}
-              width={375}
-              height={300}
-              hideData={true}
-            />
-          </ChartPreview>
-        }
-
         {visibleCharts.bubble &&
           <ChartPreview
             chartKey="bubble"
