@@ -139,7 +139,7 @@ export function getDatasetsForChart(
 ) {
     switch (chartKey) {
         case "lineChart":
-        case "barChart":
+        // case "barChart":
         case "bubble":
             return {
                 dataBM: selectedFilters.M_b ? getFilteredCombinedResult(allDataBM, dateRange, timeRange) : [],
