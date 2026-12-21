@@ -1,7 +1,7 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { Scatterplot } from "./charts/scatterplot/Scatterplot";
 import { LineChart } from './charts/lineChart/LineChart';
-import { BarChart } from "./charts/barChart/barChart";
+// import { BarChart } from "./charts/barChart/barChart";
 // import { PieChart } from './pieChart/pieChart';
 import { Heatmap } from './charts/heatmap/Heatmap';
 import { BubblePlot } from './charts//bubblePlot/bubblePlot';

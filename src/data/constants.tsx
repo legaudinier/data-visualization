@@ -15,7 +15,7 @@ export type ChartType =
     | 'scatterplot'
     | 'swimlane'
     | 'lineChart'
-    | 'barChart'
+    // | 'barChart'
     | 'bHeatmapM'
     | 'bHeatmapH'
     | 'pHeatmapM'
