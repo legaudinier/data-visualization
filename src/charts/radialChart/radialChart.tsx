@@ -3,6 +3,7 @@ import * as d3 from 'd3';
 import type { RadialChartType } from '../../data/constants'
 import { getRadialColor } from '../../data/dataTools'
 import { EmptyChart } from "../emptyChart";
+import {formatHourAmPm} from '../../data/utilities'
 
 export interface HourlyDataPoint {
     date: number | string;
@@ -99,12 +100,6 @@ function parseMinuteOfDay(timeStr: string): number | null {
     }
 
     return null;
-}
-
-function formatHourAmPm(hour: number): string {
-    const period = hour >= 12 ? 'PM' : 'AM';
-    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-    return `${hour12}${period}`;
 }
 
 function formatMinuteAmPm(minuteOfDay: number): string {

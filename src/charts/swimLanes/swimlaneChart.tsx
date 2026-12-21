@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
+import {formatHourAmPm} from '../../data/utilities'
 
 export interface SwimlaneItem {
   day: string | number;
@@ -128,11 +129,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               fontSize={10}
               fill="#64748b"
             >
-              {min === 0 || min === 1440
-                ? '12AM'
-                : min === 720
-                ? '12PM'
-                : `${min / 60 > 12 ? min / 60 - 12 + 'PM' : min / 60 + 'AM'}`}
+              {formatHourAmPm(min / 60)}
             </text>
           ))}
         </g>
