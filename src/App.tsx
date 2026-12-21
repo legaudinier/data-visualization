@@ -1,12 +1,4 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { Scatterplot } from "./charts/scatterplot/Scatterplot";
-import { LineChart } from './charts/lineChart/LineChart';
-// import { BarChart } from "./charts/barChart/barChart";
-// import { PieChart } from './pieChart/pieChart';
-import { Heatmap } from './charts/heatmap/Heatmap';
-import { BubblePlot } from './charts//bubblePlot/bubblePlot';
-import { RadialChart } from './charts/radialChart/radialChart'
-import { SwimlaneChart } from './charts/swimLanes/swimlaneChart'
 import { allDataSets } from './data/orderedData'
 import {
   allDataBM,
@@ -78,24 +70,9 @@ function App() {
   const activeDataBH = selectedFilters.H_b ? filterData(allDataSets, 'B', 'H', dateRange, timeRange) : [];
   const activeDataPH = selectedFilters.H_p ? filterData(allDataSets, 'P', 'H', dateRange, timeRange) : [];
 
-  const isChartEmpty =
-    activeDataBM.length === 0 &&
-    activeDataPM.length === 0 &&
-    activeDataBH.length === 0 &&
-    activeDataPH.length === 0;
-
   useEffect(() => {
     setDateRange([dataMin, dataMax]);
   }, [dataMin, dataMax]);
-
-  const { scatterPlotData, combinedData, bubbleData } = useMemo(
-    () => ({
-      scatterPlotData: getDatasetsForChart('scatterplot', selectedFilters, dateRange, timeRange), // also swimlane
-      combinedData: getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange), // line and bar
-      bubbleData: getDatasetsForChart('bubble', selectedFilters, dateRange, timeRange)
-    }),
-    [selectedFilters, dateRange, timeRange]
-  );
 
   const modalDatasets = useMemo(
     () => getDatasetsForChart(active, selectedFilters, dateRange, timeRange),
@@ -237,6 +214,12 @@ function App() {
     );
     setFilterAnnouncement(showAll ? 'All charts shown.' : 'All charts hidden.');
   };
+
+  const aggregatedDatasets = useMemo(
+    () => getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange),
+    [selectedFilters, dateRange, timeRange]
+  );
+
 
   return (
     <div
@@ -384,235 +367,21 @@ function App() {
           flexWrap: 'wrap',
         }}
       >
-        {visibleCharts.scatterplot &&
-          <ChartPreview
-            chartKey="scatterplot"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <Scatterplot
-              {...scatterPlotData}
-              width={375}
-              height={315}
-              circleSize={1}
-              hideToolTip={true}
-            />
-          </ChartPreview>}
-
         <ChartPreview
-          chartKey="swimlane"
           onOpenChart={handleOpenChart}
-          isEmpty={isChartEmpty}
-        >
-          <SwimlaneChart
-            {...scatterPlotData}
-            width={375}
-            height={270}
-            scrollable={false}
-          />
-        </ChartPreview>
-        {visibleCharts.lineChart &&
-          <ChartPreview
-            chartKey="lineChart"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <LineChart
-              {...combinedData}
-              width={375}
-              height={300}
-              circleSize={1}
-              hideToolTip={true}
-            />
-          </ChartPreview>
-        }
-        {visibleCharts.bubble &&
-          <ChartPreview
-            chartKey="bubble"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <BubblePlot
-              {...bubbleData}
-              width={375}
-              height={300}
-              hideData={true}
-            />
-          </ChartPreview>
-        }
-        {visibleCharts.bHeatmapM && selectedFilters.M_b && (
-          <ChartPreview
-            chartKey="bHeatmapM"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <Heatmap
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'MB'}
-              dateRange={dateRange}
-              timeRange={timeRange}
-            />
-          </ChartPreview>
-        )}
-
-        {visibleCharts.pHeatmapM && selectedFilters.M_p && (
-          <ChartPreview
-            chartKey="pHeatmapM"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <Heatmap
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'MP'}
-              dateRange={dateRange}
-              timeRange={timeRange}
-            />
-          </ChartPreview>
-        )}
-
-        {visibleCharts.bHeatmapH && selectedFilters.H_b && (
-          <ChartPreview
-            chartKey="bHeatmapH"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <Heatmap
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'HB'}
-              dateRange={dateRange}
-              timeRange={timeRange}
-            />
-          </ChartPreview>
-        )}
-
-        {visibleCharts.pHeatmapH && selectedFilters.H_p && (
-          <ChartPreview
-            chartKey="pHeatmapH"
-            onOpenChart={handleOpenChart}
-            isEmpty={isChartEmpty}
-          >
-            <Heatmap
-              width={375}
-              height={300}
-              hideTooltip={true}
-              heatmapVersion={'HP'}
-              dateRange={dateRange}
-              timeRange={timeRange}
-            />
-          </ChartPreview>
-        )}
-
-        {visibleCharts.radialChartBM && selectedFilters.M_b && (
-          <ChartPreview
-            chartKey="radialChartBM"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataBM.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataBM}
-              radialChartType={'BM'}
-              metricKey="totals"
-              valueDivisor={60}
-              unit="min"
-              hideTooltip={true}
-            />
-          </ChartPreview>
-        )}
-        {visibleCharts.radialChartPM && selectedFilters.M_p && (
-          <ChartPreview
-            chartKey="radialChartPM"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataPM.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataPM}
-              radialChartType={'PM'}
-              metricKey="totals"
-              valueDivisor={60}
-              unit="min"
-              hideTooltip={true}
-            />
-          </ChartPreview>
-        )}
-        {visibleCharts.radialChartPTM && selectedFilters.M_p && (
-          <ChartPreview
-            chartKey="radialChartPTM"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataPM.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataPM}
-              metricKey="totalP"
-              unit="oz"
-              radialChartType={'PTM'}
-              hideTooltip={true}
-            />
-          </ChartPreview>)}
-        {visibleCharts.radialChartBH && selectedFilters.H_b && (
-          <ChartPreview
-            chartKey="radialChartBH"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataBH.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataBH}
-              radialChartType={'BH'}
-              metricKey="totals"
-              valueDivisor={60} // Optional: converts seconds (e.g. 900) to minutes (15)
-              unit="min"
-              hideTooltip={true}
-            />
-          </ChartPreview>
-        )}
-
-        {visibleCharts.radialChartPH && selectedFilters.H_p && (
-          <ChartPreview
-            chartKey="radialChartPH"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataPH.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataPH}
-              metricKey="totals"
-              radialChartType={'PH'}
-              valueDivisor={60}
-              unit="min"
-              hideTooltip={true}
-            />
-          </ChartPreview>
-        )}
-        {visibleCharts.radialChartPTH && selectedFilters.H_p && (
-          <ChartPreview
-            chartKey="radialChartPTH"
-            onOpenChart={handleOpenChart}
-            isEmpty={activeDataPH.length === 0}
-          >
-            <RadialChart
-              width={375}
-              height={300}
-              data={activeDataPH}
-              radialChartType={'PTH'}
-              metricKey="totalP"
-              unit="oz"
-              hideTooltip={true}
-            />
-          </ChartPreview>)}
+          visibleCharts={visibleCharts}
+          selectedFilters={selectedFilters}
+          dateRange={dateRange}
+          timeRange={timeRange}
+          dataBM={activeDataBM}
+          dataPM={activeDataPM}
+          dataBH={activeDataBH}
+          dataPH={activeDataPH}
+          aggDataBM={aggregatedDatasets.dataBM}
+          aggDataPM={aggregatedDatasets.dataPM}
+          aggDataBH={aggregatedDatasets.dataBH}
+          aggDataPH={aggregatedDatasets.dataPH}
+        />
       </main>
 
       {/* Expanded Chart Modal */}
