@@ -14,6 +14,7 @@ import {
   CHART_OPTIONS,
   type ChartType
 } from './data/constants';
+import { type DashboardTab } from './data/constants';
 import { ChartModal } from './modal/chartModal'
 import './App.css';
 import DatasetFilters, {
@@ -26,9 +27,15 @@ import { ChartPreview } from './chartPreview/chartPreview'
 import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
 import { ChartVisibilityFilter } from './filters/chartVisibilityFilter'
+import { Tabs } from './tabs/tabs';
+import { AllEventsTab } from './tabs/AllEventsTab'
+import { AllTotalsTab } from './tabs/AllTotalsTab';
+import { PointInTimeTab } from './tabs/PointInTimeTab';
+
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
+  const [activeTab, setActiveTab] = useState<DashboardTab>('allEvents')
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -359,29 +366,46 @@ function App() {
       </header>
 
       {/* Main Content Area: Interactive Chart Grid */}
+      <Tabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        panelId="dashboard-charts-panel"
+      />
       <main
         aria-label="Data Visualizations"
         style={{
           display: 'flex',
           flexDirection: 'row',
           flexWrap: 'wrap',
+          borderTop: '1px solid rgb(100, 116, 139)',
+          margin: '0px 20px 0px 28px',
+          paddingTop: '50px'
         }}
       >
-        <ChartPreview
-          onOpenChart={handleOpenChart}
-          visibleCharts={visibleCharts}
-          selectedFilters={selectedFilters}
-          dateRange={dateRange}
-          timeRange={timeRange}
-          dataBM={activeDataBM}
-          dataPM={activeDataPM}
-          dataBH={activeDataBH}
-          dataPH={activeDataPH}
-          aggDataBM={aggregatedDatasets.dataBM}
-          aggDataPM={aggregatedDatasets.dataPM}
-          aggDataBH={aggregatedDatasets.dataBH}
-          aggDataPH={aggregatedDatasets.dataPH}
-        />
+        {/* // use modals ONLY for the all chart page */}
+        {activeTab === 'allEvents' &&
+          <AllEventsTab />
+        }
+        {activeTab === 'allTotals' &&
+          <AllTotalsTab />}
+         {activeTab === 'pointInTime' &&
+          <PointInTimeTab />}
+        {activeTab === 'allCharts' &&
+          <ChartPreview
+            onOpenChart={handleOpenChart}
+            visibleCharts={visibleCharts}
+            selectedFilters={selectedFilters}
+            dateRange={dateRange}
+            timeRange={timeRange}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
+            aggDataBM={aggregatedDatasets.dataBM}
+            aggDataPM={aggregatedDatasets.dataPM}
+            aggDataBH={aggregatedDatasets.dataBH}
+            aggDataPH={aggregatedDatasets.dataPH}
+          />}
       </main>
 
       {/* Expanded Chart Modal */}

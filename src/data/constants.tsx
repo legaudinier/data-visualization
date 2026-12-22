@@ -77,3 +77,36 @@ export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
     { id: 'pm', filterKey: 'M_p', label: 'Pump', ariaPrefix: 'P M', color: pColor },
     { id: 'ph', filterKey: 'H_p', label: 'Pump', ariaPrefix: 'P H', color: pColorH },
 ];
+
+
+export type DashboardTab = 'allCharts' | 'allEvents' | 'allTotals' | 'pointInTime';
+
+export interface TabOption {
+    id: DashboardTab;
+    label: string;
+}
+
+export const DashboardTabs: TabOption[] = [
+    { id: 'allEvents', label: 'All Events' },
+    { id: 'allTotals', label: 'All Totals' },
+    { id: 'pointInTime', label: 'Point in Time' },
+    { id: 'allCharts', label: 'All Charts' }
+];
+
+
+export const chartTabMap: Record<ChartType, Exclude<DashboardTab, 'allCharts'>[]> = {
+    scatterplot: ['allEvents'],
+    lineChart: ['allTotals'],
+    swimlane: ['allEvents'],
+    bubble: ['allTotals'],
+    bHeatmapM: ['pointInTime'],
+    pHeatmapM: ['pointInTime'],
+    bHeatmapH: ['pointInTime'],
+    pHeatmapH: ['pointInTime'],
+    radialChartBM: ['pointInTime'],
+    radialChartPM: ['pointInTime'],
+    radialChartPTM: ['pointInTime'],
+    radialChartBH: ['pointInTime'],
+    radialChartPH: ['pointInTime'],
+    radialChartPTH: ['pointInTime'],
+};
