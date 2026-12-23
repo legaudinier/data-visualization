@@ -28,9 +28,9 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            width={760}
-            height={420}
-            circleSize={3}
+            width={1500}
+            height={900}
+            circleSize={5}
             hideToolTip={false}
         />
     ),
@@ -40,8 +40,8 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            width={760}
-            height={360}
+            width={1500}
+            height={600}
             scrollable={true}
         />
     ),

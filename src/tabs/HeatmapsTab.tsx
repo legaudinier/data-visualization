@@ -160,7 +160,7 @@ export const HeatmapsTab = ({
                                     ) : (
                                         <Heatmap
                                             width={680}
-                                            height={360}
+                                            height={460}
                                             hideTooltip={false}
                                             heatmapVersion={HEATMAP_VERSION_MAP[chartKey]}
                                             dateRange={dateRange}
