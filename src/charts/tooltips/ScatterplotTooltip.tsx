@@ -7,7 +7,8 @@ export type InteractionData = {
     name: string;
     totals: number,
     date: number,
-    time: any
+    time: any,
+    dataset: string
 };
 
 type TooltipProps = {
@@ -28,19 +29,24 @@ export const ScatterplotTooltip = ({ interactionData }: TooltipProps) => {
         return null;
     }
     return (
+
         <div
             className={styles.tooltip}
             style={{
                 left: interactionData.xPos,
-                top: interactionData.yPos,
+                top: interactionData.yPos >= 780 ? interactionData.yPos - 45 : interactionData.yPos,
             }}
         >
             <div>
+                Dataset: {interactionData.dataset}
+                <br />
                 Event: {interactionData?.name === 'B' ? 'Feed' : 'Pump'}
                 <br />
                 Time: {convertTime(interactionData.time)}
                 <br />
                 Duration: {`${Math.round(interactionData?.totals / 60)} minutes`}
+                <br />
+                Day: {interactionData.date}
             </div>
         </div>
     );

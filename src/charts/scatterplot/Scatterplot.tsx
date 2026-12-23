@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip';
 import type { InteractionData } from '../tooltips/ScatterplotTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
-import { EmptyChart } from '../emptyChart'
+import { EmptyChart } from '../emptyChart';
 
 const MARGIN = { top: 60, right: 60, bottom: 20, left: 60 };
 
@@ -32,12 +32,12 @@ export const Scatterplot = ({
 }: ScatterplotProps) => {
     const [hovered, setHovered] = useState<InteractionData | null>(null);
 
-    // Explicitly bind each dataset to its fixed color before merging
+    // Explicitly bind each dataset to its fixed color and label before merging
     const activeData = [
-        ...dataBM.map((d) => ({ ...d, circleColor: bColor })),
-        ...dataPM.map((d) => ({ ...d, circleColor: pColor })),
-        ...dataBH.map((d) => ({ ...d, circleColor: bColorH })),
-        ...dataPH.map((d) => ({ ...d, circleColor: pColorH })),
+        ...dataBM.map((d) => ({ ...d, circleColor: bColor, datasetLabel: d.dataSet })),
+        ...dataPM.map((d) => ({ ...d, circleColor: pColor, datasetLabel: d.dataSet })),
+        ...dataBH.map((d) => ({ ...d, circleColor: bColorH, datasetLabel: d.dataSet})),
+        ...dataPH.map((d) => ({ ...d, circleColor: pColorH, datasetLabel: d.dataSet})),
     ];
 
     if (activeData.length === 0) {
@@ -64,7 +64,7 @@ export const Scatterplot = ({
 
         return (
             <circle
-                key={`${d.dataSet}-${d.event}-${d.date}-${d.time}-${i}`}
+                key={`${d.datasetLabel}-${d.event}-${d.date}-${d.time}-${i}`}
                 r={circleSize}
                 cx={cx}
                 cy={cy}
@@ -78,7 +78,8 @@ export const Scatterplot = ({
                         name: d.event,
                         totals: d.totals,
                         date: d.date,
-                        time: d.time
+                        time: d.time,
+                        dataset: d.datasetLabel,
                     })
                 }
                 onMouseLeave={() => setHovered(null)}
