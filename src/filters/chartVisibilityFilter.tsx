@@ -12,11 +12,30 @@ interface ChartVisibilityFilterProps {
 
 type ChartOption = (typeof CHART_OPTIONS)[number];
 
+type GroupKey = 'events' | 'totals' | 'heatmap' | 'pointInTime';
+
 interface ChartGroup {
     id: string;
     title: string;
     items: ChartOption[];
 }
+
+const CHART_GROUP_MAP: Record<ChartType, GroupKey> = {
+    scatterplot: 'events',
+    swimlane: 'events',
+    lineChart: 'totals',
+    bubble: 'totals',
+    bHeatmapM: 'heatmap',
+    pHeatmapM: 'heatmap',
+    bHeatmapH: 'heatmap',
+    pHeatmapH: 'heatmap',
+    radialChartBM: 'pointInTime',
+    radialChartPM: 'pointInTime',
+    radialChartPTM: 'pointInTime',
+    radialChartBH: 'pointInTime',
+    radialChartPH: 'pointInTime',
+    radialChartPTH: 'pointInTime',
+};
 
 export function ChartVisibilityFilter({
     visibleCharts,
@@ -49,20 +68,17 @@ export function ChartVisibilityFilter({
     }, [isOpen]);
 
     const groupedOptions = useMemo<ChartGroup[]>(() => {
-        const groups: Record<string, ChartGroup> = {
-            general: { id: 'general', title: 'General', items: [] },
+        const groups: Record<GroupKey, ChartGroup> = {
+            events: { id: 'events', title: 'Events', items: [] },
+            totals: { id: 'totals', title: 'Totals', items: [] },
             heatmap: { id: 'heatmap', title: 'Heatmaps', items: [] },
-            radial: { id: 'radial', title: 'Radial Charts', items: [] },
+            pointInTime: { id: 'pointInTime', title: 'Point in Time', items: [] },
         };
 
         CHART_OPTIONS.forEach((option) => {
-            const keyLower = option.key.toLowerCase();
-            if (keyLower.includes('heatmap')) {
-                groups.heatmap.items.push(option);
-            } else if (keyLower.startsWith('radial')) {
-                groups.radial.items.push(option);
-            } else {
-                groups.general.items.push(option);
+            const groupKey = CHART_GROUP_MAP[option.key];
+            if (groupKey) {
+                groups[groupKey].items.push(option);
             }
         });
 
@@ -212,7 +228,6 @@ export function ChartVisibilityFilter({
                                         letterSpacing: '0.05em',
                                         color: allColor,
                                         padding: '0 4px 4px',
-
                                     }}
                                 >
                                     {group.title}
