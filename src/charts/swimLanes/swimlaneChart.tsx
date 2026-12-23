@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
-import {formatHourAmPm} from '../../data/utilities'
+import { formatHourAmPm } from '../../data/utilities';
 
 export interface SwimlaneItem {
   day: string | number;
@@ -62,7 +62,6 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
   dayWidth = 40,
   scrollable = true,
 }) => {
-
   const data = useMemo(() => {
     const combined = [
       ...dataBM.map((d) => toSwimlaneItem(d, 'M_Feed')),
@@ -81,7 +80,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     [data]
   );
 
-  // Limit X-axis labels to at most 10 evenly spaced ticks when scrollable is false
+  // Limit X-axis labels to evenly spaced ticks when scrollable is false
   const visibleTickDays = useMemo(() => {
     if (scrollable) {
       return new Set(days);
@@ -106,13 +105,13 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     [dayScale]
   );
 
-  // Y-axis: 24 hours (0 to 1440 minutes)
+  // Y-axis: 24 hours (0 at bottom to 1440 at top)
   const yScale = useMemo(
-    () => d3.scaleLinear().domain([0, 1440]).range([0, innerHeight]),
+    () => d3.scaleLinear().domain([0, 1440]).range([innerHeight, 0]),
     [innerHeight]
   );
 
-  const hourTicks = Array.of(0, 360, 720, 1080, 1440);
+  const hourTicks =  Array.of(0, 360, 720, 1080, 1440);
 
   return (
     <div style={{ display: 'flex', width, height }}>
@@ -145,7 +144,6 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
       >
         <svg width={innerWidth + MARGIN.right} height={height}>
           <g transform={`translate(0, ${MARGIN.top})`}>
-
             {/* Day columns & labels */}
             {days.map((day) => {
               const x = dayScale(day) ?? 0;
@@ -178,8 +176,10 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               const laneX = laneScale(d.lane);
               if (dayX === undefined || laneX === undefined) return null;
 
-              const y = yScale(d.startMinute);
-              const barHeight = Math.max(3, yScale(d.startMinute + d.duration) - y);
+              const yBottom = yScale(d.startMinute);
+              const yTop = yScale(d.startMinute + d.duration);
+              const barHeight = Math.max(3, yBottom - yTop);
+              const y = yBottom - barHeight;
 
               return (
                 <rect

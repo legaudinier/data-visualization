@@ -378,7 +378,7 @@ function App() {
           flexDirection: 'row',
           flexWrap: 'wrap',
           borderTop: '1px solid rgb(100, 116, 139)',
-          margin: '0px 20px 0px 28px',
+          margin: '0px 20px 50px 28px',
           paddingTop: '50px'
         }}
       >
