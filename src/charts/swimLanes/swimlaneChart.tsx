@@ -92,7 +92,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
   const innerWidth = scrollable
     ? Math.max(availableWidth, days.length * dayWidth)
     : availableWidth;
-  const innerHeight = height - MARGIN.top - MARGIN.bottom;
+  const innerHeight = scrollable ? height - MARGIN.top - 50 : height - MARGIN.top - MARGIN.bottom;
 
   // X-axis: Days (outer) and sub-lanes (inner)
   const dayScale = useMemo(
