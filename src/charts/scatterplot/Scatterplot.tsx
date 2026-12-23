@@ -2,7 +2,7 @@ import * as d3 from "d3";
 import { AxisLeft } from "./AxisLeft";
 import { AxisBottom } from "./AxisBottom";
 import { useState } from "react";
-import { ScatterplotTooltip } from '../tooltips/ScatterplotTooltip';
+import { ChartTooltip } from '../tooltips/chartTooltip';
 import type { InteractionData } from '../tooltips/ScatterplotTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart';
@@ -36,8 +36,8 @@ export const Scatterplot = ({
     const activeData = [
         ...dataBM.map((d) => ({ ...d, circleColor: bColor, datasetLabel: d.dataSet })),
         ...dataPM.map((d) => ({ ...d, circleColor: pColor, datasetLabel: d.dataSet })),
-        ...dataBH.map((d) => ({ ...d, circleColor: bColorH, datasetLabel: d.dataSet})),
-        ...dataPH.map((d) => ({ ...d, circleColor: pColorH, datasetLabel: d.dataSet})),
+        ...dataBH.map((d) => ({ ...d, circleColor: bColorH, datasetLabel: d.dataSet })),
+        ...dataPH.map((d) => ({ ...d, circleColor: pColorH, datasetLabel: d.dataSet })),
     ];
 
     if (activeData.length === 0) {
@@ -73,13 +73,14 @@ export const Scatterplot = ({
                 fillOpacity={0.7}
                 onMouseEnter={() =>
                     setHovered({
+                        variant: 'scatterplot',
                         xPos: cx,
                         yPos: cy,
+                        dataset: d.datasetLabel,
                         name: d.event,
+                        time: d.time,
                         totals: d.totals,
                         date: d.date,
-                        time: d.time,
-                        dataset: d.datasetLabel,
                     })
                 }
                 onMouseLeave={() => setHovered(null)}
@@ -126,7 +127,7 @@ export const Scatterplot = ({
                         marginTop: MARGIN.top,
                     }}
                 >
-                    <ScatterplotTooltip interactionData={hovered} />
+                    <ChartTooltip interactionData={hovered} />
                 </div>
             )}
         </div>

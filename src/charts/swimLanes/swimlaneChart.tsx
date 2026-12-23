@@ -1,12 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { formatHourAmPm } from '../../data/utilities';
+import { ChartTooltip, type InteractionData } from '../tooltips/ChartTooltip';
 
 export interface SwimlaneItem {
   day: string | number;
   startMinute: number; // 0 to 1440 (e.g., 6:30 AM = 390)
   duration: number;    // in minutes
+  time?: string;
   lane: 'M_Feed' | 'M_Pump' | 'H_Feed' | 'H_Pump';
 }
 
@@ -15,6 +17,7 @@ interface SwimlaneChartProps {
   height?: number;
   dayWidth?: number;
   scrollable?: boolean;
+  hideToolTip?: boolean;
   dataBM?: any[];
   dataPM?: any[];
   dataBH?: any[];
@@ -31,6 +34,12 @@ const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
 
 const LANES: SwimlaneItem['lane'][] = ['M_Feed', 'M_Pump', 'H_Feed', 'H_Pump'];
 const MARGIN = { top: 30, right: 20, bottom: 25, left: 50 };
+
+function minutesToTimeString(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60) % 24;
+  const mins = Math.round(totalMinutes % 60);
+  return `${hours}:${mins.toString().padStart(2, '0')}`;
+}
 
 // Helper to convert raw items ({ date, time, totals } or already-formatted items)
 function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null {
@@ -49,7 +58,9 @@ function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null
       ? d.duration
       : Math.max(2, Number(d.totals ?? 0) / 60);
 
-  return { day, startMinute, duration, lane };
+  const time = typeof d.time === 'string' ? d.time : minutesToTimeString(startMinute);
+
+  return { day, startMinute, duration, time, lane };
 }
 
 export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
@@ -61,7 +72,10 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
   height = 420,
   dayWidth = 40,
   scrollable = true,
+  hideToolTip = false,
 }) => {
+  const [hovered, setHovered] = useState<InteractionData | null>(null);
+
   const data = useMemo(() => {
     const combined = [
       ...dataBM.map((d) => toSwimlaneItem(d, 'M_Feed')),
@@ -111,7 +125,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     [innerHeight]
   );
 
-  const hourTicks =  Array.of(0, 360, 720, 1080, 1440);
+  const hourTicks = Array.of(0, 360, 720, 1080, 1440);
 
   return (
     <div style={{ display: 'flex', width, height }}>
@@ -137,12 +151,13 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
       {/* Chart Area (Scrollable or Fitted based on prop) */}
       <div
         style={{
+          position: 'relative',
           overflowX: scrollable ? 'auto' : 'hidden',
           overflowY: 'hidden',
           flex: 1,
         }}
       >
-        <svg width={innerWidth + MARGIN.right} height={height}>
+        <svg width={innerWidth + MARGIN.right} height={height} style={{ display: 'block' }}>
           <g transform={`translate(0, ${MARGIN.top})`}>
             {/* Day columns & labels */}
             {days.map((day) => {
@@ -181,6 +196,9 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               const barHeight = Math.max(3, yBottom - yTop);
               const y = yBottom - barHeight;
 
+              const [dataset, eventType] = d.lane.split('_');
+              const barCenterX = dayX + laneX + laneScale.bandwidth() / 2;
+
               return (
                 <rect
                   key={i}
@@ -190,13 +208,41 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
                   height={barHeight}
                   rx={2}
                   fill={LANE_COLORS[d.lane]}
-                >
-                  <title>{`Day ${d.day} - ${d.lane}: ${Math.round(d.duration)} min`}</title>
-                </rect>
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() =>
+                    setHovered({
+                      variant: 'swimlane',
+                      xPos: barCenterX,
+                      yPos: y + MARGIN.top,
+                      dataset,
+                      name: eventType,
+                      time: d.time,
+                      duration: d.duration,
+                      day: d.day,
+                    })
+                  }
+                  onMouseLeave={() => setHovered(null)}
+                />
               );
             })}
           </g>
         </svg>
+
+        {/* Shared Tooltip Overlay */}
+        {!hideToolTip && (
+          <div
+            style={{
+              width: innerWidth,
+              height: innerHeight,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <ChartTooltip interactionData={hovered} />
+          </div>
+        )}
       </div>
     </div>
   );
