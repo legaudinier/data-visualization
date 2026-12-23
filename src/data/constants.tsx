@@ -79,7 +79,7 @@ export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
 ];
 
 
-export type DashboardTab = 'allCharts' | 'allEvents' | 'allTotals' | 'pointInTime';
+export type DashboardTab = 'allCharts' | 'allEvents' | 'allTotals' | 'pointInTime' | 'heatmaps';
 
 export interface TabOption {
     id: DashboardTab;
@@ -90,6 +90,7 @@ export const DashboardTabs: TabOption[] = [
     { id: 'allEvents', label: 'All Events' },
     { id: 'allTotals', label: 'All Totals' },
     { id: 'pointInTime', label: 'Point in Time' },
+    { id: 'heatmaps', label: 'Heatmaps' },
     { id: 'allCharts', label: 'All Charts' }
 ];
 
@@ -99,10 +100,10 @@ export const chartTabMap: Record<ChartType, Exclude<DashboardTab, 'allCharts'>[]
     lineChart: ['allTotals'],
     swimlane: ['allEvents'],
     bubble: ['allTotals'],
-    bHeatmapM: ['pointInTime'],
-    pHeatmapM: ['pointInTime'],
-    bHeatmapH: ['pointInTime'],
-    pHeatmapH: ['pointInTime'],
+    bHeatmapM: ['heatmaps'],
+    pHeatmapM: ['heatmaps'],
+    bHeatmapH: ['heatmaps'],
+    pHeatmapH: ['heatmaps'],
     radialChartBM: ['pointInTime'],
     radialChartPM: ['pointInTime'],
     radialChartPTM: ['pointInTime'],

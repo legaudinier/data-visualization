@@ -1,3 +1,4 @@
+// AllChartsTab.tsx
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
@@ -87,13 +88,13 @@ const PREVIEW_CHART_RENDERERS: Record<ChartType, (ctx: RenderContext) => ReactNo
     ),
 };
 
-export type ChartPreviewProps = RenderContext & {
+export type AllChartsTabProps = RenderContext & {
     onOpenChart: (chartKey: ChartType, e: MouseEvent<HTMLButtonElement>) => void;
     visibleCharts: Record<ChartType, boolean>;
     selectedFilters: DatasetFilterState;
 };
 
-export const ChartPreview = ({
+export const AllChartsTab = ({
     onOpenChart,
     visibleCharts,
     selectedFilters,
@@ -107,7 +108,7 @@ export const ChartPreview = ({
     aggDataPM,
     aggDataBH,
     aggDataPH,
-}: ChartPreviewProps) => {
+}: AllChartsTabProps) => {
     const [hoveredChart, setHoveredChart] = useState<ChartType | null>(null);
 
     const datasets: ChartDatasetGroup = { dataBM, dataPM, dataBH, dataPH };

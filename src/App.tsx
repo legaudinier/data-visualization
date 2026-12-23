@@ -23,7 +23,6 @@ import DatasetFilters, {
 } from './filters/dataSetFilters';
 import { DataRangeFilter } from './filters/dataRangeFilter';
 import { TimeRangeFilter } from './filters/timeRangeFilters'
-import { ChartPreview } from './chartPreview/chartPreview'
 import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
 import { ChartVisibilityFilter } from './filters/chartVisibilityFilter'
@@ -31,7 +30,8 @@ import { Tabs } from './tabs/tabs';
 import { AllEventsTab } from './tabs/AllEventsTab'
 import { AllTotalsTab } from './tabs/AllTotalsTab';
 import { PointInTimeTab } from './tabs/PointInTimeTab';
-
+import { AllChartsTab } from "./tabs/AllChartsTab";
+import { HeatmapsTab } from "./tabs/HeatmapsTab"
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
@@ -384,14 +384,44 @@ function App() {
       >
         {/* // use modals ONLY for the all chart page */}
         {activeTab === 'allEvents' &&
-          <AllEventsTab />
+          <AllEventsTab
+            visibleCharts={visibleCharts}
+            selectedFilters={selectedFilters}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
+          />
         }
         {activeTab === 'allTotals' &&
-          <AllTotalsTab />}
-         {activeTab === 'pointInTime' &&
-          <PointInTimeTab />}
+          <AllTotalsTab
+            visibleCharts={visibleCharts}
+            selectedFilters={selectedFilters}
+            aggDataBM={aggregatedDatasets.dataBM}
+            aggDataPM={aggregatedDatasets.dataPM}
+            aggDataBH={aggregatedDatasets.dataBH}
+            aggDataPH={aggregatedDatasets.dataPH} />}
+        {activeTab === 'pointInTime' &&
+          <PointInTimeTab
+            visibleCharts={visibleCharts}
+            selectedFilters={selectedFilters}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH} />}
+        {activeTab === 'heatmaps' &&
+          <HeatmapsTab
+            visibleCharts={visibleCharts}
+            selectedFilters={selectedFilters}
+            dateRange={dateRange}
+            timeRange={timeRange}
+            dataBM={activeDataBM}
+            dataPM={activeDataPM}
+            dataBH={activeDataBH}
+            dataPH={activeDataPH}
+          />}
         {activeTab === 'allCharts' &&
-          <ChartPreview
+          <AllChartsTab
             onOpenChart={handleOpenChart}
             visibleCharts={visibleCharts}
             selectedFilters={selectedFilters}
