@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
-import { formatHourAmPm } from '../../data/utilities';
-import { ChartTooltip, type InteractionData } from '../tooltips/ChartTooltip';
+import { formatHourAmPm, formatMinutesToTime } from '../../data/timeUtilities';
+import { ChartTooltip, type InteractionData } from '../tooltips/chartTooltip';
 
 export interface SwimlaneItem {
   day: string | number;
@@ -35,12 +35,6 @@ const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
 const LANES: SwimlaneItem['lane'][] = ['M_Feed', 'M_Pump', 'H_Feed', 'H_Pump'];
 const MARGIN = { top: 30, right: 20, bottom: 25, left: 50 };
 
-function minutesToTimeString(totalMinutes: number): string {
-  const hours = Math.floor(totalMinutes / 60) % 24;
-  const mins = Math.round(totalMinutes % 60);
-  return `${hours}:${mins.toString().padStart(2, '0')}`;
-}
-
 // Helper to convert raw items ({ date, time, totals } or already-formatted items)
 function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null {
   const day = d.day ?? d.date;
@@ -58,7 +52,7 @@ function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null
       ? d.duration
       : Math.max(2, Number(d.totals ?? 0) / 60);
 
-  const time = typeof d.time === 'string' ? d.time : minutesToTimeString(startMinute);
+  const time = typeof d.time === 'string' ? d.time : formatMinutesToTime(startMinute);
 
   return { day, startMinute, duration, time, lane };
 }
@@ -214,6 +208,8 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
                       variant: 'swimlane',
                       xPos: barCenterX,
                       yPos: y + MARGIN.top,
+                      chartWidth: innerWidth,
+                      chartHeight: innerHeight,
                       dataset,
                       name: eventType,
                       time: d.time,

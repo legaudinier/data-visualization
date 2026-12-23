@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import type { RadialChartType } from '../../data/constants'
 import { getRadialColor } from '../../data/dataTools'
 import { EmptyChart } from "../emptyChart";
-import {formatHourAmPm} from '../../data/utilities'
+import {formatHourAmPm} from '../../data/timeUtilities'
 
 export interface HourlyDataPoint {
     date: number | string;

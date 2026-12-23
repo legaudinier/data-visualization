@@ -3,7 +3,7 @@ import { AxisLeft } from "./AxisLeft";
 import { AxisBottom } from "./AxisBottom";
 import { useState } from "react";
 import { ChartTooltip } from '../tooltips/chartTooltip';
-import type { InteractionData } from '../tooltips/ScatterplotTooltip';
+import type { InteractionData } from '../tooltips/chartTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart';
 
@@ -73,7 +73,6 @@ export const Scatterplot = ({
                 fillOpacity={0.7}
                 onMouseEnter={() =>
                     setHovered({
-                        variant: 'scatterplot',
                         xPos: cx,
                         yPos: cy,
                         dataset: d.datasetLabel,
@@ -81,6 +80,8 @@ export const Scatterplot = ({
                         time: d.time,
                         totals: d.totals,
                         date: d.date,
+                        chartWidth: width,
+                        chartHeight: height
                     })
                 }
                 onMouseLeave={() => setHovered(null)}

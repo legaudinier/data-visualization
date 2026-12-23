@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
-import type { InteractionData } from "../tooltips/ScatterplotTooltip";
-import { LineChartTooltip } from "../tooltips/LineChartTooltip";
+import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
 import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
-import { EmptyChart } from "../emptyChart"
+import { EmptyChart } from "../emptyChart";
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
 
@@ -94,19 +93,25 @@ export const LineChart = ({
         return data.map((item: any, idx: number) => {
             if (item.totals === undefined) return null;
 
+            const cx = xScale(Number(item.date));
+            const cy = yScale(Number(item.totals) / 60);
+
             return (
                 <circle
                     key={`${prefix}-${item.date}-${idx}`}
-                    cx={xScale(Number(item.date))}
-                    cy={yScale(Number(item.totals) / 60)}
+                    cx={cx}
+                    cy={cy}
                     r={circleSize}
                     fill={fillColor}
                     stroke={fillColor}
                     opacity={0.8}
-                    onMouseEnter={(e) =>
+                    onMouseEnter={() =>
                         setHovered({
-                            xPos: e.currentTarget.getBoundingClientRect().x,
-                            yPos: e.currentTarget.getBoundingClientRect().y,
+                            variant: "line",
+                            xPos: cx,
+                            yPos: cy,
+                            chartWidth: boundsWidth,
+                            chartHeight: boundsHeight,
                             name: item.event,
                             totals: Number(item.totals) / 60,
                             date: item.date,
@@ -184,7 +189,7 @@ export const LineChart = ({
                         marginTop: MARGIN.top,
                     }}
                 >
-                    <LineChartTooltip interactionData={hovered} />
+                    <ChartTooltip interactionData={hovered} />
                 </div>
             )}
         </div>

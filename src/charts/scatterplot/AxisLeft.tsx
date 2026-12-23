@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ScaleLinear } from 'd3-scale';
-import {formatHourAmPm} from '../../data/utilities'
+import {formatHourAmPm} from '../../data/timeUtilities'
 
 type AxisLeftProps = {
   yScale: ScaleLinear<number, number>;

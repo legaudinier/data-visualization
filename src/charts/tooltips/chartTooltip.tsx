@@ -7,6 +7,7 @@ export interface InteractionData {
   xPos: number;
   yPos: number;
   variant?: TooltipVariant;
+
   // Event-based fields (Scatterplot, Swimlane, LineChart)
   name?: string;
   totals?: number;
@@ -19,6 +20,8 @@ export interface InteractionData {
   x?: string;
   y?: string;
   value?: number;
+  chartWidth: number
+  chartHeight: number
 }
 
 type TooltipProps = {
@@ -59,6 +62,8 @@ export const ChartTooltip: React.FC<TooltipProps> = ({ interactionData }) => {
     time,
     dataset,
     value,
+    chartHeight,
+    chartWidth
   } = interactionData;
 
   // Infer variant if not explicitly passed
@@ -71,12 +76,9 @@ export const ChartTooltip: React.FC<TooltipProps> = ({ interactionData }) => {
       : 'line');
 
   // Preserve exact positioning offsets per chart
-  const computedTop =
-    resolvedVariant === 'heatmap'
-      ? yPos + 275
-      : resolvedVariant === 'scatterplot' && yPos >= 780
-      ? yPos - 45
-      : yPos;
+
+  const computedTop = yPos >= chartHeight - 150 ? chartHeight - 150 : yPos
+  const computedWidth = xPos >= chartWidth - 300 ? chartWidth - 300 : xPos
 
   const displayDay = day ?? date;
   const durationMinutes =
@@ -90,7 +92,7 @@ export const ChartTooltip: React.FC<TooltipProps> = ({ interactionData }) => {
     <div
       className={styles.tooltip}
       style={{
-        left: xPos,
+        left: computedWidth,
         top: computedTop,
       }}
     >
