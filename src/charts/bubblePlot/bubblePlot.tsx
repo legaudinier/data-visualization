@@ -8,6 +8,7 @@ import {
 } from "../../data/constants";
 import { EmptyChart } from "../emptyChart";
 import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
+import "./bubblePlot.css";
 
 const MARGIN = { top: 30, right: 20, bottom: 50, left: 70 };
 
@@ -106,6 +107,7 @@ export const BubblePlot = ({
             return (
                 <circle
                     key={i}
+                    className={!hideData ? "bubbleCircle" : undefined}
                     r={sizeScale(d.totals / 60)}
                     cx={cx}
                     cy={cy}
@@ -114,7 +116,6 @@ export const BubblePlot = ({
                     fill={color}
                     fillOpacity={0.4}
                     strokeWidth={1}
-                    style={{ cursor: hideData ? "default" : "pointer" }}
                     onMouseEnter={() =>
                         setHovered({
                             xPos: cx,

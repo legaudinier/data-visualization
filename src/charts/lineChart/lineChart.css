@@ -1,0 +1,10 @@
+.lineCircle {
+  cursor: pointer;
+  transition: stroke-width 120ms ease, fill 120ms ease, opacity 120ms ease;
+}
+
+.lineCircle:hover {
+  fill: #ffffff;
+  opacity: 1;
+  stroke-width: 3px;
+}

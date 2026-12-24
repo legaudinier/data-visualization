@@ -3,6 +3,7 @@ import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { formatHourAmPm, formatMinutesToTime } from '../../data/timeUtilities';
 import { ChartTooltip, type InteractionData } from '../tooltips/chartTooltip';
+import './swimlane.css'
 
 export interface SwimlaneItem {
   day: string | number;
@@ -196,13 +197,14 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               return (
                 <rect
                   key={i}
+                  className="swimlaneBar"
                   x={dayX + laneX}
                   y={y}
                   width={Math.max(1, laneScale.bandwidth())}
                   height={barHeight}
                   rx={2}
                   fill={LANE_COLORS[d.lane]}
-                  style={{ cursor: 'pointer' }}
+                  stroke={LANE_COLORS[d.lane]}
                   onMouseEnter={() =>
                     setHovered({
                       variant: 'swimlane',

@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
 import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
 import { EmptyChart } from "../emptyChart";
+import "./lineChart.css";
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
 
@@ -99,6 +100,7 @@ export const LineChart = ({
             return (
                 <circle
                     key={`${prefix}-${item.date}-${idx}`}
+                    className="lineCircle"
                     cx={cx}
                     cy={cy}
                     r={circleSize}

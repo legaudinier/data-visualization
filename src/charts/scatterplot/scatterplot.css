@@ -1,0 +1,10 @@
+.scatterCircle {
+  cursor: pointer;
+  transition: stroke-width 120ms ease, fill 120ms ease, fill-opacity 120ms ease;
+}
+
+.scatterCircle:hover {
+  fill: #ffffff;
+  fill-opacity: 1;
+  stroke-width: 3px;
+}

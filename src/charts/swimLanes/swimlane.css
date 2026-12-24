@@ -1,0 +1,9 @@
+.swimlaneBar {
+  cursor: pointer;
+  transition: stroke-width 120ms ease, fill 120ms ease;
+}
+
+.swimlaneBar:hover {
+  fill: #ffffff;
+  stroke-width: 2.5px;
+}

@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import type { RadialChartType } from '../../data/constants'
 import { getRadialColor } from '../../data/dataTools'
 import { EmptyChart } from "../emptyChart";
-import {formatHourAmPm} from '../../data/timeUtilities'
+import { formatHourAmPm } from '../../data/timeUtilities'
 
 export interface HourlyDataPoint {
     date: number | string;
@@ -313,7 +313,6 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                             strokeWidth={1}
                         />
 
-                        {/* Proportional Pie Slices for Every Entry */}
                         {radialConfig.slices.map((slice) => {
                             const isHovered = activeSlice?.id === slice.id;
                             const isSameDay = activeSlice?.dayNum === slice.dayNum;
@@ -322,13 +321,14 @@ export const RadialChart: React.FC<RadialChartProps> = ({
                                 <path
                                     key={slice.id}
                                     d={slice.path}
-                                    fill={slice.color}
+                                    fill={isHovered ? '#ffffff' : slice.color}
                                     fillOpacity={isHovered ? 1 : isSameDay ? 0.95 : baseFillOpacity}
-                                    stroke={isHovered ? '#0f172a' : 'none'}
-                                    strokeWidth={isHovered ? 1.25 : 0}
+                                    stroke={isHovered ? slice.color : 'none'}
+                                    strokeWidth={isHovered ? 2.5 : 0}
                                     style={{
                                         cursor: hideTooltip ? 'default' : 'pointer',
                                         pointerEvents: hideTooltip ? 'none' : 'auto',
+                                        transition: 'fill 120ms ease, stroke-width 120ms ease',
                                     }}
                                     onMouseEnter={
                                         hideTooltip ? undefined : () => setHoveredSlice(slice)

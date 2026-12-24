@@ -6,6 +6,7 @@ import { ChartTooltip } from '../tooltips/chartTooltip';
 import type { InteractionData } from '../tooltips/chartTooltip';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { EmptyChart } from '../emptyChart';
+import './scatterplot.css';
 
 const MARGIN = { top: 60, right: 60, bottom: 20, left: 60 };
 
@@ -65,6 +66,7 @@ export const Scatterplot = ({
         return (
             <circle
                 key={`${d.datasetLabel}-${d.event}-${d.date}-${d.time}-${i}`}
+                className={"scatterCircle"}
                 r={circleSize}
                 cx={cx}
                 cy={cy}

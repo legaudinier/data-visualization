@@ -79,7 +79,17 @@ export const Heatmap = ({
             .domain([domainMin, domainMax]);
     }, [colorChoice, min, max]);
 
-    const allShapes = data.map((d, i) => {
+    // Render non-hovered cells first and hovered cell last so its bold outline isn't overlapped
+    const sortedData = useMemo(() => {
+        if (!hoveredCell) return data;
+        return [...data].sort((a, b) => {
+            const aHovered = String(a.x) === hoveredCell.x && String(a.y) === hoveredCell.y;
+            const bHovered = String(b.x) === hoveredCell.x && String(b.y) === hoveredCell.y;
+            return Number(aHovered) - Number(bHovered);
+        });
+    }, [data, hoveredCell]);
+
+    const allShapes = sortedData.map((d) => {
         const xKey = String(d.x);
         const yKey = String(d.y);
         const x = xScale(xKey);
@@ -89,31 +99,42 @@ export const Heatmap = ({
             return null;
         }
 
+        const isHovered =
+            !hideTooltip && hoveredCell?.x === xKey && hoveredCell?.y === yKey;
+
         return (
             <rect
-                key={`${i}-${heatmapVersion}`}
+                key={`${xKey}-${yKey}-${heatmapVersion}`}
                 x={x}
                 y={y}
                 width={xScale.bandwidth()}
                 height={yScale.bandwidth()}
-                opacity={0.99}
-                fill={colorScale(d.value)}
+                opacity={isHovered ? 1 : 0.99}
+                fill={isHovered ? "#ffffff" : colorScale(d.value)}
                 rx={0}
-                stroke="white"
-                onMouseEnter={() => {
-                    setHoveredCell({
-                        variant: "heatmap",
-                        x: xKey,
-                        y: yKey,
-                        xPos: x + xScale.bandwidth() + margin.left,
-                        yPos: y + yScale.bandwidth() / 2 + margin.top,
-                        chartWidth: width,
-                        chartHeight: height,
-                        value: Math.round(d.value * 100) / 100,
-                    });
+                stroke={isHovered ? colorChoice : "white"}
+                strokeWidth={isHovered ? 2.5 : 1}
+                style={{
+                    cursor: hideTooltip ? "default" : "pointer",
+                    transition: "fill 120ms ease, stroke-width 120ms ease",
                 }}
-                onMouseLeave={() => setHoveredCell(null)}
-                cursor="pointer"
+                onMouseEnter={
+                    hideTooltip
+                        ? undefined
+                        : () => {
+                              setHoveredCell({
+                                  variant: "heatmap",
+                                  x: xKey,
+                                  y: yKey,
+                                  xPos: x + xScale.bandwidth() + margin.left,
+                                  yPos: y + yScale.bandwidth() / 2 + margin.top,
+                                  chartWidth: width,
+                                  chartHeight: height,
+                                  value: Math.round(d.value * 100) / 100,
+                              });
+                          }
+                }
+                onMouseLeave={hideTooltip ? undefined : () => setHoveredCell(null)}
             />
         );
     });
