@@ -4,7 +4,7 @@ import { AxisBottom } from "./AxisBottom";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChartTooltip } from '../tooltips/chartTooltip';
 import type { InteractionData } from '../tooltips/chartTooltip';
-import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
+import { bColor, pColor, bColorH, pColorH, allColor } from '../../data/constants';
 import { EmptyChart } from '../emptyChart';
 import './scatterplot.css';
 
@@ -17,6 +17,7 @@ type ScatterplotProps = {
     height: number;
     circleSize: number;
     hideToolTip: boolean;
+    enableBrush?: boolean;
     dataBM: any[];
     dataPM: any[];
     dataBH: any[];
@@ -28,6 +29,7 @@ export const Scatterplot = ({
     height,
     circleSize,
     hideToolTip,
+    enableBrush = true,
     dataBM = [],
     dataPM = [],
     dataBH = [],
@@ -38,6 +40,8 @@ export const Scatterplot = ({
     const brushRef = useRef<SVGGElement | null>(null);
     const brushBehaviorRef = useRef<d3.BrushBehavior<unknown> | null>(null);
     const clipId = useId();
+
+    const showBrush = enableBrush && !hideToolTip;
 
     // Explicitly bind each dataset to its fixed color and label before merging
     const activeData = useMemo(
@@ -50,7 +54,7 @@ export const Scatterplot = ({
         [dataBM, dataPM, dataBH, dataPH]
     );
 
-    const extraBottomSpace = hideToolTip ? 0 : BRUSH_HEIGHT + BRUSH_GAP;
+    const extraBottomSpace = showBrush ? BRUSH_HEIGHT + BRUSH_GAP : 0;
     const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
     const boundsHeight = Math.max(0, height - 100 - extraBottomSpace);
 
@@ -65,14 +69,16 @@ export const Scatterplot = ({
         [boundsHeight]
     );
 
+    const xPad = circleSize + 4;
+
     // Main X scale (zooms to brushed day range)
     const xScale: any = useMemo(
         () =>
             d3
                 .scaleLinear()
                 .domain(zoomedXDomain ?? fullXDomain)
-                .range([0, boundsWidth]),
-        [zoomedXDomain, fullXDomain, boundsWidth]
+                .range([xPad, Math.max(xPad, boundsWidth - xPad)]),
+        [zoomedXDomain, fullXDomain, boundsWidth, xPad]
     );
 
     // Overview X scale for the brush strip (always spans the full day range)
@@ -88,7 +94,7 @@ export const Scatterplot = ({
 
     // Attach horizontal D3 brush
     useEffect(() => {
-        if (!brushRef.current || hideToolTip || activeData.length === 0) return;
+        if (!brushRef.current || !showBrush || activeData.length === 0) return;
 
         const brushGroup = d3.select(brushRef.current);
         const topLeft = Array.of(0, 0) as [number, number];
@@ -120,15 +126,15 @@ export const Scatterplot = ({
         return () => {
             brushGroup.on(".brush", null);
         };
-    }, [overviewXScale, boundsWidth, hideToolTip, activeData.length]);
+    }, [overviewXScale, boundsWidth, showBrush, activeData.length]);
 
-    // Reset brush if filtered data changes
+    // Reset brush if filtered data changes or brush is disabled
     useEffect(() => {
         setZoomedXDomain(null);
         if (brushRef.current && brushBehaviorRef.current) {
             d3.select(brushRef.current).call(brushBehaviorRef.current.move, null);
         }
-    }, [dataBM, dataPM, dataBH, dataPH]);
+    }, [dataBM, dataPM, dataBH, dataPH, showBrush]);
 
     if (activeData.length === 0) {
         return <EmptyChart width={width} height={height} />;
@@ -177,7 +183,7 @@ export const Scatterplot = ({
     });
 
     // Miniature preview dots inside the brush strip
-    const overviewShapes = !hideToolTip
+    const overviewShapes = showBrush
         ? activeData.map((d, i) => {
             const [hours, minutes] = d.time.split(':').map(Number);
             return (
@@ -196,7 +202,7 @@ export const Scatterplot = ({
 
     return (
         <div style={{ position: "relative" }}>
-            {!hideToolTip && zoomedXDomain && (
+            {showBrush && zoomedXDomain && (
                 <button
                     type="button"
                     onClick={handleResetBrush}
@@ -208,9 +214,9 @@ export const Scatterplot = ({
                         padding: "3px 10px",
                         fontSize: "12px",
                         fontWeight: 600,
-                        color: "#334155",
-                        backgroundColor: "#f8fafc",
-                        border: "1px solid #cbd5e1",
+                        color: allColor,
+                        backgroundColor: "white",
+                        border: `1px solid ${allColor}`,
                         borderRadius: "6px",
                         cursor: "pointer",
                     }}
@@ -223,9 +229,9 @@ export const Scatterplot = ({
                 <defs>
                     <clipPath id={clipId}>
                         <rect
-                            x={0}
+                            x={-(circleSize + 2)}
                             y={-(circleSize + 2)}
-                            width={boundsWidth}
+                            width={boundsWidth + (circleSize + 2) * 2}
                             height={boundsHeight + (circleSize + 2) * 2}
                         />
                     </clipPath>
@@ -252,7 +258,7 @@ export const Scatterplot = ({
                     <g clipPath={`url(#${clipId})`}>{allShapes}</g>
 
                     {/* Horizontal Brush Strip underneath the X-axis */}
-                    {!hideToolTip && (
+                    {showBrush && (
                         <g transform={`translate(0, ${boundsHeight + BRUSH_GAP})`}>
                             <rect
                                 width={boundsWidth}

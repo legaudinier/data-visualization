@@ -42,7 +42,7 @@ export const ChartLegend: React.FC<ChartLegendProps> = ({
         flexWrap: 'wrap',
         alignItems: orientation === 'vertical' ? 'flex-start' : 'center',
         gap: orientation === 'vertical' ? '8px' : '16px',
-        padding: '8px 14px',
+        padding: '8px 0px 14px 8px',
         width: 'fit-content',
       }}
     >

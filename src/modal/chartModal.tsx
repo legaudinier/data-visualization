@@ -69,6 +69,8 @@ export function ChartModal({
                         height={500}
                         circleSize={10}
                         hideToolTip={false}
+                        enableBrush={false}
+
                     />
                 );
             case 'swimlane':
