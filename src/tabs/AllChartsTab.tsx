@@ -44,7 +44,7 @@ const PREVIEW_CHART_RENDERERS: Record<ChartType, (ctx: RenderContext) => ReactNo
         <Scatterplot dataBM={dataBM} dataPM={dataPM} dataBH={dataBH} dataPH={dataPH} width={375} height={315} circleSize={1} hideToolTip={true} />
     ),
     swimlane: ({ dataBM, dataPM, dataBH, dataPH }) => (
-        <SwimlaneChart dataBM={dataBM} dataPM={dataPM} dataBH={dataBH} dataPH={dataPH} width={375} height={270} scrollable={false} />
+        <SwimlaneChart dataBM={dataBM} dataPM={dataPM} dataBH={dataBH} dataPH={dataPH} width={375} height={270} scrollable={false} hideToolTip={true} />
     ),
     radialChartBM: ({ dataBM }) => (
         <RadialChart width={375} height={300} data={dataBM} radialChartType="BM" metricKey="totals" valueDivisor={60} unit="min" hideTooltip={true} />

@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { formatHourAmPm, formatMinutesToTime } from '../../data/timeUtilities';
 import { ChartTooltip, type InteractionData } from '../tooltips/chartTooltip';
-import './swimlane.css'
+import './swimlane.css';
 
 export interface SwimlaneItem {
   day: string | number;
@@ -197,7 +197,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
               return (
                 <rect
                   key={i}
-                  className="swimlaneBar"
+                  className={!hideToolTip ? 'swimlaneBar' : undefined}
                   x={dayX + laneX}
                   y={y}
                   width={Math.max(1, laneScale.bandwidth())}
@@ -205,21 +205,24 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
                   rx={2}
                   fill={LANE_COLORS[d.lane]}
                   stroke={LANE_COLORS[d.lane]}
-                  onMouseEnter={() =>
-                    setHovered({
-                      variant: 'swimlane',
-                      xPos: barCenterX,
-                      yPos: y + MARGIN.top,
-                      chartWidth: innerWidth,
-                      chartHeight: innerHeight,
-                      dataset,
-                      name: eventType,
-                      time: d.time,
-                      duration: d.duration,
-                      day: d.day,
-                    })
+                  onMouseEnter={
+                    hideToolTip
+                      ? undefined
+                      : () =>
+                          setHovered({
+                            variant: 'swimlane',
+                            xPos: barCenterX,
+                            yPos: y + MARGIN.top,
+                            chartWidth: innerWidth,
+                            chartHeight: innerHeight,
+                            dataset,
+                            name: eventType,
+                            time: d.time,
+                            duration: d.duration,
+                            day: d.day,
+                          })
                   }
-                  onMouseLeave={() => setHovered(null)}
+                  onMouseLeave={hideToolTip ? undefined : () => setHovered(null)}
                 />
               );
             })}
