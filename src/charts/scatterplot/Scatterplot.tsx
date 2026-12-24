@@ -2,18 +2,20 @@ import * as d3 from "d3";
 import { AxisLeft } from "./AxisLeft";
 import { AxisBottom } from "./AxisBottom";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChartTooltip } from '../tooltips/chartTooltip';
-import type { InteractionData } from '../tooltips/chartTooltip';
-import { bColor, pColor, bColorH, pColorH, allColor } from '../../data/constants';
-import { EmptyChart } from '../emptyChart';
-import './scatterplot.css';
+import { ChartTooltip } from "../tooltips/chartTooltip";
+import type { InteractionData } from "../tooltips/chartTooltip";
+import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
+import { EmptyChart } from "../emptyChart";
+import { ChartBrush } from "../chartBrush/chartBrush";
+import { ResetBrushButton } from "../chartBrush/resetBrushButton";
+import "./scatterplot.css";
 
 const MARGIN = { top: 60, right: 60, bottom: 20, left: 60 };
 const BRUSH_HEIGHT = 36;
 const BRUSH_GAP = 42;
 
 type ScatterplotProps = {
-    width: number;
+    width?: number;
     height: number;
     circleSize: number;
     hideToolTip: boolean;
@@ -35,12 +37,34 @@ export const Scatterplot = ({
     dataBH = [],
     dataPH = [],
 }: ScatterplotProps) => {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [measuredWidth, setMeasuredWidth] = useState<number>(width ?? 1200);
     const [hovered, setHovered] = useState<InteractionData | null>(null);
     const [zoomedXDomain, setZoomedXDomain] = useState<[number, number] | null>(null);
-    const brushRef = useRef<SVGGElement | null>(null);
-    const brushBehaviorRef = useRef<d3.BrushBehavior<unknown> | null>(null);
+    const [resetCount, setResetCount] = useState(0);
     const clipId = useId();
 
+    // Measure parent container width whenever explicit `width` prop is omitted
+    useEffect(() => {
+        if (width !== undefined) {
+            setMeasuredWidth(width);
+            return;
+        }
+        const el = containerRef.current;
+        if (!el) return;
+
+        const updateWidth = () => {
+            const rectWidth = Math.floor(el.getBoundingClientRect().width);
+            if (rectWidth > 0) setMeasuredWidth(rectWidth);
+        };
+
+        updateWidth();
+        const observer = new ResizeObserver(updateWidth);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [width]);
+
+    const effectiveWidth = width ?? measuredWidth;
     const showBrush = enableBrush && !hideToolTip;
 
     // Explicitly bind each dataset to its fixed color and label before merging
@@ -55,7 +79,7 @@ export const Scatterplot = ({
     );
 
     const extraBottomSpace = showBrush ? BRUSH_HEIGHT + BRUSH_GAP : 0;
-    const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
+    const boundsWidth = Math.max(0, effectiveWidth - MARGIN.right - MARGIN.left);
     const boundsHeight = Math.max(0, height - 100 - extraBottomSpace);
 
     const fullXDomain = useMemo<[number, number]>(() => {
@@ -83,8 +107,12 @@ export const Scatterplot = ({
 
     // Overview X scale for the brush strip (always spans the full day range)
     const overviewXScale = useMemo(
-        () => d3.scaleLinear().domain(fullXDomain).range([0, boundsWidth]),
-        [fullXDomain, boundsWidth]
+        () =>
+            d3
+                .scaleLinear()
+                .domain(fullXDomain)
+                .range([xPad, Math.max(xPad, boundsWidth - xPad)]),
+        [fullXDomain, boundsWidth, xPad]
     );
 
     const overviewYScale = useMemo(
@@ -92,60 +120,20 @@ export const Scatterplot = ({
         []
     );
 
-    // Attach horizontal D3 brush
-    useEffect(() => {
-        if (!brushRef.current || !showBrush || activeData.length === 0) return;
-
-        const brushGroup = d3.select(brushRef.current);
-        const topLeft = Array.of(0, 0) as [number, number];
-        const bottomRight = Array.of(boundsWidth, BRUSH_HEIGHT) as [number, number];
-
-        const brush = d3
-            .brushX()
-            .extent([topLeft, bottomRight])
-            .on("brush end", (event) => {
-                // Ignore programmatic moves (like resetting)
-                if (!event.sourceEvent) return;
-
-                const selection = event.selection as [number, number] | null;
-                if (!selection) {
-                    setZoomedXDomain(null);
-                    return;
-                }
-
-                const [x0, x1] = selection;
-                if (Math.abs(x1 - x0) < 4) return;
-
-                setHovered(null);
-                setZoomedXDomain([overviewXScale.invert(x0), overviewXScale.invert(x1)]);
-            });
-
-        brushBehaviorRef.current = brush;
-        brushGroup.call(brush);
-
-        return () => {
-            brushGroup.on(".brush", null);
-        };
-    }, [overviewXScale, boundsWidth, showBrush, activeData.length]);
-
-    // Reset brush if filtered data changes or brush is disabled
+    // Reset brush only when underlying date domain or showBrush changes
     useEffect(() => {
         setZoomedXDomain(null);
-        if (brushRef.current && brushBehaviorRef.current) {
-            d3.select(brushRef.current).call(brushBehaviorRef.current.move, null);
-        }
-    }, [dataBM, dataPM, dataBH, dataPH, showBrush]);
+        setResetCount((c) => c + 1);
+    }, [fullXDomain, showBrush]);
 
     if (activeData.length === 0) {
-        return <EmptyChart width={width} height={height} />;
+        return <EmptyChart width={effectiveWidth} height={height} />;
     }
 
     const handleResetBrush = () => {
         setZoomedXDomain(null);
         setHovered(null);
-        if (brushRef.current && brushBehaviorRef.current) {
-            d3.select(brushRef.current).call(brushBehaviorRef.current.move, null);
-        }
+        setResetCount((c) => c + 1);
     };
 
     // Main scatterplot circles
@@ -173,8 +161,8 @@ export const Scatterplot = ({
                         time: d.time,
                         totals: d.totals,
                         date: d.date,
-                        chartWidth: width,
-                        chartHeight: height
+                        chartWidth: effectiveWidth,
+                        chartHeight: height,
                     })
                 }
                 onMouseLeave={() => setHovered(null)}
@@ -201,31 +189,13 @@ export const Scatterplot = ({
         : null;
 
     return (
-        <div style={{ position: "relative" }}>
-            {showBrush && zoomedXDomain && (
-                <button
-                    type="button"
-                    onClick={handleResetBrush}
-                    style={{
-                        position: "absolute",
-                        top: 0,
-                        right: 0,
-                        zIndex: 10,
-                        padding: "3px 10px",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        color: allColor,
-                        backgroundColor: "white",
-                        border: `1px solid ${allColor}`,
-                        borderRadius: "6px",
-                        cursor: "pointer",
-                    }}
-                >
-                    Reset Range
-                </button>
-            )}
+        <div
+            ref={containerRef}
+            style={{ position: "relative", width: width ?? "100%" }}
+        >
+            {showBrush && zoomedXDomain && <ResetBrushButton onClick={handleResetBrush} />}
 
-            <svg width={width} height={height}>
+            <svg width={effectiveWidth} height={height} style={{ display: "block" }}>
                 <defs>
                     <clipPath id={clipId}>
                         <rect
@@ -259,17 +229,25 @@ export const Scatterplot = ({
 
                     {/* Horizontal Brush Strip underneath the X-axis */}
                     {showBrush && (
-                        <g transform={`translate(0, ${boundsHeight + BRUSH_GAP})`}>
-                            <rect
-                                width={boundsWidth}
-                                height={BRUSH_HEIGHT}
-                                fill="#f8fafc"
-                                stroke="#cbd5e1"
-                                rx={4}
-                            />
+                        <ChartBrush
+                            width={boundsWidth}
+                            height={BRUSH_HEIGHT}
+                            y={boundsHeight + BRUSH_GAP}
+                            resetTrigger={resetCount}
+                            onBrushChange={(selection) => {
+                                setHovered(null);
+                                setZoomedXDomain(
+                                    selection
+                                        ? [
+                                            overviewXScale.invert(selection[0]),
+                                            overviewXScale.invert(selection[1]),
+                                        ]
+                                        : null
+                                );
+                            }}
+                        >
                             {overviewShapes}
-                            <g ref={brushRef} />
-                        </g>
+                        </ChartBrush>
                     )}
                 </g>
             </svg>

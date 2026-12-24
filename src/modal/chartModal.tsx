@@ -70,7 +70,6 @@ export function ChartModal({
                         circleSize={10}
                         hideToolTip={false}
                         enableBrush={false}
-
                     />
                 );
             case 'swimlane':
@@ -79,7 +78,6 @@ export function ChartModal({
                         {...datasets}
                         width={getProportionalWidth(80)}
                         height={500}
-                        scrollable={true}
                     />
                 )
             case 'lineChart':

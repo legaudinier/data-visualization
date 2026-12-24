@@ -29,8 +29,7 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            width={1400}
-            height={600}
+            height={900}
             circleSize={5}
             hideToolTip={false}
         />
@@ -41,9 +40,7 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            width={1500}
             height={600}
-            scrollable={true}
         />
     ),
 };
@@ -108,6 +105,7 @@ export const AllEventsTab = ({
                         style={{
                             display: "flex",
                             flexDirection: "column",
+                            width: "100%",
                             backgroundColor: "#ffffff",
                             borderRadius: "8px",
                             overflow: "hidden",

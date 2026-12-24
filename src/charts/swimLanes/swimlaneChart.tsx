@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { bColor, pColor, bColorH, pColorH } from '../../data/constants';
 import { formatHourAmPm, formatMinutesToTime } from '../../data/timeUtilities';
 import { ChartTooltip, type InteractionData } from '../tooltips/chartTooltip';
+import { ChartBrush } from '../chartBrush/chartBrush';
+import { ResetBrushButton } from '../chartBrush/resetBrushButton';
 import './swimlane.css';
 
 export interface SwimlaneItem {
@@ -16,16 +18,14 @@ export interface SwimlaneItem {
 interface SwimlaneChartProps {
   width?: number;
   height?: number;
-  dayWidth?: number;
-  scrollable?: boolean;
   hideToolTip?: boolean;
+  enableBrush?: boolean;
   dataBM?: any[];
   dataPM?: any[];
   dataBH?: any[];
   dataPH?: any[];
 }
 
-// Define colors for each swim lane right here
 const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
   M_Feed: bColor,
   M_Pump: pColor,
@@ -35,8 +35,9 @@ const LANE_COLORS: Record<SwimlaneItem['lane'], string> = {
 
 const LANES: SwimlaneItem['lane'][] = ['M_Feed', 'M_Pump', 'H_Feed', 'H_Pump'];
 const MARGIN = { top: 30, right: 20, bottom: 25, left: 50 };
+const BRUSH_HEIGHT = 36;
+const BRUSH_GAP = 32;
 
-// Helper to convert raw items ({ date, time, totals } or already-formatted items)
 function toSwimlaneItem(d: any, lane: SwimlaneItem['lane']): SwimlaneItem | null {
   const day = d.day ?? d.date;
   if (day === undefined || day === null) return null;
@@ -63,13 +64,39 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
   dataPM = [],
   dataBH = [],
   dataPH = [],
-  width = 1800,
+  width,
   height = 420,
-  dayWidth = 40,
-  scrollable = true,
   hideToolTip = false,
+  enableBrush = true,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number>(width ?? 1200);
   const [hovered, setHovered] = useState<InteractionData | null>(null);
+  const [brushedDayRange, setBrushedDayRange] = useState<[number, number] | null>(null);
+  const [resetCount, setResetCount] = useState(0);
+
+  // Measure parent container width whenever explicit `width` prop is omitted
+  useEffect(() => {
+    if (width !== undefined) {
+      setMeasuredWidth(width);
+      return;
+    }
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const rectWidth = Math.floor(el.getBoundingClientRect().width);
+      if (rectWidth > 0) setMeasuredWidth(rectWidth);
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [width]);
+
+  const effectiveWidth = width ?? measuredWidth;
+  const showBrush = enableBrush && !hideToolTip;
 
   const data = useMemo(() => {
     const combined = [
@@ -81,7 +108,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     return combined.filter((item): item is SwimlaneItem => item !== null);
   }, [dataBM, dataPM, dataBH, dataPH]);
 
-  const days = useMemo(
+  const allDays = useMemo(
     () =>
       Array.from(new Set(data.map((d) => String(d.day)))).sort(
         (a, b) => Number(a) - Number(b)
@@ -89,24 +116,39 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     [data]
   );
 
-  // Limit X-axis labels to evenly spaced ticks when scrollable is false
+  // Days currently visible in the main chart (filtered by brush selection)
+  const visibleDays = useMemo(() => {
+    if (!brushedDayRange) return allDays;
+    const [startIdx, endIdx] = brushedDayRange;
+    const sliced = allDays.slice(startIdx, endIdx + 1);
+    return sliced.length > 0 ? sliced : allDays;
+  }, [allDays, brushedDayRange]);
+
+  const visibleData = useMemo(() => {
+    if (!brushedDayRange) return data;
+    const allowed = new Set(visibleDays);
+    return data.filter((d) => allowed.has(String(d.day)));
+  }, [data, visibleDays, brushedDayRange]);
+
+  // Automatically thin X-axis day labels so they never overlap
   const visibleTickDays = useMemo(() => {
-    if (scrollable) {
-      return new Set(days);
+    const innerW = Math.max(100, effectiveWidth - MARGIN.left - MARGIN.right);
+    const maxLabels = Math.max(2, Math.floor(innerW / 38));
+    if (visibleDays.length <= maxLabels) {
+      return new Set(visibleDays);
     }
-    return new Set(days.filter((day) => Number(day) % 100 === 0));
-  }, [days, scrollable]);
+    const step = Math.ceil(visibleDays.length / maxLabels);
+    return new Set(visibleDays.filter((_, idx) => idx % step === 0));
+  }, [visibleDays, effectiveWidth]);
 
-  const availableWidth = Math.max(100, width - MARGIN.left - MARGIN.right);
-  const innerWidth = scrollable
-    ? Math.max(availableWidth, days.length * dayWidth)
-    : availableWidth;
-  const innerHeight = scrollable ? height - MARGIN.top - 50 : height - MARGIN.top - MARGIN.bottom;
+  const extraBottomSpace = showBrush ? BRUSH_HEIGHT + BRUSH_GAP : 0;
+  const innerWidth = Math.max(100, effectiveWidth - MARGIN.left - MARGIN.right);
+  const innerHeight = Math.max(60, height - MARGIN.top - MARGIN.bottom - extraBottomSpace);
 
-  // X-axis: Days (outer) and sub-lanes (inner)
+  // Main X-axis: Visible days (outer) and sub-lanes (inner)
   const dayScale = useMemo(
-    () => d3.scaleBand().domain(days).range([0, innerWidth]).padding(0.15),
-    [days, innerWidth]
+    () => d3.scaleBand().domain(visibleDays).range([0, innerWidth]).padding(0.15),
+    [visibleDays, innerWidth]
   );
 
   const laneScale = useMemo(
@@ -114,16 +156,47 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
     [dayScale]
   );
 
-  // Y-axis: 24 hours (0 at bottom to 1440 at top)
+  // Main Y-axis: 24 hours (0 at bottom to 1440 at top)
   const yScale = useMemo(
-    () => d3.scaleLinear().domain([0, 1440]).range([innerHeight, 0]),
+    () => d3.scaleLinear().domain(Array.of(0, 1440)).range([innerHeight, 0]),
     [innerHeight]
   );
 
+  // Overview scales for the horizontal brush strip (always spans allDays)
+  const overviewDayScale = useMemo(
+    () => d3.scaleBand().domain(allDays).range([0, innerWidth]).padding(0.05),
+    [allDays, innerWidth]
+  );
+
+  const overviewYScale = useMemo(
+    () => d3.scaleLinear().domain(Array.of(0, 1440)).range([BRUSH_HEIGHT - 3, 3]),
+    []
+  );
+
+  // Reset brush only when the underlying day set or showBrush changes
+  useEffect(() => {
+    setBrushedDayRange(null);
+    setResetCount((c) => c + 1);
+  }, [allDays, showBrush]);
+
+  const handleResetBrush = () => {
+    setBrushedDayRange(null);
+    setHovered(null);
+    setResetCount((c) => c + 1);
+  };
+
   const hourTicks = Array.of(0, 360, 720, 1080, 1440);
 
-  return (
-    <div style={{ display: 'flex', width, height }}>
+    return (
+    <div
+      ref={containerRef}
+      style={{
+        position: 'relative',
+        display: 'flex',
+        width: width ?? '100%',
+        height,
+      }}
+    >
       {/* Fixed Y-Axis */}
       <svg width={MARGIN.left} height={height} style={{ flexShrink: 0 }}>
         <g transform={`translate(0, ${MARGIN.top})`}>
@@ -143,19 +216,24 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
         </g>
       </svg>
 
-      {/* Chart Area (Scrollable or Fitted based on prop) */}
+      {/* Main Chart & Brush Strip (No bottom overflow) */}
       <div
         style={{
           position: 'relative',
-          overflowX: scrollable ? 'auto' : 'hidden',
-          overflowY: 'hidden',
+          overflow: 'hidden',
           flex: 1,
         }}
       >
+        {showBrush && brushedDayRange && (
+          <div>
+            <ResetBrushButton onClick={handleResetBrush} />
+          </div>
+        )}
+
         <svg width={innerWidth + MARGIN.right} height={height} style={{ display: 'block' }}>
           <g transform={`translate(0, ${MARGIN.top})`}>
             {/* Day columns & labels */}
-            {days.map((day) => {
+            {visibleDays.map((day) => {
               const x = dayScale(day) ?? 0;
               const showLabel = visibleTickDays.has(day);
               return (
@@ -181,7 +259,7 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
             })}
 
             {/* Swimlane bars */}
-            {data.map((d, i) => {
+            {visibleData.map((d, i) => {
               const dayX = dayScale(String(d.day));
               const laneX = laneScale(d.lane);
               if (dayX === undefined || laneX === undefined) return null;
@@ -226,6 +304,47 @@ export const SwimlaneChart: React.FC<SwimlaneChartProps> = ({
                 />
               );
             })}
+
+            {/* Horizontal Brush Strip underneath the X-axis */}
+            {showBrush && (
+              <ChartBrush
+                width={innerWidth}
+                height={BRUSH_HEIGHT}
+                y={innerHeight + BRUSH_GAP}
+                resetTrigger={resetCount}
+                onBrushChange={(selection) => {
+                  setHovered(null);
+                  if (!selection || allDays.length === 0) {
+                    setBrushedDayRange(null);
+                    return;
+                  }
+                  const step = innerWidth / Math.max(1, allDays.length);
+                  const startIdx = Math.max(0, Math.floor(selection[0] / step));
+                  const endIdx = Math.min(allDays.length - 1, Math.floor(selection[1] / step));
+                  setBrushedDayRange([startIdx, Math.max(startIdx, endIdx)]);
+                }}
+              >
+                {data.map((d, i) => {
+                  const ox = overviewDayScale(String(d.day));
+                  if (ox === undefined) return null;
+                  const oyBottom = overviewYScale(d.startMinute);
+                  const oyTop = overviewYScale(d.startMinute + d.duration);
+                  const oHeight = Math.max(1.5, oyBottom - oyTop);
+                  return (
+                    <rect
+                      key={`overview-${i}`}
+                      x={ox}
+                      y={oyBottom - oHeight}
+                      width={Math.max(1, overviewDayScale.bandwidth())}
+                      height={oHeight}
+                      fill={LANE_COLORS[d.lane]}
+                      fillOpacity={0.55}
+                      pointerEvents="none"
+                    />
+                  );
+                })}
+              </ChartBrush>
+            )}
           </g>
         </svg>
 
