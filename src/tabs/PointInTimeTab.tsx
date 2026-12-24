@@ -41,8 +41,8 @@ const RADIAL_CHART_RENDERERS: Record<
 > = {
     radialChartBM: ({ dataBM }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataBM}
             radialChartType="BM"
             metricKey="totals"
@@ -53,8 +53,8 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
     radialChartPM: ({ dataPM }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataPM}
             radialChartType="PM"
             metricKey="totals"
@@ -65,8 +65,8 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
     radialChartPTM: ({ dataPM }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataPM}
             radialChartType="PTM"
             metricKey="totalP"
@@ -76,8 +76,8 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
     radialChartBH: ({ dataBH }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataBH}
             radialChartType="BH"
             metricKey="totals"
@@ -88,8 +88,8 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
     radialChartPH: ({ dataPH }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataPH}
             radialChartType="PH"
             metricKey="totals"
@@ -100,8 +100,8 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
     radialChartPTH: ({ dataPH }) => (
         <RadialChart
-            width={440}
-            height={360}
+            width={400}
+            height={400}
             data={dataPH}
             radialChartType="PTH"
             metricKey="totalP"

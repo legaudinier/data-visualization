@@ -4,6 +4,7 @@ import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Scatterplot } from "../charts/scatterplot/Scatterplot";
 import { SwimlaneChart } from "../charts/swimLanes/swimlaneChart";
+import { ChartLegend } from '../charts/chartLegend'
 
 export type EventDatasetGroup = {
     dataBM: any[];
@@ -112,17 +113,24 @@ export const AllEventsTab = ({
                             overflow: "hidden",
                         }}
                     >
-                        <div
-                            style={{
-                                padding: "12px 16px 4px",
-                                fontSize: "15px",
-                                fontWeight: 600,
-                                color: "rgb(71, 85, 105)",
-                                textTransform: "uppercase",
-                                textAlign: "center",
-                            }}
-                        >
-                            {title}
+                        <div style={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            justifyContent: 'space-between'
+                        }}>
+                            <div
+                                style={{
+                                    padding: "12px 16px 4px",
+                                    fontSize: "15px",
+                                    fontWeight: 600,
+                                    color: "rgb(71, 85, 105)",
+                                    textTransform: "uppercase",
+                                    textAlign: "center",
+                                }}
+                            >
+                                {title}
+                            </div>
+                            <ChartLegend selected={selectedFilters} hideInactive={false} />
                         </div>
 
                         {isAllEmpty ? (
