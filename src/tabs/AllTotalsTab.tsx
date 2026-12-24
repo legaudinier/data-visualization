@@ -29,8 +29,7 @@ const TOTALS_CHART_RENDERERS: Record<TotalsChartKey, (datasets: AggregatedDatase
             dataPM={aggDataPM}
             dataBH={aggDataBH}
             dataPH={aggDataPH}
-            width={1500}
-            height={900}
+            height={600}
             circleSize={3}
             hideToolTip={false}
         />
@@ -41,8 +40,7 @@ const TOTALS_CHART_RENDERERS: Record<TotalsChartKey, (datasets: AggregatedDatase
             dataPM={aggDataPM}
             dataBH={aggDataBH}
             dataPH={aggDataPH}
-            width={1500}
-            height={900}
+            height={600}
             hideData={false}
         />
     ),

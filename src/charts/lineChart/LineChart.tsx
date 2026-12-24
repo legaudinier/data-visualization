@@ -1,16 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
 import { bColor, pColor, bColorH, pColorH } from "../../data/constants";
 import { EmptyChart } from "../emptyChart";
+import { ChartBrush } from "../chartBrush/chartBrush";
+import { ResetBrushButton } from "../chartBrush/resetBrushButton";
 import "./lineChart.css";
 
 const MARGIN = { top: 30, right: 30, bottom: 50, left: 50 };
+const BRUSH_HEIGHT = 36;
+const BRUSH_GAP = 32;
 
 type LineChartProps = {
-    width: number;
+    width?: number;
     height: number;
     hideToolTip: boolean;
+    enableBrush?: boolean;
     circleSize?: number;
     dataBM: any[];
     dataPM: any[];
@@ -23,39 +28,102 @@ export const LineChart = ({
     height,
     circleSize = 3,
     hideToolTip,
+    enableBrush = true,
     dataBM = [],
     dataPM = [],
     dataBH = [],
     dataPH = [],
 }: LineChartProps) => {
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const axesRef = useRef<SVGGElement | null>(null);
-    const boundsWidth = Math.max(0, width - MARGIN.right - MARGIN.left);
-    const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
+    const [measuredWidth, setMeasuredWidth] = useState<number>(width ?? 1200);
     const [hovered, setHovered] = useState<InteractionData | null>(null);
+    const [zoomedXDomain, setZoomedXDomain] = useState<[number, number] | null>(null);
+    const [resetCount, setResetCount] = useState(0);
+    const clipId = useId();
+
+    useEffect(() => {
+        if (width !== undefined) {
+            setMeasuredWidth(width);
+            return;
+        }
+        const el = containerRef.current;
+        if (!el) return;
+
+        const updateWidth = () => {
+            const rectWidth = Math.floor(el.getBoundingClientRect().width);
+            if (rectWidth > 0) setMeasuredWidth(rectWidth);
+        };
+
+        updateWidth();
+        const observer = new ResizeObserver(updateWidth);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [width]);
+
+    const effectiveWidth = width ?? measuredWidth;
+    const showBrush = enableBrush && !hideToolTip;
+
+    const extraBottomSpace = showBrush ? BRUSH_HEIGHT + BRUSH_GAP : 0;
+    const boundsWidth = Math.max(0, effectiveWidth - MARGIN.right - MARGIN.left);
+    const boundsHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom - extraBottomSpace);
 
     const activeData = useMemo(
         () => [...dataBM, ...dataPM, ...dataBH, ...dataPH],
         [dataBM, dataPM, dataBH, dataPH]
     );
 
+    const fullXDomain = useMemo<[number, number]>(() => {
+        const [xMin, xMax] = d3.extent(activeData, (d: any) => Number(d.date));
+        return [xMin ?? 0, xMax ?? 0];
+    }, [activeData]);
+
+    const yMax = useMemo(() => {
+        const [, max] = d3.extent(activeData, (d: any) => Number(d.totals) / 60);
+        return max ?? 0;
+    }, [activeData]);
+
     // Y scale updates dynamically with filtered data
     const yScale = useMemo(() => {
-        const [, max] = d3.extent(activeData, (d: any) => Number(d.totals) / 60);
         return d3
             .scaleLinear()
-            .domain([0, max ?? 0])
+            .domain(Array.of(0, yMax))
             .nice()
             .range([boundsHeight, 0]);
-    }, [activeData, boundsHeight]);
+    }, [yMax, boundsHeight]);
 
-    // X scale updates dynamically to [xMin, xMax] using numeric dates
+    // Main X scale (zooms to brushed day range)
     const xScale = useMemo(() => {
-        const [xMin, xMax] = d3.extent(activeData, (d: any) => Number(d.date));
         return d3
             .scaleLinear()
-            .domain([xMin ?? 0, xMax ?? 0])
+            .domain(zoomedXDomain ?? fullXDomain)
             .range([0, boundsWidth]);
-    }, [activeData, boundsWidth]);
+    }, [zoomedXDomain, fullXDomain, boundsWidth]);
+
+    // Overview scales for the horizontal brush strip
+    const overviewXScale = useMemo(() => {
+        return d3.scaleLinear().domain(fullXDomain).range([0, boundsWidth]);
+    }, [fullXDomain, boundsWidth]);
+
+    const overviewYScale = useMemo(() => {
+        return d3
+            .scaleLinear()
+            .domain(Array.of(0, yMax))
+            .nice()
+            .range([BRUSH_HEIGHT - 3, 3]);
+    }, [yMax]);
+
+    // Reset brush only when underlying date domain or showBrush changes
+    useEffect(() => {
+        setZoomedXDomain(null);
+        setResetCount((c) => c + 1);
+    }, [fullXDomain, showBrush]);
+
+    const handleResetBrush = () => {
+        setZoomedXDomain(null);
+        setHovered(null);
+        setResetCount((c) => c + 1);
+    };
 
     // Render X and Y axes with automatic tick spacing based on current domain
     useEffect(() => {
@@ -79,16 +147,29 @@ export const LineChart = ({
         svgElement.append("g").call(yAxisGenerator);
     }, [xScale, yScale, boundsWidth, boundsHeight, hideToolTip, activeData.length]);
 
-    const lineBuilder = d3
+        const lineBuilder = d3
         .line<any>()
         .defined((d) => d.totals != null)
         .x((d) => xScale(Number(d.date)))
         .y((d) => yScale(Number(d.totals) / 60));
 
+    const overviewLineBuilder = d3
+        .line<any>()
+        .defined((d) => d.totals != null)
+        .x((d) => overviewXScale(Number(d.date)))
+        .y((d) => overviewYScale(Number(d.totals) / 60));
+
     const linePath = lineBuilder(dataBM);
     const pLinePath = lineBuilder(dataPM);
     const linePathH = lineBuilder(dataBH);
     const pLinePathH = lineBuilder(dataPH);
+
+    const overviewPaths = [
+        { key: "bm", path: overviewLineBuilder(dataBM), color: bColor },
+        { key: "pm", path: overviewLineBuilder(dataPM), color: pColor },
+        { key: "bh", path: overviewLineBuilder(dataBH), color: bColorH },
+        { key: "ph", path: overviewLineBuilder(dataPH), color: pColorH },
+    ];
 
     const circleBuilder = (data: any[], fillColor: string, prefix: string) => {
         return data.map((item: any, idx: number) => {
@@ -100,38 +181,66 @@ export const LineChart = ({
             return (
                 <circle
                     key={`${prefix}-${item.date}-${idx}`}
-                    className="lineCircle"
+                    className={!hideToolTip ? "lineCircle" : undefined}
                     cx={cx}
                     cy={cy}
                     r={circleSize}
                     fill={fillColor}
                     stroke={fillColor}
                     opacity={0.8}
-                    onMouseEnter={() =>
-                        setHovered({
-                            variant: "line",
-                            xPos: cx,
-                            yPos: cy,
-                            chartWidth: boundsWidth,
-                            chartHeight: boundsHeight,
-                            name: item.event,
-                            totals: Number(item.totals) / 60,
-                            date: item.date,
-                            time: item.time,
-                        })
+                    onMouseEnter={
+                        hideToolTip
+                            ? undefined
+                            : () =>
+                                  setHovered({
+                                      variant: "line",
+                                      xPos: cx,
+                                      yPos: cy,
+                                      chartWidth: boundsWidth,
+                                      chartHeight: boundsHeight,
+                                      name: item.event,
+                                      totals: Number(item.totals) / 60,
+                                      date: item.date,
+                                      time: item.time,
+                                  })
                     }
-                    onMouseLeave={() => setHovered(null)}
+                    onMouseLeave={hideToolTip ? undefined : () => setHovered(null)}
                 />
             );
         });
     };
 
+    const clipPad = circleSize + 2;
+
     return activeData.length === 0 ? (
-        <EmptyChart width={width} height={height} />
+        <EmptyChart width={effectiveWidth} height={height} />
     ) : (
-        <div style={{ position: "relative" }}>
-            <svg width={width} height={height}>
-                <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+        <div
+            ref={containerRef}
+            style={{ position: "relative", width: width ?? "100%" }}
+        >
+            {showBrush && zoomedXDomain && (
+                <div>
+                    <ResetBrushButton onClick={handleResetBrush} />
+                </div>
+            )}
+
+            <svg width={effectiveWidth} height={height} style={{ display: "block" }}>
+                <defs>
+                    <clipPath id={clipId}>
+                        <rect
+                            x={-clipPad}
+                            y={-clipPad}
+                            width={boundsWidth + clipPad * 2}
+                            height={boundsHeight + clipPad * 2}
+                        />
+                    </clipPath>
+                </defs>
+
+                <g
+                    clipPath={`url(#${clipId})`}
+                    transform={`translate(${MARGIN.left},${MARGIN.top})`}
+                >
                     {linePath && (
                         <path
                             d={linePath}
@@ -173,11 +282,50 @@ export const LineChart = ({
                     {circleBuilder(dataBH, bColorH, "bh")}
                     {circleBuilder(dataPH, pColorH, "ph")}
                 </g>
+
                 <g
                     ref={axesRef}
                     transform={`translate(${MARGIN.left},${MARGIN.top})`}
                 />
+
+                {showBrush && (
+                    <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+                        <ChartBrush
+                            width={boundsWidth}
+                            height={BRUSH_HEIGHT}
+                            y={boundsHeight + BRUSH_GAP}
+                            resetTrigger={resetCount}
+                            onBrushChange={(selection) => {
+                                setHovered(null);
+                                setZoomedXDomain(
+                                    selection
+                                        ? [
+                                              overviewXScale.invert(selection[0]),
+                                              overviewXScale.invert(selection[1]),
+                                          ]
+                                        : null
+                                );
+                            }}
+                        >
+                            {overviewPaths.map(
+                                ({ key, path, color }) =>
+                                    path && (
+                                        <path
+                                            key={key}
+                                            d={path}
+                                            stroke={color}
+                                            strokeWidth={1.25}
+                                            fill="none"
+                                            opacity={0.65}
+                                            pointerEvents="none"
+                                        />
+                                    )
+                            )}
+                        </ChartBrush>
+                    </g>
+                )}
             </svg>
+
             {!hideToolTip && (
                 <div
                     style={{

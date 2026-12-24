@@ -29,7 +29,7 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            height={900}
+            height={600}
             circleSize={5}
             hideToolTip={false}
         />
