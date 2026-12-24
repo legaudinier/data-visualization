@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import {
     pColorH,
@@ -7,17 +7,18 @@ import {
     pColor
 } from "../../data/constants";
 import { EmptyChart } from "../emptyChart";
+import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
 
-const MARGIN = { top: 30, right: 20, bottom: 50, left: 70 }
+const MARGIN = { top: 30, right: 20, bottom: 50, left: 70 };
 
 type BubblePlotProps = {
     width: number;
     height: number;
     hideData: boolean;
-    dataBM: any
-    dataPM: any
-    dataBH: any
-    dataPH: any
+    dataBM: any;
+    dataPM: any;
+    dataBH: any;
+    dataPH: any;
 };
 
 export const BubblePlot = ({
@@ -32,6 +33,7 @@ export const BubblePlot = ({
     const BUBBLE_MIN_SIZE = hideData ? 5 : 1;
     const BUBBLE_MAX_SIZE = hideData ? 10 : 50;
     const axesRef = useRef(null);
+    const [hovered, setHovered] = useState<InteractionData | null>(null);
     const boundsWidth = width - MARGIN.right - MARGIN.left;
     const boundsHeight = height - MARGIN.top - MARGIN.bottom;
     const activeData = [...dataBM, ...dataPM, ...dataBH, ...dataPH];
@@ -96,38 +98,56 @@ export const BubblePlot = ({
     }, [xScale, yScale, boundsHeight, boundsWidth, hideData, activeData.length]);
 
     // Build the shapes
-    const allShapesBuilder = (data: any, color: string) => {
+    const allShapesBuilder = (data: any, color: string, dataset: string, eventName: string) => {
         return data.map((d: any, i: number) => {
+            const cx = xScale(d.date);
+            const cy = yScale(d.totals / 60);
+
             return (
                 <circle
                     key={i}
                     r={sizeScale(d.totals / 60)}
-                    cx={xScale(d.date)}
-                    cy={yScale(d.totals / 60)}
+                    cx={cx}
+                    cy={cy}
                     opacity={1}
                     stroke={color}
                     fill={color}
                     fillOpacity={0.4}
                     strokeWidth={1}
+                    style={{ cursor: hideData ? "default" : "pointer" }}
+                    onMouseEnter={() =>
+                        setHovered({
+                            xPos: cx,
+                            yPos: cy,
+                            chartWidth: boundsWidth,
+                            chartHeight: boundsHeight,
+                            dataset: d.dataSet ?? dataset,
+                            name: d.event ?? eventName,
+                            totals: d.totals,
+                            date: d.date,
+                            time: d.time,
+                        })
+                    }
+                    onMouseLeave={() => setHovered(null)}
                 />
             );
         });
-    }
+    };
 
     return activeData.length === 0 ? (
         <EmptyChart width={width} height={height} />
     ) : (
-        <div>
+        <div style={{ position: "relative" }}>
             <svg width={width} height={height}>
                 <g
                     width={boundsWidth}
                     height={boundsHeight}
                     transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
                 >
-                    {allShapesBuilder(dataBM, bColor)}
-                    {allShapesBuilder(dataPM, pColor)}
-                    {allShapesBuilder(dataBH, bColorH)}
-                    {allShapesBuilder(dataPH, pColorH)}
+                    {allShapesBuilder(dataBM, bColor, "M", "Feed")}
+                    {allShapesBuilder(dataPM, pColor, "M", "Pump")}
+                    {allShapesBuilder(dataBH, bColorH, "H", "Feed")}
+                    {allShapesBuilder(dataPH, pColorH, "H", "Pump")}
                 </g>
                 <g
                     width={boundsWidth}
@@ -136,6 +156,24 @@ export const BubblePlot = ({
                     transform={`translate(${[MARGIN.left, MARGIN.top].join(",")})`}
                 />
             </svg>
+
+            {/* Tooltip */}
+            {!hideData && (
+                <div
+                    style={{
+                        width: boundsWidth,
+                        height: boundsHeight,
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        pointerEvents: "none",
+                        marginLeft: MARGIN.left,
+                        marginTop: MARGIN.top,
+                    }}
+                >
+                    <ChartTooltip interactionData={hovered} />
+                </div>
+            )}
         </div>
     );
 };

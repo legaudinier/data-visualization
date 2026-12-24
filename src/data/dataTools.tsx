@@ -11,7 +11,7 @@ import {
 } from "./constants";
 
 const SECONDS_PER_DAY = 86400; // 60 * 60 * 24
-const ROWS_PER_COL = 31; // roughly 30 days in a month
+const ROWS_PER_COL = 30; // roughly 30 days in a month
 
 // Converts decimal hours (e.g. 14.5) or "HH:MM(:SS)" strings into hours (0 - 24)
 const parseTimeToHours = (timeVal: number | string): number => {
@@ -246,7 +246,7 @@ function createHeatmapGrid({
             const index = (x - 1) * rows + y;
             const value = source[index]?.totals ?? 0;
 
-            grid.push({ x, y, value });
+            grid.push({ x, y: y + 1, value });
         }
     }
 

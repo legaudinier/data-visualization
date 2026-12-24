@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import { getHeatmapData } from "../../data/dataTools";
 import { type HeatmapVersion } from "../../data/constants";
-import { HeatapTooltip } from "../tooltips/HeatmapTooltip";
+import { ChartTooltip, type InteractionData } from "../tooltips/chartTooltip";
 import { EmptyChart } from "../emptyChart";
 
 type HeatmapProps = {
@@ -15,14 +15,6 @@ type HeatmapProps = {
     showAxisLabels?: boolean;
     xAxisLabel?: string;
     yAxisLabel?: string;
-};
-
-export type InteractionData = {
-    x: string;
-    y: string;
-    xPos: number;
-    yPos: number;
-    value: number;
 };
 
 export const Heatmap = ({
@@ -110,10 +102,13 @@ export const Heatmap = ({
                 stroke="white"
                 onMouseEnter={() => {
                     setHoveredCell({
-                        x: "group " + xKey,
-                        y: "group " + yKey,
+                        variant: "heatmap",
+                        x: xKey,
+                        y: yKey,
                         xPos: x + xScale.bandwidth() + margin.left,
                         yPos: y + yScale.bandwidth() / 2 + margin.top,
+                        chartWidth: width,
+                        chartHeight: height,
                         value: Math.round(d.value * 100) / 100,
                     });
                 }}
@@ -172,7 +167,7 @@ export const Heatmap = ({
     return isEmpty ? (
         <EmptyChart width={width} height={height} />
     ) : (
-        <div>
+        <div style={{ position: "relative" }}>
             <svg width={width} height={height} id={`${heatmapVersion}svg`}>
                 <g transform={`translate(${margin.left},${margin.top})`}>
                     {allShapes}
@@ -207,7 +202,7 @@ export const Heatmap = ({
                     )}
                 </g>
             </svg>
-            {!hideTooltip && <HeatapTooltip interactionData={hoveredCell} />}
+            {!hideTooltip && <ChartTooltip interactionData={hoveredCell} />}
         </div>
     );
 };
