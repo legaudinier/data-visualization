@@ -29,8 +29,8 @@ const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup)
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            width={1500}
-            height={900}
+            width={1400}
+            height={600}
             circleSize={5}
             hideToolTip={false}
         />
@@ -116,7 +116,8 @@ export const AllEventsTab = ({
                         <div style={{
                             display: 'flex',
                             flexDirection: 'row',
-                            justifyContent: 'space-between'
+                            justifyContent: 'space-between',
+                            marginBottom: '10px'
                         }}>
                             <div
                                 style={{
