@@ -1,10 +1,10 @@
-// src/tabs/AllTotalsTab.tsx
 import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { LineChart } from "../charts/lineChart/LineChart";
 import { BubblePlot } from "../charts/bubblePlot/bubblePlot";
-import { ChartLegend } from '../charts/chartLegend'
+import { ChartLegend } from "../charts/chartLegend";
+import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
 
 export type AggregatedDatasetGroup = {
     aggDataBM: any[];
@@ -22,25 +22,28 @@ type TotalsChartKey = Extract<ChartType, "lineChart" | "bubble">;
 
 const TOTALS_CHART_KEYS: TotalsChartKey[] = ["lineChart", "bubble"];
 
-const TOTALS_CHART_RENDERERS: Record<TotalsChartKey, (datasets: AggregatedDatasetGroup) => ReactNode> = {
-    lineChart: ({ aggDataBM, aggDataPM, aggDataBH, aggDataPH }) => (
+const TOTALS_CHART_RENDERERS: Record<
+    TotalsChartKey,
+    (datasets: AggregatedDatasetGroup, height: number) => ReactNode
+> = {
+    lineChart: ({ aggDataBM, aggDataPM, aggDataBH, aggDataPH }, height) => (
         <LineChart
             dataBM={aggDataBM}
             dataPM={aggDataPM}
             dataBH={aggDataBH}
             dataPH={aggDataPH}
-            height={600}
+            height={height}
             circleSize={3}
             hideToolTip={false}
         />
     ),
-    bubble: ({ aggDataBM, aggDataPM, aggDataBH, aggDataPH }) => (
+    bubble: ({ aggDataBM, aggDataPM, aggDataBH, aggDataPH }, height) => (
         <BubblePlot
             dataBM={aggDataBM}
             dataPM={aggDataPM}
             dataBH={aggDataBH}
             dataPH={aggDataPH}
-            height={600}
+            height={height}
             hideData={false}
         />
     ),
@@ -104,53 +107,17 @@ export const AllTotalsTab = ({
                 const renderChart = TOTALS_CHART_RENDERERS[chartKey];
 
                 return (
-                    <section
+                    <MinimizeChartContainer
                         key={chartKey}
-                        aria-label={title}
-                        className="svgContainer"
-                        style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            backgroundColor: "#ffffff",
-                            borderRadius: "8px",
-                            overflow: "hidden",
-                        }}
+                        title={title}
+                        isEmpty={isAllEmpty}
+                        emptyMessage="No aggregated totals data available for the selected filters."
+                        expandedHeight={600}
+                        minimizedHeight={0}
+                        headerRight={<ChartLegend selected={selectedFilters} hideInactive={false} />}
                     >
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            justifyContent: 'space-between'
-                        }}>
-                            <div
-                                style={{
-                                    padding: "12px 16px 4px",
-                                    fontSize: "15px",
-                                    fontWeight: 600,
-                                    color: "rgb(71, 85, 105)",
-                                    textTransform: "uppercase",
-                                    textAlign: "center",
-                                }}
-                            >
-                                {title}
-                            </div>
-                            <ChartLegend selected={selectedFilters} hideInactive={false} />
-                        </div>
-
-                        {isAllEmpty ? (
-                            <div
-                                style={{
-                                    padding: "48px 24px",
-                                    textAlign: "center",
-                                    color: "#64748b",
-                                    fontSize: "14px",
-                                }}
-                            >
-                                No aggregated totals data available for the selected filters.
-                            </div>
-                        ) : (
-                            <div>{renderChart(datasets)}</div>
-                        )}
-                    </section>
+                        {(height) => renderChart(datasets, height)}
+                    </MinimizeChartContainer>
                 );
             })}
         </div>

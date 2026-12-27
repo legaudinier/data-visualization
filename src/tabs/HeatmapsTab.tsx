@@ -1,7 +1,7 @@
-// src/tabs/HeatmapsTab.tsx
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Heatmap } from "../charts/heatmap/Heatmap";
+import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
 
 type HeatmapChartKey = Extract<
     ChartType,
@@ -111,6 +111,7 @@ export const HeatmapsTab = ({
                             flexDirection: "row",
                             flexWrap: "wrap",
                             gap: "20px",
+                            alignItems: "flex-start",
                         }}
                     >
                         {group.activeCharts.map((chartKey) => {
@@ -119,55 +120,26 @@ export const HeatmapsTab = ({
                             const isEmpty = datasets[chartKey].length === 0;
 
                             return (
-                                <div
+                                <MinimizeChartContainer
                                     key={chartKey}
-                                    className="svgContainer"
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        backgroundColor: "#ffffff",
-                                        borderRadius: "8px",
-                                        overflow: "hidden",
-                                    }}
+                                    title={title}
+                                    isEmpty={isEmpty}
+                                    emptyMessage="No data available for the selected filters."
+                                    expandedHeight={460}
+                                    minimizedHeight={0}
+                                    width="fit-content"
                                 >
-                                    <div
-                                        style={{
-                                            padding: "12px 16px 4px",
-                                            fontSize: "15px",
-                                            fontWeight: 600,
-                                            color: "rgb(71, 85, 105)",
-                                            textTransform: "uppercase",
-                                            textAlign: "center",
-                                        }}
-                                    >
-                                        {title}
-                                    </div>
-
-                                    {isEmpty ? (
-                                        <div
-                                            style={{
-                                                width: 680,
-                                                height: 360,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                color: "#64748b",
-                                                fontSize: "14px",
-                                            }}
-                                        >
-                                            No data available for the selected filters.
-                                        </div>
-                                    ) : (
+                                    {(height, isMinimized) => (
                                         <Heatmap
                                             width={680}
-                                            height={460}
-                                            hideTooltip={false}
+                                            height={height}
+                                            hideTooltip={isMinimized}
                                             heatmapVersion={HEATMAP_VERSION_MAP[chartKey]}
                                             dateRange={dateRange}
                                             timeRange={timeRange}
                                         />
                                     )}
-                                </div>
+                                </MinimizeChartContainer>
                             );
                         })}
                     </div>

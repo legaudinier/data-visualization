@@ -1,4 +1,3 @@
-// src/tabs/AllEventsTab.tsx
 import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";

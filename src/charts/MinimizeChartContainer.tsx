@@ -1,4 +1,3 @@
-// src/components/minimizeChartContainer.tsx
 import { useState, type ReactNode } from "react";
 
 type MinimizeChartContainerProps = {
@@ -8,8 +7,9 @@ type MinimizeChartContainerProps = {
     emptyMessage?: string;
     expandedHeight?: number;
     minimizedHeight?: number;
+    width?: string | number;
     defaultMinimized?: boolean;
-    children: (height: number) => ReactNode;
+    children: (height: number, isMinimized: boolean) => ReactNode;
 };
 
 export const MinimizeChartContainer = ({
@@ -19,6 +19,7 @@ export const MinimizeChartContainer = ({
     emptyMessage = "No event data available for the selected filters.",
     expandedHeight = 600,
     minimizedHeight = 160,
+    width = "100%",
     defaultMinimized = false,
     children,
 }: MinimizeChartContainerProps) => {
@@ -32,7 +33,7 @@ export const MinimizeChartContainer = ({
             style={{
                 display: "flex",
                 flexDirection: "column",
-                width: "100%",
+                width,
                 backgroundColor: "#ffffff",
                 borderRadius: "8px",
                 overflow: "hidden",
@@ -61,7 +62,7 @@ export const MinimizeChartContainer = ({
                             justifyContent: "center",
                             width: "26px",
                             height: "26px",
-                            border: "none",
+                            border: 'none',
                             cursor: "pointer",
                             padding: 0,
                             background: 'transparent'
@@ -113,7 +114,7 @@ export const MinimizeChartContainer = ({
                     {emptyMessage}
                 </div>
             ) : (
-                <div>{children(activeHeight)}</div>
+                <div>{children(activeHeight, isMinimized)}</div>
             )}
         </section>
     );

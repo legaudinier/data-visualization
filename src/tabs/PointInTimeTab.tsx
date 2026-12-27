@@ -1,8 +1,8 @@
-// src/tabs/PointInTimeTab.tsx
 import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { RadialChart } from "../charts/radialChart/radialChart";
+import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
 
 type RadialChartKey = Extract<
     ChartType,
@@ -37,76 +37,76 @@ const SUBSET_BY_RADIAL_CHART: Record<RadialChartKey, keyof PointInTimeDatasetGro
 
 const RADIAL_CHART_RENDERERS: Record<
     RadialChartKey,
-    (datasets: PointInTimeDatasetGroup) => ReactNode
+    (datasets: PointInTimeDatasetGroup, height: number, isMinimized: boolean) => ReactNode
 > = {
-    radialChartBM: ({ dataBM }) => (
+    radialChartBM: ({ dataBM }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataBM}
             radialChartType="BM"
             metricKey="totals"
             valueDivisor={60}
             unit="min"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
-    radialChartPM: ({ dataPM }) => (
+    radialChartPM: ({ dataPM }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataPM}
             radialChartType="PM"
             metricKey="totals"
             valueDivisor={60}
             unit="min"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
-    radialChartPTM: ({ dataPM }) => (
+    radialChartPTM: ({ dataPM }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataPM}
             radialChartType="PTM"
             metricKey="totalP"
             unit="oz"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
-    radialChartBH: ({ dataBH }) => (
+    radialChartBH: ({ dataBH }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataBH}
             radialChartType="BH"
             metricKey="totals"
             valueDivisor={60}
             unit="min"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
-    radialChartPH: ({ dataPH }) => (
+    radialChartPH: ({ dataPH }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataPH}
             radialChartType="PH"
             metricKey="totals"
             valueDivisor={60}
             unit="min"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
-    radialChartPTH: ({ dataPH }) => (
+    radialChartPTH: ({ dataPH }, height, isMinimized) => (
         <RadialChart
-            width={400}
-            height={400}
+            width={height}
+            height={height}
             data={dataPH}
             radialChartType="PTH"
             metricKey="totalP"
             unit="oz"
-            hideTooltip={false}
+            hideTooltip={isMinimized}
         />
     ),
 };
@@ -189,6 +189,7 @@ export const PointInTimeTab = ({
                             flexDirection: "row",
                             flexWrap: "wrap",
                             gap: "20px",
+                            alignItems: "flex-start",
                         }}
                     >
                         {group.activeCharts.map((chartKey) => {
@@ -199,48 +200,19 @@ export const PointInTimeTab = ({
                             const renderChart = RADIAL_CHART_RENDERERS[chartKey];
 
                             return (
-                                <div
+                                <MinimizeChartContainer
                                     key={chartKey}
-                                    className="svgContainer"
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        backgroundColor: "#ffffff",
-                                        borderRadius: "8px",
-                                        overflow: "hidden",
-                                    }}
+                                    title={title}
+                                    isEmpty={isEmpty}
+                                    emptyMessage="No data available for the selected filters."
+                                    expandedHeight={400}
+                                    minimizedHeight={0}
+                                    width="fit-content"
                                 >
-                                    <div
-                                        style={{
-                                            padding: "12px 16px 4px",
-                                            fontSize: "15px",
-                                            fontWeight: 600,
-                                            color: "rgb(71, 85, 105)",
-                                            textTransform: "uppercase",
-                                            textAlign: "center",
-                                        }}
-                                    >
-                                        {title}
-                                    </div>
-
-                                    {isEmpty ? (
-                                        <div
-                                            style={{
-                                                width: 440,
-                                                height: 360,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                color: "#64748b",
-                                                fontSize: "14px",
-                                            }}
-                                        >
-                                            No data available for the selected filters.
-                                        </div>
-                                    ) : (
-                                        <div>{renderChart(datasets)}</div>
-                                    )}
-                                </div>
+                                    {(height, isMinimized) =>
+                                        renderChart(datasets, height, isMinimized)
+                                    }
+                                </MinimizeChartContainer>
                             );
                         })}
                     </div>
