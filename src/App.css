@@ -38,6 +38,7 @@
 /* Header & Summary Metrics */
 .page-header {
   padding: 24px 28px;
+  padding-bottom: 0px;
   background-color: #ffffff;
 }
 
@@ -48,8 +49,6 @@
   flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 10px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #64748b;
 }
 
 .page-title {
@@ -84,9 +83,38 @@
   gap: 16px;
 }
 
-.header-metric-card {
-  padding: 0 20px;
+.header-summary-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
 }
+
+.header-metric-card {
+  flex: 1 1 240px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 20px;
+  border: 1px solid #64748b;
+}
+
+@media (max-width: 960px) {
+  .header-summary-section {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header-metric-card {
+    flex: none;
+    width: 100%;
+    padding: 16px 0 0;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #64748b;
+  }
+}
+
 
 /* Dashboard Layout: Sticky Sidebar + Main Content */
 .dashboard-layout {
@@ -94,7 +122,7 @@
   align-items: flex-start;
   gap: 24px;
   margin-top: 24px;
-  margin-left: 30px; 
+  margin-left: 30px;
 }
 
 .dashboard-sidebar {
@@ -106,14 +134,16 @@
 .dashboard-content {
   flex: 1 1 auto;
   min-width: 0;
+   width: 100%;
 }
 
 .dashboard-main {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  border-top: 1px solid rgb(100, 116, 139);
-  padding-top: 32px;
+  border-top: 1px solid #64748b;
+  border-left: 1px solid #64748b;
+  margin-right: 24px;
 }
 
 /* Tablet & Below (<= 960px): Stack Header Metrics & Sidebar */
@@ -153,10 +183,6 @@
     width: 100%;
     max-height: none;
     overflow-y: visible;
-  }
-
-  .dashboard-content {
-    width: 100%;
   }
 
   .dashboard-main {

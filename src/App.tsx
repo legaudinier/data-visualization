@@ -97,7 +97,7 @@ function App() {
   const pmOzTotal = Math.floor(sumTotals(activeDataPM, 'P', 'totalP'));
   const phOzTotal = Math.floor(sumTotals(activeDataPH, 'P', 'totalP'));
 
-    const handleOpenChart = (
+  const handleOpenChart = (
     chartKey: ChartType,
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
@@ -205,7 +205,7 @@ function App() {
     [selectedFilters, dateRange, timeRange]
   );
 
-    return (
+  return (
     <div className="app-shell">
       {/* Visually hidden live region for filter status updates */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
@@ -219,38 +219,34 @@ function App() {
           </h1>
         </div>
 
-        <div className="header-controls-row">
-          <section aria-label="Dataset Summary Metrics">
-            <div className="header-section-heading">Totals</div>
-            <div className="header-summary-section">
-              <HeaderTotalChips
-                title="Events"
-                value={totalEventsCount}
-                accentColor={allColor}
-                breakdownAriaLabel="Event breakdown by dataset"
-                items={eventItems}
-              />
+        <section aria-label="Dataset Summary Metrics" style={{ width: '100%' }}>
+          <div className="header-summary-section">
+            <HeaderTotalChips
+              title="Events"
+              value={totalEventsCount}
+              accentColor={allColor}
+              breakdownAriaLabel="Event breakdown by dataset"
+              items={eventItems}
+            />
+            <HeaderTotalChips
+              title="Duration"
+              value={totalDurationDays}
+              unit="days"
+              accentColor={allColor}
+              breakdownAriaLabel="Duration breakdown"
+              items={durationItems}
+            />
+            <HeaderTotalChips
+              title="Ounces"
+              value={pmOzTotal + phOzTotal}
+              unit="ounces"
+              accentColor={allColor}
+              breakdownAriaLabel="P breakdown"
+              items={ounceItems}
+            />
+          </div>
+        </section>
 
-              <HeaderTotalChips
-                title="Duration"
-                value={totalDurationDays}
-                unit="days"
-                accentColor={allColor}
-                breakdownAriaLabel="Duration breakdown"
-                items={durationItems}
-              />
-
-              <HeaderTotalChips
-                title="Ounces"
-                value={pmOzTotal + phOzTotal}
-                unit="ounces"
-                accentColor={allColor}
-                breakdownAriaLabel="P breakdown"
-                items={ounceItems}
-              />
-            </div>
-          </section>
-        </div>
       </header>
 
       {/* Responsive Sidebar + Content Shell */}

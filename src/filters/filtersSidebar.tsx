@@ -49,8 +49,8 @@ export const FilterSidebar = ({
                 style={{
                     display: 'flex',
                     alignItems: 'center',
-                    borderBottom: '1px solid #e2e8f0',
                     paddingBottom: '10px',
+                    paddingTop: '10px'
                 }}
             >
                 <span

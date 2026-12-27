@@ -30,12 +30,11 @@ export const HeaderTotalChips = ({
     unit,
     accentColor,
     breakdownAriaLabel,
-    items
+    items,
 }: HeaderTotalChipsProps) => {
-
     return (
-        <div className="header-metric-card">
-            <div style={{display: 'flex', justifyContent: 'space-between'}}>
+        <div className="header-metric-card" style={{ width: '100%', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
                 <h2
                     style={{
                         fontSize: '16px',
@@ -43,20 +42,20 @@ export const HeaderTotalChips = ({
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                         color: 'rgb(71, 85, 105)',
-                        marginTop: '0px'
+                        marginTop: 0,
                     }}
                 >
                     {title}
                 </h2>
                 <p
                     style={{
-                        margin: '0px 0 12px 0',
+                        margin: '0 0 12px 0',
                         fontSize: '16px',
                         fontWeight: 600,
                         color: accentColor,
                     }}
                 >
-                   {value} {unit}
+                    {value} {unit}
                 </p>
             </div>
 
@@ -66,6 +65,7 @@ export const HeaderTotalChips = ({
                     listStyle: 'none',
                     margin: 0,
                     padding: 0,
+                    width: '100%',
                     display: 'grid',
                     gridTemplateColumns: 'repeat(2, 1fr)',
                     gap: '6px',
@@ -73,38 +73,37 @@ export const HeaderTotalChips = ({
                     fontWeight: 600,
                 }}
             >
-                {items.map((item) => (
-                    <>
-                        {((item.id === 'bm' || item.id === 'bh') && unit === 'ounces') ?
-                            <li
-                                key={item.id}
-                                aria-label={item.ariaLabel}
-                                style={{
-                                    ...badgeStyle,
-                                    color: item.color,
-                                }}
-                            >
-                                &nbsp;
-                            </li>
+                {items.map((item) => {
+                    const isEmptyOuncePlaceholder =
+                        (item.id === 'bm' || item.id === 'bh') && unit === 'ounces';
 
-                            :
-                            (
-                                <li
-                                    key={item.id}
-                                    aria-label={item.ariaLabel}
-                                    style={{
-                                        ...badgeStyle,
-                                        border: item.isVisible
-                                            ? `1px solid ${item.color}`
-                                            : 'none',
-                                        color: item.color,
-                                    }}
-                                >
-                                    {item.isVisible && `${item.label}: ${item.value}`}
-                                </li>)
-                        }
-                    </>
-                ))}
+                    return isEmptyOuncePlaceholder ? (
+                        <li
+                            key={item.id}
+                            aria-label={item.ariaLabel}
+                            style={{
+                                ...badgeStyle,
+                                color: item.color,
+                            }}
+                        >
+                            &nbsp;
+                        </li>
+                    ) : (
+                        <li
+                            key={item.id}
+                            aria-label={item.ariaLabel}
+                            style={{
+                                ...badgeStyle,
+                                border: item.isVisible
+                                    ? `1px solid ${item.color}`
+                                    : 'none',
+                                color: item.color,
+                            }}
+                        >
+                            {item.isVisible && `${item.label}: ${item.value}`}
+                        </li>
+                    );
+                })}
             </ul>
         </div>
     );
