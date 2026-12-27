@@ -4,7 +4,8 @@ import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Scatterplot } from "../charts/scatterplot/Scatterplot";
 import { SwimlaneChart } from "../charts/swimLanes/swimlaneChart";
-import { ChartLegend } from '../charts/chartLegend'
+import { ChartLegend } from "../charts/chartLegend";
+import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
 
 export type EventDatasetGroup = {
     dataBM: any[];
@@ -22,25 +23,28 @@ type EventChartKey = Extract<ChartType, "scatterplot" | "swimlane">;
 
 const EVENT_CHART_KEYS: EventChartKey[] = ["scatterplot", "swimlane"];
 
-const EVENT_CHART_RENDERERS: Record<EventChartKey, (datasets: EventDatasetGroup) => ReactNode> = {
-    scatterplot: ({ dataBM, dataPM, dataBH, dataPH }) => (
+const EVENT_CHART_RENDERERS: Record<
+    EventChartKey,
+    (datasets: EventDatasetGroup, height: number) => ReactNode
+> = {
+    scatterplot: ({ dataBM, dataPM, dataBH, dataPH }, height) => (
         <Scatterplot
             dataBM={dataBM}
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            height={600}
+            height={height}
             circleSize={5}
             hideToolTip={false}
         />
     ),
-    swimlane: ({ dataBM, dataPM, dataBH, dataPH }) => (
+    swimlane: ({ dataBM, dataPM, dataBH, dataPH }, height) => (
         <SwimlaneChart
             dataBM={dataBM}
             dataPM={dataPM}
             dataBH={dataBH}
             dataPH={dataPH}
-            height={600}
+            height={height}
         />
     ),
 };
@@ -98,55 +102,16 @@ export const AllEventsTab = ({
                 const renderChart = EVENT_CHART_RENDERERS[chartKey];
 
                 return (
-                    <section
+                    <MinimizeChartContainer
                         key={chartKey}
-                        aria-label={title}
-                        className="svgContainer"
-                        style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            width: "100%",
-                            backgroundColor: "#ffffff",
-                            borderRadius: "8px",
-                            overflow: "hidden",
-                        }}
+                        title={title}
+                        isEmpty={isAllEmpty}
+                        expandedHeight={600}
+                        minimizedHeight={0}
+                        headerRight={<ChartLegend selected={selectedFilters} hideInactive={false} />}
                     >
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            marginBottom: '10px'
-                        }}>
-                            <div
-                                style={{
-                                    padding: "12px 16px 4px",
-                                    fontSize: "15px",
-                                    fontWeight: 600,
-                                    color: "rgb(71, 85, 105)",
-                                    textTransform: "uppercase",
-                                    textAlign: "center",
-                                }}
-                            >
-                                {title}
-                            </div>
-                            <ChartLegend selected={selectedFilters} hideInactive={false} />
-                        </div>
-
-                        {isAllEmpty ? (
-                            <div
-                                style={{
-                                    padding: "48px 24px",
-                                    textAlign: "center",
-                                    color: "#64748b",
-                                    fontSize: "14px",
-                                }}
-                            >
-                                No event data available for the selected filters.
-                            </div>
-                        ) : (
-                            <div>{renderChart(datasets)}</div>
-                        )}
-                    </section>
+                        {(height) => renderChart(datasets, height)}
+                    </MinimizeChartContainer>
                 );
             })}
         </div>

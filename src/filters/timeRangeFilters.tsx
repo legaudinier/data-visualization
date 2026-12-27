@@ -65,7 +65,7 @@ export const TimeRangeFilter = ({
                 style={{
                     fontSize: "16px",
                     fontWeight: 600,
-                    marginBottom: "6px",
+                    marginBottom: "12px",
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
                     color: "rgb(71, 85, 105)",
