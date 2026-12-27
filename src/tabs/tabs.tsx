@@ -45,7 +45,6 @@ export const Tabs: React.FC<TabsProps> = ({
             role="tablist"
             aria-label="Chart Categories"
             className="chart-tabs-list"
-            style={{ padding: '0px 28px' }}
         >
             {DashboardTabs.map((tab, index) => {
                 const isSelected = activeTab === tab.id;

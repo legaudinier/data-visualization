@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { allDataSets } from './data/orderedData'
+import { allDataSets } from './data/orderedData';
 import {
   allDataBM,
   allDataPM,
@@ -7,15 +7,15 @@ import {
   allDataPH,
   getDatasetsForChart,
   filterData,
-  sumTotals
+  sumTotals,
 } from './data/dataTools';
 import {
   allColor,
   CHART_OPTIONS,
-  type ChartType
+  type ChartType,
+  type DashboardTab,
 } from './data/constants';
-import { type DashboardTab } from './data/constants';
-import { ChartModal } from './modal/chartModal'
+import { ChartModal } from './modal/chartModal';
 import './App.css';
 import {
   type DatasetFilterState,
@@ -23,17 +23,17 @@ import {
 } from './filters/dataSetFilters';
 import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
-import { FilterSidebar } from './filters/filtersSidebar'
+import { FilterSidebar } from './filters/filtersSidebar';
 import { Tabs } from './tabs/tabs';
-import { AllEventsTab } from './tabs/AllEventsTab'
+import { AllEventsTab } from './tabs/AllEventsTab';
 import { AllTotalsTab } from './tabs/AllTotalsTab';
 import { PointInTimeTab } from './tabs/PointInTimeTab';
-import { AllChartsTab } from "./tabs/AllChartsTab";
-import { HeatmapsTab } from "./tabs/HeatmapsTab"
+import { AllChartsTab } from './tabs/AllChartsTab';
+import { HeatmapsTab } from './tabs/HeatmapsTab';
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');
-  const [activeTab, setActiveTab] = useState<DashboardTab>('allEvents')
+  const [activeTab, setActiveTab] = useState<DashboardTab>('allEvents');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [filterAnnouncement, setFilterAnnouncement] = useState<string>('');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -92,12 +92,12 @@ function App() {
   const HBDurationDays = selectedFilters.H_b ? sumTotals(activeDataBH) : 0;
   const HPDurationDays = selectedFilters.H_p ? sumTotals(activeDataPH) : 0;
 
-  const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0)
+  const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0);
 
-  const pmOzTotal = Math.floor(sumTotals(activeDataPM, 'P', 'totalP'))
-  const phOzTotal = Math.floor(sumTotals(activeDataPH, 'P', 'totalP'))
+  const pmOzTotal = Math.floor(sumTotals(activeDataPM, 'P', 'totalP'));
+  const phOzTotal = Math.floor(sumTotals(activeDataPH, 'P', 'totalP'));
 
-  const handleOpenChart = (
+    const handleOpenChart = (
     chartKey: ChartType,
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
@@ -108,7 +108,6 @@ function App() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    // Return keyboard focus to the button that opened the modal
     requestAnimationFrame(() => {
       lastTriggerRef.current?.focus();
     });
@@ -118,36 +117,27 @@ function App() {
     setSelectedFilters((prev) => {
       const next = { ...prev };
 
-      // 1. Handle Parent 'M' Click
       if (key === 'M') {
         const allMSelected = prev.M_b && prev.M_p;
         const targetState = !allMSelected;
         next.M = targetState;
         next.M_b = targetState;
         next.M_p = targetState;
-        setFilterAnnouncement(
-          `Dataset M ${targetState ? 'enabled' : 'disabled'}.`
-        );
+        setFilterAnnouncement(`Dataset M ${targetState ? 'enabled' : 'disabled'}.`);
         return next;
       }
 
-      // 2. Handle Parent 'H' Click
       if (key === 'H') {
         const allHSelected = prev.H_b && prev.H_p;
         const targetState = !allHSelected;
         next.H = targetState;
         next.H_b = targetState;
         next.H_p = targetState;
-        setFilterAnnouncement(
-          `Dataset H ${targetState ? 'enabled' : 'disabled'}.`
-        );
+        setFilterAnnouncement(`Dataset H ${targetState ? 'enabled' : 'disabled'}.`);
         return next;
       }
 
-      // 3. Handle Individual Child Click (M_b, M_p, H_b, H_p)
       next[key] = !prev[key];
-
-      // Keep parent keys in sync with their children
       next.M = next.M_b && next.M_p;
       next.H = next.H_b && next.H_p;
 
@@ -210,85 +200,28 @@ function App() {
     });
   };
 
-  const handleToggleAllCharts = (showAll: boolean) => {
-    setVisibleCharts(
-      CHART_OPTIONS.reduce((acc, chart) => {
-        acc[chart.key] = showAll;
-        return acc;
-      }, {} as Record<ChartType, boolean>)
-    );
-    setFilterAnnouncement(showAll ? 'All charts shown.' : 'All charts hidden.');
-  };
-
   const aggregatedDatasets = useMemo(
     () => getDatasetsForChart('lineChart', selectedFilters, dateRange, timeRange),
     [selectedFilters, dateRange, timeRange]
   );
 
-
-  return (
-    <div
-      style={{
-        width: '95%',
-        margin: '0 auto',
-        paddingTop: '20px',
-        fontFamily: 'Arial, Helvetica, sans-serif',
-      }}
-    >
+    return (
+    <div className="app-shell">
       {/* Visually hidden live region for filter status updates */}
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        style={{
-          position: 'absolute',
-          width: '1px',
-          height: '1px',
-          padding: 0,
-          margin: '-1px',
-          overflow: 'hidden',
-          clip: 'rect(0, 0, 0, 0)',
-          whiteSpace: 'nowrap',
-          border: 0,
-        }}
-      >
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {filterAnnouncement}
       </div>
+
       <header className="page-header">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            paddingBottom: '10px',
-            marginBottom: '20px',
-            borderBottom: '1px solid #64748b',
-          }}
-        >
-          <h1
-            style={{
-              margin: 0,
-              fontSize: '24px',
-              fontWeight: 700,
-              color: 'rgb(71, 85, 105)'
-            }}
-          >
-            730<span style={{ fontSize: '16px' }}>ish</span> Days - Data Visualization Project
+        <div className="page-title-bar">
+          <h1 className="page-title">
+            730<span className="page-title-sub">ish</span> Days - Data Visualization Project
           </h1>
         </div>
 
         <div className="header-controls-row">
           <section aria-label="Dataset Summary Metrics">
-            <div
-              style={{
-                fontSize: '20px',
-                fontWeight: 700,
-                marginBottom: '10px',
-                textTransform: 'uppercase',
-                color: 'rgb(71, 85, 105)',
-              }}
-            >
-              Totals
-            </div>
+            <div className="header-section-heading">Totals</div>
             <div className="header-summary-section">
               <HeaderTotalChips
                 title="Events"
@@ -320,93 +253,99 @@ function App() {
         </div>
       </header>
 
-      {/* Floating Filter Sidebar */}
-      <FilterSidebar
-        selectedFilters={selectedFilters}
-        onToggleDataset={handleToggle}
-        visibleCharts={visibleCharts}
-        onToggleChart={handleToggleChartVisibility}
-        onToggleAllCharts={handleToggleAllCharts}
-        dataMin={dataMin}
-        dataMax={dataMax}
-        dateRange={dateRange}
-        onDateRangeChange={setDateRange}
-        timeRange={timeRange}
-        onTimeRangeChange={setTimeRange}
-      />
-
-      {/* Main Content Area: Interactive Chart Grid */}
-      <Tabs
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        panelId="dashboard-charts-panel"
-      />
-      <main
-        aria-label="Data Visualizations"
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          borderTop: '1px solid rgb(100, 116, 139)',
-          margin: '0px 20px 50px 270px',
-          paddingTop: '50px'
-        }}
-      >
-        {/* // use modals ONLY for the all chart page */}
-        {activeTab === 'allEvents' &&
-          <AllEventsTab
-            visibleCharts={visibleCharts}
+      {/* Responsive Sidebar + Content Shell */}
+      <div className="dashboard-layout">
+        <aside className="dashboard-sidebar" aria-label="Dashboard Filters">
+          <FilterSidebar
             selectedFilters={selectedFilters}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
+            onToggleDataset={handleToggle}
+            visibleCharts={visibleCharts}
+            onToggleChart={handleToggleChartVisibility}
+            dataMin={dataMin}
+            dataMax={dataMax}
+            dateRange={dateRange}
+            onDateRangeChange={setDateRange}
+            timeRange={timeRange}
+            onTimeRangeChange={setTimeRange}
           />
-        }
-        {activeTab === 'allTotals' &&
-          <AllTotalsTab
-            visibleCharts={visibleCharts}
-            selectedFilters={selectedFilters}
-            aggDataBM={aggregatedDatasets.dataBM}
-            aggDataPM={aggregatedDatasets.dataPM}
-            aggDataBH={aggregatedDatasets.dataBH}
-            aggDataPH={aggregatedDatasets.dataPH} />}
-        {activeTab === 'pointInTime' &&
-          <PointInTimeTab
-            visibleCharts={visibleCharts}
-            selectedFilters={selectedFilters}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH} />}
-        {activeTab === 'heatmaps' &&
-          <HeatmapsTab
-            visibleCharts={visibleCharts}
-            selectedFilters={selectedFilters}
-            dateRange={dateRange}
-            timeRange={timeRange}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
-          />}
-        {activeTab === 'allCharts' &&
-          <AllChartsTab
-            onOpenChart={handleOpenChart}
-            visibleCharts={visibleCharts}
-            selectedFilters={selectedFilters}
-            dateRange={dateRange}
-            timeRange={timeRange}
-            dataBM={activeDataBM}
-            dataPM={activeDataPM}
-            dataBH={activeDataBH}
-            dataPH={activeDataPH}
-            aggDataBM={aggregatedDatasets.dataBM}
-            aggDataPM={aggregatedDatasets.dataPM}
-            aggDataBH={aggregatedDatasets.dataBH}
-            aggDataPH={aggregatedDatasets.dataPH}
-          />}
-      </main>
+        </aside>
+
+        <div className="dashboard-content">
+          <Tabs
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            panelId="dashboard-charts-panel"
+          />
+
+          <main
+            id="dashboard-charts-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            aria-label="Data Visualizations"
+            className="dashboard-main"
+          >
+            {activeTab === 'allEvents' && (
+              <AllEventsTab
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                dataBM={activeDataBM}
+                dataPM={activeDataPM}
+                dataBH={activeDataBH}
+                dataPH={activeDataPH}
+              />
+            )}
+            {activeTab === 'allTotals' && (
+              <AllTotalsTab
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                aggDataBM={aggregatedDatasets.dataBM}
+                aggDataPM={aggregatedDatasets.dataPM}
+                aggDataBH={aggregatedDatasets.dataBH}
+                aggDataPH={aggregatedDatasets.dataPH}
+              />
+            )}
+            {activeTab === 'pointInTime' && (
+              <PointInTimeTab
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                dataBM={activeDataBM}
+                dataPM={activeDataPM}
+                dataBH={activeDataBH}
+                dataPH={activeDataPH}
+              />
+            )}
+            {activeTab === 'heatmaps' && (
+              <HeatmapsTab
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                dateRange={dateRange}
+                timeRange={timeRange}
+                dataBM={activeDataBM}
+                dataPM={activeDataPM}
+                dataBH={activeDataBH}
+                dataPH={activeDataPH}
+              />
+            )}
+            {activeTab === 'allCharts' && (
+              <AllChartsTab
+                onOpenChart={handleOpenChart}
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                dateRange={dateRange}
+                timeRange={timeRange}
+                dataBM={activeDataBM}
+                dataPM={activeDataPM}
+                dataBH={activeDataBH}
+                dataPH={activeDataPH}
+                aggDataBM={aggregatedDatasets.dataBM}
+                aggDataPM={aggregatedDatasets.dataPM}
+                aggDataBH={aggregatedDatasets.dataBH}
+                aggDataPH={aggregatedDatasets.dataPH}
+              />
+            )}
+          </main>
+        </div>
+      </div>
 
       {/* Expanded Chart Modal */}
       <ChartModal

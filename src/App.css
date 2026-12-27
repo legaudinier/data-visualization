@@ -1,44 +1,123 @@
+/* Base Shell & Accessibility */
+.app-shell {
+  width: min(95%, 1600px);
+  margin: 0 auto;
+  padding: 20px 0 48px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared Controls & Hover States */
 .button {
-    color: rgb(105, 74, 189);
-    border: 2px solid rgb(105, 74, 189);
-    background-color: white;
-    border-radius: 10px;
-    font-weight: bold;
-    padding: 10px;
-    margin-right: 10px;
-    margin-bottom: 10px;
+  color: rgb(105, 74, 189);
+  border: 2px solid rgb(105, 74, 189);
+  background-color: #ffffff;
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 10px;
+  margin: 0 10px 10px 0;
+  cursor: pointer;
 }
 
 .svgContainer:hover {
-    cursor: 'pointer';
-    background: #f9f9f9;
+  cursor: pointer;
+  background: #f9f9f9;
 }
-/* Desktop Header Layout (Default) */
+
+/* Header & Summary Metrics */
 .page-header {
   padding: 24px 28px;
   background-color: #ffffff;
 }
 
+.page-title-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #64748b;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  color: rgb(71, 85, 105);
+}
+
+.page-title-sub {
+  font-size: 0.7em;
+}
+
 .header-controls-row {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
   gap: 16px;
   align-items: stretch;
 }
 
+.header-section-heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  color: rgb(71, 85, 105);
+}
+
 .header-summary-section {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
+  gap: 16px;
 }
 
 .header-metric-card {
   padding: 0 20px;
 }
 
-/* Mobile & Tablet: Stack Header in a Column */
-@media (max-width: 900px) {
+/* Dashboard Layout: Sticky Sidebar + Main Content */
+.dashboard-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 24px;
+  margin-left: 30px; 
+}
+
+.dashboard-sidebar {
+  flex: 0 0 250px;
+  position: sticky;
+  top: 16px;
+}
+
+.dashboard-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dashboard-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-top: 1px solid rgb(100, 116, 139);
+  padding-top: 32px;
+}
+
+/* Tablet & Below (<= 960px): Stack Header Metrics & Sidebar */
+@media (max-width: 960px) {
   .page-header {
     padding: 16px 20px;
   }
@@ -56,10 +135,50 @@
   .header-metric-card,
   .header-metric-card--bordered-both,
   .header-metric-card--last {
-    padding: 16px 0 0 0;
+    padding: 16px 0 0;
     border-left: none;
     border-right: none;
     border-top: 1px solid #64748b;
     min-height: auto;
+  }
+
+  .dashboard-layout {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dashboard-sidebar {
+    position: static;
+    flex: none;
+    width: 100%;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .dashboard-content {
+    width: 100%;
+  }
+
+  .dashboard-main {
+    padding-top: 20px;
+  }
+}
+
+/* Mobile (<= 600px): Compact Spacing & Horizontal Scroll Tabs */
+@media (max-width: 600px) {
+  .app-shell {
+    width: 94%;
+    padding-top: 14px;
+  }
+
+  .header-summary-section {
+    gap: 12px;
+  }
+
+  .chart-tabs-list {
+    padding: 0 8px !important;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
   }
 }

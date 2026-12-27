@@ -13,7 +13,6 @@ export type FilterSidebarProps = {
     onToggleDataset: (key: DatasetKey) => void;
     visibleCharts: Record<ChartType, boolean>;
     onToggleChart: (key: ChartType, label: string) => void;
-    onToggleAllCharts: (showAll: boolean) => void;
     dataMin: number;
     dataMax: number;
     dateRange: [number, number];
@@ -27,7 +26,6 @@ export const FilterSidebar = ({
     onToggleDataset,
     visibleCharts,
     onToggleChart,
-    onToggleAllCharts,
     dataMin,
     dataMax,
     dateRange,
@@ -36,72 +34,60 @@ export const FilterSidebar = ({
     onTimeRangeChange,
 }: FilterSidebarProps) => {
     return (
-        <aside
-            aria-label="Dashboard Filters"
+        <div
+            id="floating-filter-panel"
             style={{
-                position: 'absolute',
-                top: '350px',
-                left: '75px',
-                zIndex: 40,
-                paddingRight: '30px'
+                width: '100%',
+                boxSizing: 'border-box',
+                backgroundColor: '#ffffff',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
             }}
         >
             <div
-                id="floating-filter-panel"
                 style={{
-                    maxHeight: 'calc(100vh - 48px)',
-                    overflowY: 'auto',
-                    backgroundColor: '#ffffff',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: '16px',
+                    alignItems: 'center',
+                    borderBottom: '1px solid #e2e8f0',
+                    paddingBottom: '10px',
                 }}
             >
-                <div
+                <span
                     style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        borderBottom: '1px solid #e2e8f0',
-                        paddingBottom: '10px',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'rgb(71, 85, 105)',
                     }}
                 >
-                    <span
-                        style={{
-                            fontSize: '16px',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            color: 'rgb(71, 85, 105)',
-                        }}
-                    >
-                        Filters
-                    </span>
-                </div>
-
-                <DatasetFilters
-                    selected={selectedFilters}
-                    onToggle={onToggleDataset}
-                />
-
-                <DataRangeFilter
-                    min={dataMin}
-                    max={dataMax}
-                    value={dateRange}
-                    onRangeChange={onDateRangeChange}
-                />
-
-                <TimeRangeFilter
-                    value={timeRange}
-                    onRangeChange={onTimeRangeChange}
-                    step={0.5}
-                />
-
-                <ChartVisibilityFilter
-                    visibleCharts={visibleCharts}
-                    selectedFilters={selectedFilters}
-                    onToggleChart={onToggleChart}
-                    onToggleAll={onToggleAllCharts}
-                />
+                    Filters
+                </span>
             </div>
-        </aside>
+
+            <DatasetFilters
+                selected={selectedFilters}
+                onToggle={onToggleDataset}
+            />
+
+            <DataRangeFilter
+                min={dataMin}
+                max={dataMax}
+                value={dateRange}
+                onRangeChange={onDateRangeChange}
+            />
+
+            <TimeRangeFilter
+                value={timeRange}
+                onRangeChange={onTimeRangeChange}
+                step={0.5}
+            />
+
+            <ChartVisibilityFilter
+                visibleCharts={visibleCharts}
+                selectedFilters={selectedFilters}
+                onToggleChart={onToggleChart}
+            />
+        </div>
     );
 };
