@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
-import { DashboardTabs, type DashboardTab } from '../data/constants';
-import './tabs.css'
+import { DashboardTabs } from '../data/constants';
+import type { DashboardTab } from '../data/constants';
+import './tabs.css';
 
 interface TabsProps {
     activeTab: DashboardTab;
@@ -44,10 +45,7 @@ export const Tabs: React.FC<TabsProps> = ({
             role="tablist"
             aria-label="Chart Categories"
             className="chart-tabs-list"
-            style={{
-                padding: '0px 28px'
-
-            }}
+            style={{ padding: '0px 28px' }}
         >
             {DashboardTabs.map((tab, index) => {
                 const isSelected = activeTab === tab.id;
@@ -67,10 +65,10 @@ export const Tabs: React.FC<TabsProps> = ({
                         onClick={() => onTabChange(tab.id)}
                         onKeyDown={(e) => handleKeyDown(e, index)}
                     >
-            {tab.label}
-        </button>
-    );
-})}
-        </div >
+                        {tab.label}
+                    </button>
+                );
+            })}
+        </div>
     );
 };

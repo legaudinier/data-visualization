@@ -61,14 +61,14 @@ export const DataRangeFilter = ({
     };
 
     return (
-        <div style={{ width: "170px", padding: "30px 0" }}>
+        <div>
             {/* Top Row: Label + Clean Segmented Pill */}
             <div
                 style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    marginBottom: "8px",
+                    marginBottom: "12px",
                 }}
             >
                 <span

@@ -17,15 +17,13 @@ import {
 import { type DashboardTab } from './data/constants';
 import { ChartModal } from './modal/chartModal'
 import './App.css';
-import DatasetFilters, {
+import {
   type DatasetFilterState,
   type DatasetKey,
 } from './filters/dataSetFilters';
-import { DataRangeFilter } from './filters/dataRangeFilter';
-import { TimeRangeFilter } from './filters/timeRangeFilters'
 import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
-import { ChartVisibilityFilter } from './filters/chartVisibilityFilter'
+import { FilterSidebar } from './filters/filtersSidebar'
 import { Tabs } from './tabs/tabs';
 import { AllEventsTab } from './tabs/AllEventsTab'
 import { AllTotalsTab } from './tabs/AllTotalsTab';
@@ -256,7 +254,6 @@ function App() {
       >
         {filterAnnouncement}
       </div>
-      {/* Page Header & Controls */}
       <header className="page-header">
         <div
           style={{
@@ -280,7 +277,7 @@ function App() {
         </div>
 
         <div className="header-controls-row">
-          <div>
+          <section aria-label="Dataset Summary Metrics">
             <div
               style={{
                 fontSize: '20px',
@@ -288,48 +285,6 @@ function App() {
                 marginBottom: '10px',
                 textTransform: 'uppercase',
                 color: 'rgb(71, 85, 105)',
-              }}
-            >
-              Filters
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <DatasetFilters
-                selected={selectedFilters}
-                onToggle={handleToggle}
-              />
-              <ChartVisibilityFilter
-                visibleCharts={visibleCharts}
-                selectedFilters={selectedFilters}
-                onToggleChart={handleToggleChartVisibility}
-                onToggleAll={handleToggleAllCharts}
-              />
-            </div>
-          </div>
-          <DataRangeFilter
-            min={dataMin}
-            max={dataMax}
-            value={dateRange}
-            onRangeChange={setDateRange}
-          />
-          <TimeRangeFilter
-            value={timeRange}
-            onRangeChange={setTimeRange}
-            step={0.5}
-          />
-
-          {/* Dataset Summary Region */}
-          <section
-            aria-label="Dataset Summary Metrics"
-            style={{ borderLeft: '1px solid rgb(100, 116, 139)' }}
-          >
-            <div
-              style={{
-                fontSize: '20px',
-                fontWeight: 700,
-                marginBottom: '10px',
-                textTransform: 'uppercase',
-                color: 'rgb(71, 85, 105)',
-                paddingLeft: '20px'
               }}
             >
               Totals
@@ -365,6 +320,21 @@ function App() {
         </div>
       </header>
 
+      {/* Floating Filter Sidebar */}
+      <FilterSidebar
+        selectedFilters={selectedFilters}
+        onToggleDataset={handleToggle}
+        visibleCharts={visibleCharts}
+        onToggleChart={handleToggleChartVisibility}
+        onToggleAllCharts={handleToggleAllCharts}
+        dataMin={dataMin}
+        dataMax={dataMax}
+        dateRange={dateRange}
+        onDateRangeChange={setDateRange}
+        timeRange={timeRange}
+        onTimeRangeChange={setTimeRange}
+      />
+
       {/* Main Content Area: Interactive Chart Grid */}
       <Tabs
         activeTab={activeTab}
@@ -378,7 +348,7 @@ function App() {
           flexDirection: 'row',
           flexWrap: 'wrap',
           borderTop: '1px solid rgb(100, 116, 139)',
-          margin: '0px 20px 50px 28px',
+          margin: '0px 20px 50px 270px',
           paddingTop: '50px'
         }}
       >
