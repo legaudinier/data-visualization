@@ -4,14 +4,10 @@ import * as d3 from 'd3';
 export interface ChartBrushProps {
   width: number;
   height?: number;
-  /** Translate offset inside the parent SVG */
   x?: number;
   y?: number;
-  /** Increment or change this key (e.g. a reset counter or dataset hash) to clear the brush */
   resetTrigger?: unknown;
-  /** Emits [x0, x1] in pixel coordinates (0 to width), or null when cleared */
   onBrushChange: (selection: [number, number] | null) => void;
-  /** Optional miniature preview shapes rendered inside the brush track */
   children?: React.ReactNode;
 }
 
@@ -26,8 +22,8 @@ export const ChartBrush: React.FC<ChartBrushProps> = ({
 }) => {
   const brushRef = useRef<SVGGElement | null>(null);
   const brushBehaviorRef = useRef<d3.BrushBehavior<unknown> | null>(null);
+  const prevWidthRef = useRef<number>(width);
 
-  // Keep latest callback without re-attaching D3 brush on every render
   const onBrushChangeRef = useRef(onBrushChange);
   onBrushChangeRef.current = onBrushChange;
 
@@ -35,12 +31,16 @@ export const ChartBrush: React.FC<ChartBrushProps> = ({
     if (!brushRef.current || width <= 0 || height <= 0) return;
 
     const brushGroup = d3.select(brushRef.current);
-    const topLeft = Array.of(0, 0) as [number, number];
-    const bottomRight: [number, number] = [width, height];
+    const existingSelection = d3.brushSelection(brushRef.current) as [number, number] | null;
+
+    const brushExtent: [[number, number], [number, number]] = [
+      Array.of(0, 0) as [number, number],
+      [width, height],
+    ];
 
     const brush = d3
       .brushX()
-      .extent([topLeft, bottomRight])
+      .extent(brushExtent)
       .on('brush end', (event) => {
         if (!event.sourceEvent) return;
 
@@ -50,7 +50,8 @@ export const ChartBrush: React.FC<ChartBrushProps> = ({
           return;
         }
 
-        const [x0, x1] = selection;
+        const x0 = Math.max(0, Math.min(width, selection[0]));
+        const x1 = Math.max(0, Math.min(width, selection[1]));
         if (Math.abs(x1 - x0) < 4) return;
 
         onBrushChangeRef.current([x0, x1]);
@@ -59,12 +60,26 @@ export const ChartBrush: React.FC<ChartBrushProps> = ({
     brushBehaviorRef.current = brush;
     brushGroup.call(brush);
 
+    if (existingSelection && prevWidthRef.current > 0 && prevWidthRef.current !== width) {
+      const ratio = width / prevWidthRef.current;
+      const scaledX0 = Math.max(0, Math.min(width, existingSelection[0] * ratio));
+      const scaledX1 = Math.max(0, Math.min(width, existingSelection[1] * ratio));
+
+      if (scaledX1 - scaledX0 >= 4) {
+        brushGroup.call(brush.move, [scaledX0, scaledX1]);
+      } else {
+        brushGroup.call(brush.move, null);
+        onBrushChangeRef.current(null);
+      }
+    }
+
+    prevWidthRef.current = width;
+
     return () => {
       brushGroup.on('.brush', null);
     };
   }, [width, height]);
 
-  // Clear selection programmatically when resetTrigger changes
   useEffect(() => {
     if (brushRef.current && brushBehaviorRef.current) {
       d3.select(brushRef.current).call(brushBehaviorRef.current.move, null);

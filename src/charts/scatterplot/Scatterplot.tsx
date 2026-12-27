@@ -44,7 +44,6 @@ export const Scatterplot = ({
     const [resetCount, setResetCount] = useState(0);
     const clipId = useId();
 
-    // Measure parent container width whenever explicit `width` prop is omitted
     useEffect(() => {
         if (width !== undefined) {
             setMeasuredWidth(width);
@@ -67,7 +66,6 @@ export const Scatterplot = ({
     const effectiveWidth = width ?? measuredWidth;
     const showBrush = enableBrush && !hideToolTip;
 
-    // Explicitly bind each dataset to its fixed color and label before merging
     const activeData = useMemo(
         () => [
             ...dataBM.map((d) => ({ ...d, circleColor: bColor, datasetLabel: d.dataSet })),
@@ -82,49 +80,53 @@ export const Scatterplot = ({
     const boundsWidth = Math.max(0, effectiveWidth - MARGIN.right - MARGIN.left);
     const boundsHeight = Math.max(0, height - 100 - extraBottomSpace);
 
-    const fullXDomain = useMemo<[number, number]>(() => {
+    const [fullXMin, fullXMax] = useMemo<[number, number]>(() => {
         const [min, max] = d3.extent(activeData, (d) => Number(d.date));
         return [min ?? 0, max ?? 0];
     }, [activeData]);
 
-    // Main Y scale (0 to 24 hours)
+    const fullXDomain = useMemo<[number, number]>(
+        () => [fullXMin, fullXMax],
+        [fullXMin, fullXMax]
+    );
+
     const yScale = useMemo(
-        () => d3.scaleLinear().domain(Array.of(0, 24)).range([boundsHeight, 0]),
+        () => d3.scaleLinear().domain([0, 24]).range([boundsHeight, 0]),
         [boundsHeight]
     );
 
     const xPad = circleSize + 4;
 
-    // Main X scale (zooms to brushed day range)
-    const xScale: any = useMemo(
-        () =>
-            d3
-                .scaleLinear()
-                .domain(zoomedXDomain ?? fullXDomain)
-                .range([xPad, Math.max(xPad, boundsWidth - xPad)]),
-        [zoomedXDomain, fullXDomain, boundsWidth, xPad]
-    );
+    const xScale: any = useMemo(() => {
+        const range: [number, number] = zoomedXDomain
+            ? [0, Math.max(0, boundsWidth)]
+            : [xPad, Math.max(xPad, boundsWidth - xPad)];
 
-    // Overview X scale for the brush strip (always spans the full day range)
+        return d3
+            .scaleLinear()
+            .domain(zoomedXDomain ?? fullXDomain)
+            .range(range);
+    }, [zoomedXDomain, fullXDomain, boundsWidth, xPad]);
+
     const overviewXScale = useMemo(
         () =>
             d3
                 .scaleLinear()
                 .domain(fullXDomain)
-                .range([xPad, Math.max(xPad, boundsWidth - xPad)]),
-        [fullXDomain, boundsWidth, xPad]
+                .range([0, Math.max(0, boundsWidth)]),
+        [fullXDomain, boundsWidth]
     );
 
     const overviewYScale = useMemo(
-        () => d3.scaleLinear().domain(Array.of(0, 24)).range([BRUSH_HEIGHT - 4, 4]),
+        () => d3.scaleLinear().domain([0, 24]).range([BRUSH_HEIGHT - 4, 4]),
         []
     );
 
-    // Reset brush only when underlying date domain or showBrush changes
+    // Only reset brush when the numeric min/max day bounds or showBrush actually change
     useEffect(() => {
         setZoomedXDomain(null);
         setResetCount((c) => c + 1);
-    }, [fullXDomain, showBrush]);
+    }, [fullXMin, fullXMax, showBrush]);
 
     if (activeData.length === 0) {
         return <EmptyChart width={effectiveWidth} height={height} />;
@@ -136,7 +138,6 @@ export const Scatterplot = ({
         setResetCount((c) => c + 1);
     };
 
-    // Main scatterplot circles
     const allShapes = activeData.map((d, i) => {
         const [hours, minutes] = d.time.split(':').map(Number);
         const cx = xScale(Number(d.date));
@@ -170,7 +171,6 @@ export const Scatterplot = ({
         );
     });
 
-    // Miniature preview dots inside the brush strip
     const overviewShapes = showBrush
         ? activeData.map((d, i) => {
             const [hours, minutes] = d.time.split(':').map(Number);
@@ -212,10 +212,8 @@ export const Scatterplot = ({
                     height={boundsHeight}
                     transform={`translate(${[MARGIN.left, 30].join(",")})`}
                 >
-                    {/* Y axis */}
                     <AxisLeft yScale={yScale} pixelsPerTick={40} width={boundsWidth} />
 
-                    {/* X axis */}
                     <g transform={`translate(0, ${boundsHeight})`}>
                         <AxisBottom
                             xScale={xScale}
@@ -224,10 +222,8 @@ export const Scatterplot = ({
                         />
                     </g>
 
-                    {/* Clipped Circles */}
                     <g clipPath={`url(#${clipId})`}>{allShapes}</g>
 
-                    {/* Horizontal Brush Strip underneath the X-axis */}
                     {showBrush && (
                         <ChartBrush
                             width={boundsWidth}
@@ -236,13 +232,19 @@ export const Scatterplot = ({
                             resetTrigger={resetCount}
                             onBrushChange={(selection) => {
                                 setHovered(null);
+                                if (!selection || selection[1] - selection[0] < 2) {
+                                    setZoomedXDomain(null);
+                                    return;
+                                }
+
+                                const rawStart = overviewXScale.invert(selection[0]);
+                                const rawEnd = overviewXScale.invert(selection[1]);
+
+                                const clampedStart = Math.max(fullXMin, Math.min(fullXMax, rawStart));
+                                const clampedEnd = Math.max(fullXMin, Math.min(fullXMax, rawEnd));
+
                                 setZoomedXDomain(
-                                    selection
-                                        ? [
-                                            overviewXScale.invert(selection[0]),
-                                            overviewXScale.invert(selection[1]),
-                                        ]
-                                        : null
+                                    clampedEnd > clampedStart ? [clampedStart, clampedEnd] : null
                                 );
                             }}
                         >
@@ -252,7 +254,6 @@ export const Scatterplot = ({
                 </g>
             </svg>
 
-            {/* Tooltip */}
             {!hideToolTip && (
                 <div
                     style={{
