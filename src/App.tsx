@@ -25,11 +25,11 @@ import { HeaderTotalChips } from './header/headerTotalChips';
 import { buildChipItems } from './header/headerTotalChips.helpers';
 import { FilterSidebar } from './filters/filtersSidebar';
 import { Tabs } from './tabs/tabs';
-import { AllEventsTab } from './tabs/AllEventsTab'
-import { AllTotalsTab } from './tabs/AllTotalsTab';
-import { PointInTimeTab } from './tabs/PointInTimeTab';
-import { AllChartsTab } from './tabs/AllChartsTab';
-import { HeatmapsTab } from './tabs/HeatmapsTab';
+import { AllEventsTab } from './tabs/allEventsTab'
+import { AllTotalsTab } from './tabs/allTotalsTab';
+import { PointInTimeTab } from './tabs/pointInTimeTab';
+import { AllChartsTab } from './tabs/allChartsTab';
+import { HeatmapsTab } from './tabs/heatmapsTab';
 
 function App() {
   const [active, setActive] = useState<ChartType | ''>('');

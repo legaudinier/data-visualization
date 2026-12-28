@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { RadialChart } from "../charts/radialChart/radialChart";
-import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
+import { MinimizeChartContainer } from "../charts/minimizeChartContainer";
 import { ChartLegend, type LegendDatasetKey } from "../charts/chartLegend";
 
 type RadialChartKey = Extract<

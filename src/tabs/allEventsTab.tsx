@@ -4,7 +4,7 @@ import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Scatterplot } from "../charts/scatterplot/scatterplot";
 import { SwimlaneChart } from "../charts/swimLanes/swimlaneChart";
 import { ChartLegend } from "../charts/chartLegend";
-import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
+import { MinimizeChartContainer } from "../charts/minimizeChartContainer";
 
 export type EventDatasetGroup = {
     dataBM: any[];
