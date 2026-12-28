@@ -1,4 +1,3 @@
-// src/filters/filterSidebar.tsx
 import DatasetFilters, {
     type DatasetFilterState,
     type DatasetKey,
@@ -19,6 +18,7 @@ export type FilterSidebarProps = {
     onDateRangeChange: (range: [number, number]) => void;
     timeRange: [number, number];
     onTimeRangeChange: (range: [number, number]) => void;
+    onResetAll: () => void;
 };
 
 export const FilterSidebar = ({
@@ -32,7 +32,16 @@ export const FilterSidebar = ({
     onDateRangeChange,
     timeRange,
     onTimeRangeChange,
+    onResetAll,
 }: FilterSidebarProps) => {
+    const isDefaultState =
+        Object.values(selectedFilters).every(Boolean) &&
+        Object.values(visibleCharts).every(Boolean) &&
+        dateRange[0] === dataMin &&
+        dateRange[1] === dataMax &&
+        timeRange[0] === 0 &&
+        timeRange[1] === 24;
+
     return (
         <div
             id="floating-filter-panel"
@@ -49,8 +58,10 @@ export const FilterSidebar = ({
                 style={{
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
                     paddingBottom: '10px',
-                    paddingTop: '10px'
+                    paddingTop: '10px',
                 }}
             >
                 <span
@@ -63,6 +74,26 @@ export const FilterSidebar = ({
                 >
                     Filters
                 </span>
+
+                <button
+                    type="button"
+                    onClick={onResetAll}
+                    disabled={isDefaultState}
+                    aria-label="Reset all filters"
+                    style={{
+                        padding: '4px 10px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        borderRadius: '6px',
+                        border: '1px solid rgb(203, 213, 225)',
+                        backgroundColor: isDefaultState ? 'rgb(248, 250, 252)' : '#ffffff',
+                        color: isDefaultState ? 'rgb(148, 163, 184)' : 'rgb(71, 85, 105)',
+                        cursor: isDefaultState ? 'not-allowed' : 'pointer',
+                        transition: 'background-color 150ms ease, color 150ms ease',
+                    }}
+                >
+                    Reset All
+                </button>
             </div>
 
             <DatasetFilters

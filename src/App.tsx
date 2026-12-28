@@ -149,6 +149,26 @@ function App() {
     });
   };
 
+  const handleResetFilters = () => {
+    setSelectedFilters({
+      M: true,
+      M_b: true,
+      M_p: true,
+      H: true,
+      H_b: true,
+      H_p: true,
+    });
+    setVisibleCharts(
+      CHART_OPTIONS.reduce((acc, chart) => {
+        acc[chart.key] = true;
+        return acc;
+      }, {} as Record<ChartType, boolean>)
+    );
+    setDateRange([dataMin, dataMax]);
+    setTimeRange([0, 24]);
+    setFilterAnnouncement('All filters reset to default.');
+  };
+
   const eventItems = buildChipItems(
     {
       bm: activeDataBM.length,
@@ -263,6 +283,7 @@ function App() {
             onDateRangeChange={setDateRange}
             timeRange={timeRange}
             onTimeRangeChange={setTimeRange}
+            onResetAll={handleResetFilters}
           />
         </aside>
 
