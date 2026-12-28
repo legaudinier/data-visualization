@@ -121,17 +121,18 @@ export const buildChipItems = (
 
         const isEventsMetric = ariaUnit.toLowerCase().includes('event');
         const isOuncesMetric = ariaUnit.toLowerCase().includes('ounce');
-        const formattedValue = isEventsMetric
-            ? Math.round(rawValue).toString()
-            : rawValue.toFixed(1);
+        const formattedValue =
+            isEventsMetric || isOuncesMetric
+                ? Math.round(rawValue).toString()
+                : rawValue.toFixed(1);
 
         let hoverValue: string | undefined;
         let hoverAriaLabel: string | undefined;
 
         if (isOuncesMetric && rawValue >= OUNCES_PER_GALLON) {
-            const gallons = (rawValue / OUNCES_PER_GALLON).toFixed(0);
+            const gallons = Math.round(rawValue / OUNCES_PER_GALLON);
             hoverValue = `${gallons} gal`;
-            hoverAriaLabel = `${slot.ariaPrefix}: ${gallons} gallons`;
+            hoverAriaLabel = `${slot.ariaPrefix}: ${gallons} ${gallons === 1 ? 'gallon' : 'gallons'}`;
         }
 
         return {

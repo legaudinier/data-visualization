@@ -1,3 +1,4 @@
+// src/data/constants.ts
 import type { DatasetFilterState } from '../filters/dataSetFilters';
 
 // 1. Colors
@@ -42,16 +43,16 @@ export const CHART_OPTIONS: readonly ChartOption[] = [
     { key: 'lineChart', label: 'Line Chart', modalTitle: 'Line Plot' },
     // { key: 'barChart', label: 'Bar Chart', modalTitle: 'Bar Chart' },
     { key: 'bubble', label: 'Bubble Plot Chart', modalTitle: 'Bubble Plot' },
-    { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },
-    { key: 'bHeatmapH', label: 'H: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_b', noScroll: true },
-    { key: 'pHeatmapM', label: 'M: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_p', noScroll: true },
-    { key: 'pHeatmapH', label: 'H: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_p', noScroll: true },
     { key: 'radialChartBM', label: 'M: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'M_b', noScroll: true },
     { key: 'radialChartPM', label: 'M: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartBH', label: 'H: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'H_b', noScroll: true },
     { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'H_p', noScroll: true },
     { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'H_p', noScroll: true },
+    { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },
+    { key: 'bHeatmapH', label: 'H: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_b', noScroll: true },
+    { key: 'pHeatmapM', label: 'M: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_p', noScroll: true },
+    { key: 'pHeatmapH', label: 'H: Pump - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_p', noScroll: true },
 ];
 
 export const modalTitles = Object.fromEntries(
@@ -62,7 +63,7 @@ export const chartsWithoutScroll = new Set<ChartType>(
     CHART_OPTIONS.filter((c) => 'noScroll' in c && c.noScroll).map((c) => c.key)
 );
 
-// 5. Chip Slots
+// 3. Chip Slots
 export type ChipSlotConfig = {
     id: 'bm' | 'bh' | 'pm' | 'ph';
     filterKey: keyof DatasetFilterState;
@@ -78,7 +79,7 @@ export const CHIP_SLOT_CONFIG: ChipSlotConfig[] = [
     { id: 'ph', filterKey: 'H_p', label: 'Pump', ariaPrefix: 'P H', color: pColorH },
 ];
 
-
+// 4. Dashboard Tabs & Chart Mappings
 export type DashboardTab = 'allCharts' | 'allEvents' | 'allTotals' | 'pointInTime' | 'heatmaps';
 
 export interface TabOption {
@@ -91,23 +92,22 @@ export const DashboardTabs: TabOption[] = [
     { id: 'allTotals', label: 'All Totals' },
     { id: 'pointInTime', label: 'Point in Time' },
     { id: 'heatmaps', label: 'Heatmaps' },
-    { id: 'allCharts', label: 'All Charts' }
+    { id: 'allCharts', label: 'All Charts' },
 ];
-
 
 export const chartTabMap: Record<ChartType, Exclude<DashboardTab, 'allCharts'>[]> = {
     scatterplot: ['allEvents'],
     lineChart: ['allTotals'],
     swimlane: ['allEvents'],
     bubble: ['allTotals'],
-    bHeatmapM: ['heatmaps'],
-    pHeatmapM: ['heatmaps'],
-    bHeatmapH: ['heatmaps'],
-    pHeatmapH: ['heatmaps'],
     radialChartBM: ['pointInTime'],
     radialChartPM: ['pointInTime'],
     radialChartPTM: ['pointInTime'],
     radialChartBH: ['pointInTime'],
     radialChartPH: ['pointInTime'],
     radialChartPTH: ['pointInTime'],
+    bHeatmapM: ['heatmaps'],
+    pHeatmapM: ['heatmaps'],
+    bHeatmapH: ['heatmaps'],
+    pHeatmapH: ['heatmaps'],
 };

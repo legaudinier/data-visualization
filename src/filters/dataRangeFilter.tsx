@@ -73,7 +73,7 @@ export const DataRangeFilter = ({
             >
                 <span
                     style={{
-                        fontSize: "16px",
+                        fontSize: "14px",
                         fontWeight: 600,
                         textTransform: "uppercase",
                         letterSpacing: "0.05em",

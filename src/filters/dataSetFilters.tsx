@@ -71,6 +71,118 @@ const filterGroups: FilterGroup[] = [
   },
 ];
 
+interface CustomCheckboxProps {
+  checked: boolean;
+  indeterminate?: boolean;
+  ariaLabel: string;
+  accentColor: string;
+  size?: number;
+  onChange: () => void;
+}
+
+const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
+  checked,
+  indeterminate = false,
+  ariaLabel,
+  accentColor,
+  size = 16,
+  onChange,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  const isFilled = checked || indeterminate;
+
+  return (
+    <span
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: `${size}px`,
+        height: `${size}px`,
+        flexShrink: 0,
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="checkbox"
+        checked={checked}
+        aria-checked={indeterminate ? 'mixed' : checked}
+        aria-label={ariaLabel}
+        onChange={onChange}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          margin: 0,
+          opacity: 0,
+          cursor: 'pointer',
+        }}
+      />
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: `${size}px`,
+          height: `${size}px`,
+          borderRadius: '3px',
+          backgroundColor: isFilled ? accentColor : '#ffffff',
+          border: isFilled
+            ? `1.5px solid ${accentColor}`
+            : '1.5px solid rgb(148, 163, 184)',
+          boxSizing: 'border-box',
+          pointerEvents: 'none',
+          transition: 'background-color 120ms ease, border-color 120ms ease',
+        }}
+      >
+        {indeterminate ? (
+          <svg
+            width={size - 4}
+            height={size - 4}
+            viewBox="0 0 12 12"
+            fill="none"
+          >
+            <line
+              x1="2.5"
+              y1="6"
+              x2="9.5"
+              y2="6"
+              stroke="#ffffff"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        ) : checked ? (
+          <svg
+            width={size - 4}
+            height={size - 4}
+            viewBox="0 0 12 12"
+            fill="none"
+          >
+            <polyline
+              points="2 6.2 4.8 9 10 3"
+              stroke="#ffffff"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : null}
+      </span>
+    </span>
+  );
+};
+
 interface NestedCheckboxGroupProps {
   group: FilterGroup;
   selected: DatasetFilterState;
@@ -84,8 +196,6 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
   onToggle,
   colors,
 }) => {
-  const parentRef = useRef<HTMLInputElement>(null);
-
   const checkedChildrenCount = group.children.filter(
     (child) => selected[child.key]
   ).length;
@@ -93,12 +203,6 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
   const isAllChecked = checkedChildrenCount === group.children.length;
   const isIndeterminate =
     checkedChildrenCount > 0 && checkedChildrenCount < group.children.length;
-
-  useEffect(() => {
-    if (parentRef.current) {
-      parentRef.current.indeterminate = isIndeterminate;
-    }
-  }, [isIndeterminate]);
 
   const parentAccentColor = colors?.[group.parentKey] ?? group.accentColor;
 
@@ -123,22 +227,16 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
           color: 'rgb(71, 85, 105)',
           marginBottom: '10px',
           userSelect: 'none',
+          fontWeight: 500,
         }}
       >
-        <input
-          ref={parentRef}
-          type="checkbox"
+        <CustomCheckbox
           checked={isAllChecked}
-          aria-checked={isIndeterminate ? 'mixed' : isAllChecked}
-          aria-label={group.parentAriaLabel}
+          indeterminate={isIndeterminate}
+          ariaLabel={group.parentAriaLabel}
+          accentColor={parentAccentColor}
+          size={17}
           onChange={() => onToggle(group.parentKey)}
-          style={{
-            width: '17px',
-            height: '17px',
-            margin: 0,
-            accentColor: parentAccentColor,
-            cursor: 'pointer',
-          }}
         />
         <span>{group.parentLabel}</span>
       </label>
@@ -171,18 +269,12 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                 userSelect: 'none',
               }}
             >
-              <input
-                type="checkbox"
+              <CustomCheckbox
                 checked={selected[child.key]}
-                aria-label={child.ariaLabel}
+                ariaLabel={child.ariaLabel}
+                accentColor={childAccentColor}
+                size={16}
                 onChange={() => onToggle(child.key)}
-                style={{
-                  width: '16px',
-                  height: '16px',
-                  margin: 0,
-                  accentColor: childAccentColor,
-                  cursor: 'pointer',
-                }}
               />
               <span>{child.label}</span>
             </label>
@@ -200,40 +292,40 @@ export const DatasetFilters = ({
   colors,
 }: DatasetFiltersProps) => {
   return (
-    <>
+    <div
+      role="group"
+      aria-label={`${subtitle} filter options`}
+      style={{
+        width: '100%',
+        fontSize: '14px',
+        fontWeight: 600,
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em',
+        color: 'rgb(71, 85, 105)',
+      }}
+    >
+      {subtitle}
       <div
-        role="group"
-        aria-label={`${subtitle} filter options`}
         style={{
-          width: '100%',
-          fontSize: "16px",
-          fontWeight: 600,
-          textTransform: "uppercase",
-          letterSpacing: "0.05em",
-          color: "rgb(71, 85, 105)",
-        }}
-      >
-        {subtitle}
-        <div style={{
           display: 'flex',
           flexDirection: 'row',
           width: '100%',
-          fontSize: "16px",
-          textTransform: "uppercase",
-          color: "rgb(71, 85, 105)",
-        }}>
-          {filterGroups.map((group) => (
-            <NestedCheckboxGroup
-              key={group.parentKey}
-              group={group}
-              selected={selected}
-              onToggle={onToggle}
-              colors={colors}
-            />
-          ))}
-        </div>
+          fontSize: '16px',
+          textTransform: 'uppercase',
+          color: 'rgb(71, 85, 105)',
+        }}
+      >
+        {filterGroups.map((group) => (
+          <NestedCheckboxGroup
+            key={group.parentKey}
+            group={group}
+            selected={selected}
+            onToggle={onToggle}
+            colors={colors}
+          />
+        ))}
       </div>
-    </>
+    </div>
   );
 };
 
