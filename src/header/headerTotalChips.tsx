@@ -102,10 +102,10 @@ export const HeaderTotalChips = ({
             displayValue = Math.round(numericValue);
         } else if (canShowHeaderGallons && isHeaderHovered) {
             const gallons = numericValue / OUNCES_PER_GALLON;
-            displayValue = gallons.toFixed(1);
-            displayUnit = Number(gallons.toFixed(1)) === 1 ? 'gallon' : 'gallons';
+            displayValue = gallons.toFixed(0);
+            displayUnit = Number(gallons.toFixed(0)) === 1 ? 'gallon' : 'gallons';
         } else {
-            displayValue = numericValue.toFixed(1);
+            displayValue = numericValue.toFixed(0);
         }
     }
 
@@ -129,7 +129,7 @@ export const HeaderTotalChips = ({
                     onMouseLeave={() => setIsHeaderHovered(false)}
                     title={
                         canShowHeaderGallons
-                            ? `${(numericValue / OUNCES_PER_GALLON).toFixed(1)} gallons`
+                            ? `${(numericValue / OUNCES_PER_GALLON).toFixed(0)} gallons`
                             : undefined
                     }
                     style={{

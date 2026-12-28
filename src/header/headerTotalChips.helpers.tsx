@@ -129,7 +129,7 @@ export const buildChipItems = (
         let hoverAriaLabel: string | undefined;
 
         if (isOuncesMetric && rawValue >= OUNCES_PER_GALLON) {
-            const gallons = (rawValue / OUNCES_PER_GALLON).toFixed(1);
+            const gallons = (rawValue / OUNCES_PER_GALLON).toFixed(0);
             hoverValue = `${gallons} gal`;
             hoverAriaLabel = `${slot.ariaPrefix}: ${gallons} gallons`;
         }

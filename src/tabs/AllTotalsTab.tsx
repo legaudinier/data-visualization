@@ -1,10 +1,10 @@
 import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
-import { LineChart } from "../charts/lineChart/LineChart";
+import { LineChart } from "../charts/lineChart/lineChart";
 import { BubblePlot } from "../charts/bubblePlot/bubblePlot";
 import { ChartLegend } from "../charts/chartLegend";
-import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
+import { MinimizeChartContainer } from "../charts/minimizeChartContainer";
 
 export type AggregatedDatasetGroup = {
     aggDataBM: any[];

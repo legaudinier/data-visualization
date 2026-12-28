@@ -2,9 +2,9 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
-import { Scatterplot } from "../charts/scatterplot/Scatterplot";
-import { LineChart } from "../charts/lineChart/LineChart";
-import { Heatmap } from "../charts/heatmap/Heatmap";
+import { Scatterplot } from "../charts/scatterplot/scatterplot";
+import { LineChart } from "../charts/lineChart/lineChart";
+import { Heatmap } from "../charts/heatmap/heatmap";
 import { BubblePlot } from "../charts/bubblePlot/bubblePlot";
 import { RadialChart } from "../charts/radialChart/radialChart";
 import { SwimlaneChart } from "../charts/swimLanes/swimlaneChart";

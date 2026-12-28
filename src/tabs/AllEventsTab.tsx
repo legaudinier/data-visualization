@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
-import { Scatterplot } from "../charts/scatterplot/Scatterplot";
+import { Scatterplot } from "../charts/scatterplot/scatterplot";
 import { SwimlaneChart } from "../charts/swimLanes/swimlaneChart";
 import { ChartLegend } from "../charts/chartLegend";
 import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";

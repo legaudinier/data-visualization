@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import * as d3 from 'd3';
-import { Scatterplot } from '../charts/scatterplot/Scatterplot';
-import { LineChart } from '../charts/lineChart/LineChart';
-import { Heatmap } from '../charts/heatmap/Heatmap';
+import { Scatterplot } from '../charts/scatterplot/scatterplot';
+import { LineChart } from '../charts/lineChart/lineChart';
+import { Heatmap } from '../charts/heatmap/heatmap';
 import { BubblePlot } from '../charts/bubblePlot/bubblePlot';
 import { RadialChart } from '../charts/radialChart/radialChart'
 import { chartsWithoutScroll, modalTitles, type ChartType } from '../data/constants';

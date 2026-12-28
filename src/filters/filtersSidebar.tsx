@@ -1,3 +1,4 @@
+// src/filters/filterSidebar.tsx
 import DatasetFilters, {
     type DatasetFilterState,
     type DatasetKey,
@@ -5,7 +6,7 @@ import DatasetFilters, {
 import { ChartVisibilityFilter } from './chartVisibilityFilter';
 import { DataRangeFilter } from './dataRangeFilter';
 import { TimeRangeFilter } from './timeRangeFilters';
-import { type ChartType } from '../data/constants';
+import { allColor, type ChartType } from '../data/constants';
 
 export type FilterSidebarProps = {
     selectedFilters: DatasetFilterState;
@@ -85,11 +86,13 @@ export const FilterSidebar = ({
                         fontSize: '12px',
                         fontWeight: 600,
                         borderRadius: '6px',
-                        border: '1px solid rgb(203, 213, 225)',
+                        border: isDefaultState
+                            ? '1px solid rgb(203, 213, 225)'
+                            : `1px solid ${allColor}`,
                         backgroundColor: isDefaultState ? 'rgb(248, 250, 252)' : '#ffffff',
-                        color: isDefaultState ? 'rgb(148, 163, 184)' : 'rgb(71, 85, 105)',
+                        color: isDefaultState ? 'rgb(148, 163, 184)' : allColor,
                         cursor: isDefaultState ? 'not-allowed' : 'pointer',
-                        transition: 'background-color 150ms ease, color 150ms ease',
+                        transition: 'background-color 150ms ease, color 150ms ease, border-color 150ms ease',
                     }}
                 >
                     Reset All

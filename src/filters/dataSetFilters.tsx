@@ -31,19 +31,19 @@ interface FilterGroup {
 const filterGroups: FilterGroup[] = [
   {
     parentKey: 'M',
-    parentLabel: 'Dataset M',
+    parentLabel: 'M',
     parentAriaLabel: 'Dataset M (All)',
     accentColor: allColor,
     children: [
       {
         key: 'M_b',
-        label: 'Feed',
+        label: 'FEED',
         ariaLabel: 'Dataset M Feed',
         accentColor: bColor,
       },
       {
         key: 'M_p',
-        label: 'Pump',
+        label: 'PUMP',
         ariaLabel: 'Dataset M Pump',
         accentColor: pColor,
       },
@@ -51,19 +51,19 @@ const filterGroups: FilterGroup[] = [
   },
   {
     parentKey: 'H',
-    parentLabel: 'Dataset H',
+    parentLabel: 'H',
     parentAriaLabel: 'Dataset H (All)',
     accentColor: allColor,
     children: [
       {
         key: 'H_b',
-        label: 'Feed',
+        label: 'FEED',
         ariaLabel: 'Dataset H Feed',
         accentColor: bColorH,
       },
       {
         key: 'H_p',
-        label: 'Pump',
+        label: 'PUMP',
         ariaLabel: 'Dataset H Pump',
         accentColor: pColorH,
       },
@@ -120,7 +120,6 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
           gap: '10px',
           cursor: 'pointer',
           fontSize: '15px',
-          fontWeight: 600,
           color: 'rgb(71, 85, 105)',
           marginBottom: '10px',
           userSelect: 'none',
@@ -201,25 +200,40 @@ export const DatasetFilters = ({
   colors,
 }: DatasetFiltersProps) => {
   return (
-    <div
-      role="group"
-      aria-label={`${subtitle} filter options`}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-      }}
-    >
-      {filterGroups.map((group) => (
-        <NestedCheckboxGroup
-          key={group.parentKey}
-          group={group}
-          selected={selected}
-          onToggle={onToggle}
-          colors={colors}
-        />
-      ))}
-    </div>
+    <>
+      <div
+        role="group"
+        aria-label={`${subtitle} filter options`}
+        style={{
+          width: '100%',
+          fontSize: "16px",
+          fontWeight: 600,
+          textTransform: "uppercase",
+          letterSpacing: "0.05em",
+          color: "rgb(71, 85, 105)",
+        }}
+      >
+        {subtitle}
+        <div style={{
+          display: 'flex',
+          flexDirection: 'row',
+          width: '100%',
+          fontSize: "16px",
+          textTransform: "uppercase",
+          color: "rgb(71, 85, 105)",
+        }}>
+          {filterGroups.map((group) => (
+            <NestedCheckboxGroup
+              key={group.parentKey}
+              group={group}
+              selected={selected}
+              onToggle={onToggle}
+              colors={colors}
+            />
+          ))}
+        </div>
+      </div>
+    </>
   );
 };
 

@@ -11,10 +11,10 @@ export interface LegendItem {
 }
 
 export const ALL_LEGEND_ITEMS: LegendItem[] = [
-  { key: 'M_b', label: 'M - Feed', color: bColor },
-  { key: 'M_p', label: 'M - Pump', color: pColor },
-  { key: 'H_b', label: 'H - Feed', color: bColorH },
-  { key: 'H_p', label: 'H - Pump', color: pColorH },
+  { key: 'M_b', label: 'M: FEED', color: bColor },
+  { key: 'M_p', label: 'M: PUMP', color: pColor },
+  { key: 'H_b', label: 'H: FEED', color: bColorH },
+  { key: 'H_p', label: 'H: PUMP', color: pColorH },
 ];
 
 interface ChartLegendProps {
