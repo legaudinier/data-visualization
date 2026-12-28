@@ -1,7 +1,7 @@
 import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Heatmap } from "../charts/heatmap/heatmap";
-import { MinimizeChartContainer } from "../charts/minimizeChartContainer";
+import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
 import { ChartLegend, type LegendDatasetKey } from "../charts/chartLegend";
 
 type HeatmapChartKey = Extract<
