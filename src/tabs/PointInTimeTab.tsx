@@ -174,13 +174,15 @@ export const PointInTimeTab = ({
                     <h2
                         id={`${group.id}-heading`}
                         style={{
-                            margin: "0 0 12px",
+                            margin: "20px 0 12px",
                             fontSize: "16px",
                             fontWeight: 600,
-                            color: "#0f172a",
+                            color: "rgb(71, 85, 105)",
+                            textTransform: 'uppercase',
+                            textAlign: 'center'
                         }}
                     >
-                        {group.heading}
+                        {group.heading} 
                     </h2>
 
                     <div

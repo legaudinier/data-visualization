@@ -81,21 +81,18 @@ export const allDataBH = filterData(allDataSets, "B", "H");
 export const allDataPH = filterData(allDataSets, "P", "H");
 
 export const sumTotals = (
-    arr: any[],
-    event?: string,
-    field: "totals" | "totalP" = "totals"
+  arr: any[],
+  event?: string,
+  field: string = 'totals'
 ): number => {
-    const sum = arr.reduce((acc, item) => {
-        if (event && item.event !== event) return acc;
-        return acc + (Number(item[field]) || 0);
-    }, 0);
+  const sum = arr.reduce((acc, item) => {
+    if (event && item.event !== event) return acc;
+    return acc + (Number(item[field]) || 0);
+  }, 0);
 
-    if (field === "totalP") {
-        return sum;
-    }
-
-    return Number((sum / SECONDS_PER_DAY).toFixed(0));
+  return field === 'totals' ? sum / SECONDS_PER_DAY : sum;
 };
+
 
 const combinedDateCalculation = (data: any[]) => {
     return data.reduce((accumulator: Record<string, any>, currentItem: any) => {

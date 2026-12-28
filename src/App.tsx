@@ -92,7 +92,7 @@ function App() {
   const HBDurationDays = selectedFilters.H_b ? sumTotals(activeDataBH) : 0;
   const HPDurationDays = selectedFilters.H_p ? sumTotals(activeDataPH) : 0;
 
-  const totalDurationDays = (MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays).toFixed(0);
+  const totalDurationDays = Number(MBDurationDays + MPDurationDays + HBDurationDays + HPDurationDays)
 
   const pmOzTotal = Math.floor(sumTotals(activeDataPM, 'P', 'totalP'));
   const phOzTotal = Math.floor(sumTotals(activeDataPH, 'P', 'totalP'));
