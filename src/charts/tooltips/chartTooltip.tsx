@@ -114,7 +114,15 @@ export const ChartTooltip: React.FC<TooltipProps> = ({ interactionData }) => {
             )}
 
             {resolvedVariant === 'line' && (
-                <div>{`${Math.round(totals ?? 0)} minutes`}</div>
+                <div>{`${Math.round(totals ?? 0)} minutes`}
+                    <br />
+                    Dataset: {dataset}
+                    <br/>
+                    Day: {displayDay}
+                    <br />
+                    Event: {formatEventLabel(name)}
+                    <br />
+                </div>
             )}
 
             {(resolvedVariant === 'scatterplot' || resolvedVariant === 'swimlane') && (

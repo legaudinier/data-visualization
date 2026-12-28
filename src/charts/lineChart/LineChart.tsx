@@ -171,7 +171,12 @@ export const LineChart = ({
         { key: "ph", path: overviewLineBuilder(dataPH), color: pColorH },
     ];
 
-    const circleBuilder = (data: any[], fillColor: string, prefix: string) => {
+     const circleBuilder = (
+        data: any[],
+        fillColor: string,
+        prefix: string,
+        dataset: "M" | "H"
+    ) => {
         return data.map((item: any, idx: number) => {
             if (item.totals === undefined) return null;
 
@@ -202,6 +207,7 @@ export const LineChart = ({
                                       totals: Number(item.totals) / 60,
                                       date: item.date,
                                       time: item.time,
+                                      dataset: item.dataset ?? dataset,
                                   })
                     }
                     onMouseLeave={hideToolTip ? undefined : () => setHovered(null)}
@@ -277,10 +283,11 @@ export const LineChart = ({
                             strokeWidth={2}
                         />
                     )}
-                    {circleBuilder(dataBM, bColor, "bm")}
-                    {circleBuilder(dataPM, pColor, "pm")}
-                    {circleBuilder(dataBH, bColorH, "bh")}
-                    {circleBuilder(dataPH, pColorH, "ph")}
+                                       {circleBuilder(dataBM, bColor, "bm", "M")}
+                    {circleBuilder(dataPM, pColor, "pm", "M")}
+                    {circleBuilder(dataBH, bColorH, "bh", "H")}
+                    {circleBuilder(dataPH, pColorH, "ph", "H")}
+
                 </g>
 
                 <g

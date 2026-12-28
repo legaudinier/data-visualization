@@ -101,26 +101,27 @@ export const DataRangeFilter = ({
                                 key={option}
                                 type="button"
                                 onClick={() => handleModeSwitch(option)}
+                                aria-pressed={active}
                                 style={{
                                     padding: "2px 7px",
                                     fontSize: "10px",
                                     fontWeight: 600,
                                     textTransform: "capitalize",
-                                    border: "none",
+                                    border: active ? `1px solid ${allColor}` : "1px solid transparent",
                                     borderRadius: "4px",
                                     cursor: "pointer",
                                     backgroundColor: active ? "#ffffff" : "transparent",
-                                    color: active ? "rgb(71, 85, 105)" : "#64748b",
+                                    color: active ? allColor : "#64748b",
                                     boxShadow: active ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+                                    transition: "all 150ms ease",
                                 }}
                             >
-                                {option === 'range' ? option : 'Day'}
+                                {option === "range" ? option : "Day"}
                             </button>
                         );
                     })}
                 </div>
             </div>
-
             {mode === "range" ? (
                 <>
                     {/* Dual-thumb range slider */}
