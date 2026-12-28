@@ -141,8 +141,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  border-top: 1px solid #64748b;
-  border-left: 1px solid #64748b;
+  border-top: 1px solid #e9edf3;
+  border-left: 1px solid #e9edf3;
   margin-right: 24px;
 }
 

@@ -2,6 +2,7 @@ import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { Heatmap } from "../charts/heatmap/Heatmap";
 import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
+import { ChartLegend, type LegendDatasetKey } from "../charts/chartLegend";
 
 type HeatmapChartKey = Extract<
     ChartType,
@@ -26,21 +27,18 @@ const HEATMAP_VERSION_MAP: Record<HeatmapChartKey, "MB" | "MP" | "HB" | "HP"> = 
     pHeatmapH: "HP",
 };
 
-const HEATMAP_GROUPS: {
-    id: string;
-    heading: string;
-    charts: HeatmapChartKey[];
-}[] = [
-    {
-        id: "dataset-m-heatmaps",
-        heading: "Dataset M",
-        charts: ["bHeatmapM", "pHeatmapM"],
-    },
-    {
-        id: "dataset-h-heatmaps",
-        heading: "Dataset H",
-        charts: ["bHeatmapH", "pHeatmapH"],
-    },
+const HEATMAP_LEGEND_KEY_MAP: Record<HeatmapChartKey, LegendDatasetKey> = {
+    bHeatmapM: "M_b",
+    pHeatmapM: "M_p",
+    bHeatmapH: "H_b",
+    pHeatmapH: "H_p",
+};
+
+const HEATMAP_CHARTS: HeatmapChartKey[] = [
+    "bHeatmapM",
+    "pHeatmapM",
+    "bHeatmapH",
+    "pHeatmapH",
 ];
 
 export const HeatmapsTab = ({
@@ -69,12 +67,9 @@ export const HeatmapsTab = ({
         return true;
     };
 
-    const visibleGroups = HEATMAP_GROUPS.map((group) => ({
-        ...group,
-        activeCharts: group.charts.filter(isChartVisible),
-    })).filter((group) => group.activeCharts.length > 0);
+    const activeCharts = HEATMAP_CHARTS.filter(isChartVisible);
 
-    if (visibleGroups.length === 0) {
+    if (activeCharts.length === 0) {
         return (
             <p style={{ color: "#64748b", padding: "24px 0" }}>
                 No heatmaps are currently visible. Enable a heatmap in your chart or dataset filters.
@@ -86,65 +81,43 @@ export const HeatmapsTab = ({
         <div
             style={{
                 display: "flex",
-                flexDirection: "column",
-                gap: "28px",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: "20px",
+                alignItems: "flex-start",
                 width: "100%",
             }}
         >
-            {visibleGroups.map((group) => (
-                <section key={group.id} aria-labelledby={`${group.id}-heading`}>
-                    <h2
-                        id={`${group.id}-heading`}
-                        style={{
-                            margin: "0 0 12px",
-                            fontSize: "16px",
-                            fontWeight: 600,
-                            color: "#0f172a",
-                        }}
-                    >
-                        {group.heading}
-                    </h2>
+            {activeCharts.map((chartKey) => {
+                const option = CHART_OPTIONS.find((opt) => opt.key === chartKey);
+                const title = modalTitles[chartKey] ?? option?.label ?? chartKey;
+                const isEmpty = datasets[chartKey].length === 0;
+                const legendKey = HEATMAP_LEGEND_KEY_MAP[chartKey];
 
-                    <div
-                        style={{
-                            display: "flex",
-                            flexDirection: "row",
-                            flexWrap: "wrap",
-                            gap: "20px",
-                            alignItems: "flex-start",
-                        }}
+                return (
+                    <MinimizeChartContainer
+                        key={chartKey}
+                        title={title}
+                        headerRight={<ChartLegend visibleKeys={[legendKey]} />}
+                        isEmpty={isEmpty}
+                        emptyMessage="No data available for the selected filters."
+                        expandedHeight={460}
+                        minimizedHeight={0}
+                        width="fit-content"
                     >
-                        {group.activeCharts.map((chartKey) => {
-                            const option = CHART_OPTIONS.find((opt) => opt.key === chartKey);
-                            const title = modalTitles[chartKey] ?? option?.label ?? chartKey;
-                            const isEmpty = datasets[chartKey].length === 0;
-
-                            return (
-                                <MinimizeChartContainer
-                                    key={chartKey}
-                                    title={title}
-                                    isEmpty={isEmpty}
-                                    emptyMessage="No data available for the selected filters."
-                                    expandedHeight={460}
-                                    minimizedHeight={0}
-                                    width="fit-content"
-                                >
-                                    {(height, isMinimized) => (
-                                        <Heatmap
-                                            width={680}
-                                            height={height}
-                                            hideTooltip={isMinimized}
-                                            heatmapVersion={HEATMAP_VERSION_MAP[chartKey]}
-                                            dateRange={dateRange}
-                                            timeRange={timeRange}
-                                        />
-                                    )}
-                                </MinimizeChartContainer>
-                            );
-                        })}
-                    </div>
-                </section>
-            ))}
+                        {(height, isMinimized) => (
+                            <Heatmap
+                                width={680}
+                                height={height}
+                                hideTooltip={isMinimized}
+                                heatmapVersion={HEATMAP_VERSION_MAP[chartKey]}
+                                dateRange={dateRange}
+                                timeRange={timeRange}
+                            />
+                        )}
+                    </MinimizeChartContainer>
+                );
+            })}
         </div>
     );
 };

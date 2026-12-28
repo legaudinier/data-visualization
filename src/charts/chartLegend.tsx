@@ -2,13 +2,15 @@ import React from 'react';
 import { bColor, pColor, bColorH, pColorH } from '../data/constants';
 import type { DatasetFilterState, DatasetKey } from '../filters/dataSetFilters';
 
+export type LegendDatasetKey = Extract<DatasetKey, 'M_b' | 'M_p' | 'H_b' | 'H_p'>;
+
 export interface LegendItem {
-  key: DatasetKey;
+  key: LegendDatasetKey;
   label: string;
   color: string;
 }
 
-const LEGEND_ITEMS: LegendItem[] = [
+export const ALL_LEGEND_ITEMS: LegendItem[] = [
   { key: 'M_b', label: 'M - Feed', color: bColor },
   { key: 'M_p', label: 'M - Pump', color: pColor },
   { key: 'H_b', label: 'H - Feed', color: bColorH },
@@ -16,6 +18,8 @@ const LEGEND_ITEMS: LegendItem[] = [
 ];
 
 interface ChartLegendProps {
+  /** Optional: restrict which legend items are eligible to render (defaults to all 4) */
+  visibleKeys?: LegendDatasetKey[];
   /** Optional: pass current filter state to dim or hide inactive series */
   selected?: DatasetFilterState;
   hideInactive?: boolean;
@@ -23,14 +27,21 @@ interface ChartLegendProps {
 }
 
 export const ChartLegend: React.FC<ChartLegendProps> = ({
+  visibleKeys,
   selected,
   hideInactive = false,
   orientation = 'horizontal',
 }) => {
+  const allowedItems = visibleKeys
+    ? ALL_LEGEND_ITEMS.filter((item) => visibleKeys.includes(item.key))
+    : ALL_LEGEND_ITEMS;
+
   const visibleItems =
     selected && hideInactive
-      ? LEGEND_ITEMS.filter((item) => selected[item.key])
-      : LEGEND_ITEMS;
+      ? allowedItems.filter((item) => selected[item.key])
+      : allowedItems;
+
+  if (visibleItems.length === 0) return null;
 
   return (
     <div

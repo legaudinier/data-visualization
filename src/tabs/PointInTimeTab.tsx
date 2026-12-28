@@ -3,6 +3,7 @@ import { CHART_OPTIONS, modalTitles, type ChartType } from "../data/constants";
 import type { DatasetFilterState } from "../filters/dataSetFilters";
 import { RadialChart } from "../charts/radialChart/radialChart";
 import { MinimizeChartContainer } from "../charts/MinimizeChartContainer";
+import { ChartLegend, type LegendDatasetKey } from "../charts/chartLegend";
 
 type RadialChartKey = Extract<
     ChartType,
@@ -33,6 +34,15 @@ const SUBSET_BY_RADIAL_CHART: Record<RadialChartKey, keyof PointInTimeDatasetGro
     radialChartBH: "dataBH",
     radialChartPH: "dataPH",
     radialChartPTH: "dataPH",
+};
+
+const RADIAL_LEGEND_KEY_MAP: Record<RadialChartKey, LegendDatasetKey> = {
+    radialChartBM: "M_b",
+    radialChartPM: "M_p",
+    radialChartPTM: "M_p",
+    radialChartBH: "H_b",
+    radialChartPH: "H_p",
+    radialChartPTH: "H_p",
 };
 
 const RADIAL_CHART_RENDERERS: Record<
@@ -111,21 +121,13 @@ const RADIAL_CHART_RENDERERS: Record<
     ),
 };
 
-const POINT_IN_TIME_GROUPS: {
-    id: string;
-    heading: string;
-    charts: RadialChartKey[];
-}[] = [
-    {
-        id: "dataset-m-radial",
-        heading: "Dataset M",
-        charts: ["radialChartBM", "radialChartPM", "radialChartPTM"],
-    },
-    {
-        id: "dataset-h-radial",
-        heading: "Dataset H",
-        charts: ["radialChartBH", "radialChartPH", "radialChartPTH"],
-    },
+const RADIAL_CHARTS: RadialChartKey[] = [
+    "radialChartBM",
+    "radialChartPM",
+    "radialChartPTM",
+    "radialChartBH",
+    "radialChartPH",
+    "radialChartPTH",
 ];
 
 export const PointInTimeTab = ({
@@ -147,12 +149,9 @@ export const PointInTimeTab = ({
         return true;
     };
 
-    const visibleGroups = POINT_IN_TIME_GROUPS.map((group) => ({
-        ...group,
-        activeCharts: group.charts.filter(isChartVisible),
-    })).filter((group) => group.activeCharts.length > 0);
+    const activeCharts = RADIAL_CHARTS.filter(isChartVisible);
 
-    if (visibleGroups.length === 0) {
+    if (activeCharts.length === 0) {
         return (
             <p style={{ color: "#64748b", padding: "24px 0" }}>
                 No radial charts are currently visible. Enable a radial chart in your chart or dataset filters.
@@ -164,62 +163,38 @@ export const PointInTimeTab = ({
         <div
             style={{
                 display: "flex",
-                flexDirection: "column",
-                gap: "28px",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: "20px",
+                alignItems: "flex-start",
                 width: "100%",
             }}
         >
-            {visibleGroups.map((group) => (
-                <section key={group.id} aria-labelledby={`${group.id}-heading`}>
-                    <h2
-                        id={`${group.id}-heading`}
-                        style={{
-                            margin: "20px 0 12px",
-                            fontSize: "16px",
-                            fontWeight: 600,
-                            color: "rgb(71, 85, 105)",
-                            textTransform: 'uppercase',
-                            textAlign: 'center'
-                        }}
-                    >
-                        {group.heading} 
-                    </h2>
+            {activeCharts.map((chartKey) => {
+                const option = CHART_OPTIONS.find((opt) => opt.key === chartKey);
+                const title = modalTitles[chartKey] ?? option?.label ?? chartKey;
+                const subsetKey = SUBSET_BY_RADIAL_CHART[chartKey];
+                const isEmpty = datasets[subsetKey].length === 0;
+                const renderChart = RADIAL_CHART_RENDERERS[chartKey];
+                const legendKey = RADIAL_LEGEND_KEY_MAP[chartKey];
 
-                    <div
-                        style={{
-                            display: "flex",
-                            flexDirection: "row",
-                            flexWrap: "wrap",
-                            gap: "20px",
-                            alignItems: "flex-start",
-                        }}
+                return (
+                    <MinimizeChartContainer
+                        key={chartKey}
+                        title={title}
+                        headerRight={<ChartLegend visibleKeys={[legendKey]} />}
+                        isEmpty={isEmpty}
+                        emptyMessage="No data available for the selected filters."
+                        expandedHeight={400}
+                        minimizedHeight={0}
+                        width="fit-content"
                     >
-                        {group.activeCharts.map((chartKey) => {
-                            const option = CHART_OPTIONS.find((opt) => opt.key === chartKey);
-                            const title = modalTitles[chartKey] ?? option?.label ?? chartKey;
-                            const subsetKey = SUBSET_BY_RADIAL_CHART[chartKey];
-                            const isEmpty = datasets[subsetKey].length === 0;
-                            const renderChart = RADIAL_CHART_RENDERERS[chartKey];
-
-                            return (
-                                <MinimizeChartContainer
-                                    key={chartKey}
-                                    title={title}
-                                    isEmpty={isEmpty}
-                                    emptyMessage="No data available for the selected filters."
-                                    expandedHeight={400}
-                                    minimizedHeight={0}
-                                    width="fit-content"
-                                >
-                                    {(height, isMinimized) =>
-                                        renderChart(datasets, height, isMinimized)
-                                    }
-                                </MinimizeChartContainer>
-                            );
-                        })}
-                    </div>
-                </section>
-            ))}
+                        {(height, isMinimized) =>
+                            renderChart(datasets, height, isMinimized)
+                        }
+                    </MinimizeChartContainer>
+                );
+            })}
         </div>
     );
 };
