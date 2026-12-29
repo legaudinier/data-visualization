@@ -12,7 +12,7 @@ import {
     type DashboardTab,
 } from '../data/constants';
 import type { DatasetFilterState, DatasetKey } from './dataSetFilters';
-import './chartVisibilityFilter.css';
+import '../filters/chartVisibilityFilter.css';
 
 interface ChartVisibilityFilterProps {
     visibleCharts: Record<ChartType, boolean>;
