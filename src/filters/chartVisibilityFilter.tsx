@@ -1,14 +1,18 @@
-// src/filters/chartVisibilityFilter.tsx
 import { useState, useMemo, type CSSProperties } from 'react';
 import {
     allColor,
+    bColor,
+    pColor,
+    bColorH,
+    pColorH,
     CHART_OPTIONS,
     chartTabMap,
     DashboardTabs,
     type ChartType,
     type DashboardTab,
 } from '../data/constants';
-import type { DatasetFilterState } from './dataSetFilters';
+import type { DatasetFilterState, DatasetKey } from './dataSetFilters';
+import './ChartVisibilityFilter.css';
 
 interface ChartVisibilityFilterProps {
     visibleCharts: Record<ChartType, boolean>;
@@ -26,49 +30,13 @@ const GROUP_TITLES: Record<GroupTab, string> = {
     heatmaps: 'Heatmaps',
 };
 
-const styles = {
-    toggleButton: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '8px',
-        width: '100%',
-        minWidth: '175px',
-        padding: '8px 12px 8px 0',
-        backgroundColor: 'transparent',
-        border: 'none',
-        color: 'rgb(71, 85, 105)',
-        fontFamily: 'Tahoma, Verdana, sans-serif',
-        fontSize: '14px',
-        fontWeight: 600,
-        textTransform: 'uppercase',
-        cursor: 'pointer',
-    } satisfies CSSProperties,
-    panel: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px',
-        padding: '12px 12px 12px 0',
-        backgroundColor: '#ffffff',
-    } satisfies CSSProperties,
-    groupHeading: {
-        fontSize: '12px',
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        letterSpacing: '0.05em',
-        color: allColor,
-        padding: '0 4px 4px',
-    } satisfies CSSProperties,
-    optionLabel: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '5px 4px',
-        borderRadius: '6px',
-        fontSize: '13px',
-        cursor: 'pointer',
-        userSelect: 'none',
-    } satisfies CSSProperties,
+const DATASET_CHECKBOX_COLORS: Partial<Record<DatasetKey, string>> = {
+    M: allColor,
+    M_b: bColor,
+    M_p: pColor,
+    H: allColor,
+    H_b: bColorH,
+    H_p: pColorH,
 };
 
 export function ChartVisibilityFilter({
@@ -81,7 +49,9 @@ export function ChartVisibilityFilter({
 
     const groupedOptions = useMemo(
         () =>
-            DashboardTabs.filter((tab): tab is { id: GroupTab; label: string } => tab.id !== 'allCharts')
+            DashboardTabs.filter(
+                (tab): tab is { id: GroupTab; label: string } => tab.id !== 'allCharts'
+            )
                 .map((tab) => ({
                     id: tab.id,
                     title: GROUP_TITLES[tab.id],
@@ -94,13 +64,16 @@ export function ChartVisibilityFilter({
     const visibleCount = Object.values(visibleCharts).filter(Boolean).length;
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+        <div
+            className="chart-visibility-filter"
+            style={{ '--accent-color': allColor } as CSSProperties}
+        >
             <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls="chart-visibility-panel"
                 onClick={() => setIsOpen((prev) => !prev)}
-                style={styles.toggleButton}
+                className="chart-visibility-toggle"
             >
                 <span>
                     Charts ({visibleCount}/{CHART_OPTIONS.length})
@@ -111,11 +84,7 @@ export function ChartVisibilityFilter({
                     viewBox="0 0 20 20"
                     fill="none"
                     aria-hidden="true"
-                    style={{
-                        flexShrink: 0,
-                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.15s ease',
-                    }}
+                    className={`chart-visibility-chevron${isOpen ? ' is-open' : ''}`}
                 >
                     <path
                         d="M5 7.5L10 12.5L15 7.5"
@@ -132,19 +101,19 @@ export function ChartVisibilityFilter({
                     id="chart-visibility-panel"
                     role="group"
                     aria-label="Chart visibility options"
-                    style={styles.panel}
+                    className="chart-visibility-panel"
                 >
-                    {groupedOptions.map((group, groupIndex) => (
+                    {groupedOptions.map((group) => (
                         <div
                             key={group.id}
                             role="group"
                             aria-labelledby={`chart-group-${group.id}`}
-                            style={{
-                                paddingTop: groupIndex > 0 ? '8px' : 0,
-                                borderTop: groupIndex > 0 ? '1px solid #f1f5f9' : 'none',
-                            }}
+                            className="chart-visibility-group"
                         >
-                            <div id={`chart-group-${group.id}`} style={styles.groupHeading}>
+                            <div
+                                id={`chart-group-${group.id}`}
+                                className="chart-visibility-group-heading"
+                            >
                                 {group.title}
                             </div>
 
@@ -153,19 +122,23 @@ export function ChartVisibilityFilter({
                                     ? !selectedFilters[requiredFilter]
                                     : false;
 
+                                const checkboxColor = requiredFilter
+                                    ? DATASET_CHECKBOX_COLORS[requiredFilter] ?? allColor
+                                    : allColor;
+
                                 return (
                                     <label
                                         key={key}
-                                        style={{
-                                            ...styles.optionLabel,
-                                            color: isDatasetDisabled ? '#94a3b8' : 'rgb(71, 85, 105)',
-                                        }}
+                                        className={`chart-visibility-option${
+                                            isDatasetDisabled ? ' is-disabled' : ''
+                                        }`}
+                                        style={{ '--checkbox-color': checkboxColor } as CSSProperties}
                                     >
                                         <input
                                             type="checkbox"
                                             checked={visibleCharts[key]}
                                             onChange={() => onToggleChart(key, label)}
-                                            style={{ accentColor: 'rgb(71, 85, 105)', cursor: 'pointer' }}
+                                            className="chart-visibility-checkbox"
                                         />
                                         <span>
                                             {label}

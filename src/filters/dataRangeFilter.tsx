@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { allColor } from "../data/constants";
+import "./DataRangeFilter.css";
 
 type DataRangeFilterProps = {
     min: number;
@@ -61,38 +62,18 @@ export const DataRangeFilter = ({
     };
 
     return (
-        <div>
+        <div
+            className="date-range-filter"
+            style={{ "--accent-color": allColor } as CSSProperties}
+        >
             {/* Top Row: Label + Clean Segmented Pill */}
-            <div
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    marginBottom: "12px",
-                }}
-            >
-                <span
-                    style={{
-                        fontSize: "14px",
-                        fontWeight: 600,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                        color: "rgb(71, 85, 105)",
-                    }}
-                >
-                    Date
-                </span>
+            <div className="date-range-header">
+                <span className="date-range-label">Date</span>
 
                 <div
                     role="group"
                     aria-label="Date selection mode"
-                    style={{
-                        display: "inline-flex",
-                        backgroundColor: "#f1f5f9",
-                        borderRadius: "6px",
-                        padding: "2px",
-                        border: "1px solid #e2e8f0",
-                    }}
+                    className="date-range-mode-group"
                 >
                     {(["range", "exact"] as const).map((option) => {
                         const active = mode === option;
@@ -102,19 +83,7 @@ export const DataRangeFilter = ({
                                 type="button"
                                 onClick={() => handleModeSwitch(option)}
                                 aria-pressed={active}
-                                style={{
-                                    padding: "2px 7px",
-                                    fontSize: "10px",
-                                    fontWeight: 600,
-                                    textTransform: "capitalize",
-                                    border: active ? `1px solid ${allColor}` : "1px solid transparent",
-                                    borderRadius: "4px",
-                                    cursor: "pointer",
-                                    backgroundColor: active ? "#ffffff" : "transparent",
-                                    color: active ? allColor : "#64748b",
-                                    boxShadow: active ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
-                                    transition: "all 150ms ease",
-                                }}
+                                className={`date-range-mode-btn${active ? " is-active" : ""}`}
                             >
                                 {option === "range" ? option : "Day"}
                             </button>
@@ -122,31 +91,17 @@ export const DataRangeFilter = ({
                     })}
                 </div>
             </div>
+
             {mode === "range" ? (
                 <>
                     {/* Dual-thumb range slider */}
-                    <div style={{ position: "relative", height: "24px" }}>
+                    <div className="date-range-slider-container">
+                        <div className="date-range-track date-range-track-bg" />
                         <div
+                            className="date-range-track date-range-track-fill"
                             style={{
-                                position: "absolute",
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                width: "100%",
-                                height: "4px",
-                                borderRadius: "2px",
-                                backgroundColor: "#e2e8f0",
-                            }}
-                        />
-                        <div
-                            style={{
-                                position: "absolute",
-                                top: "50%",
-                                transform: "translateY(-50%)",
                                 left: `${minPercent}%`,
                                 width: `${Math.max(0, maxPercent - minPercent)}%`,
-                                height: "4px",
-                                borderRadius: "2px",
-                                backgroundColor: allColor,
                             }}
                         />
                         <input
@@ -157,19 +112,8 @@ export const DataRangeFilter = ({
                             value={safeMin}
                             onChange={(e) => handleMinChange(Number(e.target.value))}
                             aria-label="Minimum value"
-                            style={{
-                                position: "absolute",
-                                width: "100%",
-                                top: 0,
-                                height: "24px",
-                                margin: 0,
-                                background: "transparent",
-                                pointerEvents: "none",
-                                appearance: "none",
-                                WebkitAppearance: "none",
-                                zIndex: safeMin > max - span * 0.1 ? 5 : 3,
-                            }}
-                            className="dual-range-input"
+                            style={{ zIndex: safeMin > max - span * 0.1 ? 5 : 3 }}
+                            className="dual-range-input dual-range-input--dual"
                         />
                         <input
                             type="range"
@@ -179,33 +123,12 @@ export const DataRangeFilter = ({
                             value={safeMax}
                             onChange={(e) => handleMaxChange(Number(e.target.value))}
                             aria-label="Maximum value"
-                            style={{
-                                position: "absolute",
-                                width: "100%",
-                                top: 0,
-                                height: "24px",
-                                margin: 0,
-                                background: "transparent",
-                                pointerEvents: "none",
-                                appearance: "none",
-                                WebkitAppearance: "none",
-                                zIndex: 4,
-                            }}
-                            className="dual-range-input"
+                            style={{ zIndex: 4 }}
+                            className="dual-range-input dual-range-input--dual"
                         />
                     </div>
 
-                    <div
-                        style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            marginTop: "4px",
-                            letterSpacing: "0.05em",
-                            color: "rgb(71, 85, 105)",
-                        }}
-                    >
+                    <div className="date-range-footer">
                         <span>{formatLabel(safeMin)}</span>
                         <span>{formatLabel(safeMax)}</span>
                     </div>
@@ -213,18 +136,8 @@ export const DataRangeFilter = ({
             ) : (
                 <>
                     {/* Single-thumb slider for exact date */}
-                    <div style={{ position: "relative", height: "24px" }}>
-                        <div
-                            style={{
-                                position: "absolute",
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                width: "100%",
-                                height: "4px",
-                                borderRadius: "2px",
-                                backgroundColor: allColor,
-                            }}
-                        />
+                    <div className="date-range-slider-container">
+                        <div className="date-range-track date-range-track-full" />
                         <input
                             type="range"
                             min={min}
@@ -233,45 +146,17 @@ export const DataRangeFilter = ({
                             value={safeMin}
                             onChange={(e) => handleExactChange(Number(e.target.value))}
                             aria-label="Exact date"
-                            style={{
-                                position: "absolute",
-                                width: "100%",
-                                top: 0,
-                                height: "24px",
-                                margin: 0,
-                                background: "transparent",
-                                appearance: "none",
-                                WebkitAppearance: "none",
-                                zIndex: 4,
-                            }}
-                            className="dual-range-input"
+                            className="dual-range-input dual-range-input--exact"
                         />
                     </div>
 
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            marginTop: "4px",
-                            color: "rgb(71, 85, 105)",
-                        }}
-                    >
+                    <div className="date-range-footer date-range-footer--exact">
                         <button
                             type="button"
                             disabled={safeMin <= min}
                             onClick={() => handleExactChange(safeMin - step)}
                             aria-label="Previous day"
-                            style={{
-                                border: "none",
-                                background: "none",
-                                padding: "0 4px",
-                                cursor: safeMin <= min ? "not-allowed" : "pointer",
-                                color: "inherit",
-                                opacity: safeMin <= min ? 0.35 : 1,
-                            }}
+                            className="date-range-step-btn"
                         >
                             ‹
                         </button>
@@ -283,43 +168,13 @@ export const DataRangeFilter = ({
                             disabled={safeMin >= max}
                             onClick={() => handleExactChange(safeMin + step)}
                             aria-label="Next day"
-                            style={{
-                                border: "none",
-                                background: "none",
-                                padding: "0 4px",
-                                cursor: safeMin >= max ? "not-allowed" : "pointer",
-                                color: "inherit",
-                                opacity: safeMin >= max ? 0.35 : 1,
-                            }}
+                            className="date-range-step-btn"
                         >
                             ›
                         </button>
                     </div>
                 </>
             )}
-
-            <style>{`
-                .dual-range-input::-webkit-slider-thumb {
-                    pointer-events: auto;
-                    appearance: none;
-                    -webkit-appearance: none;
-                    width: 16px;
-                    height: 16px;
-                    border-radius: 50%;
-                    background: #ffffff;
-                    border: 2px solid ${allColor};
-                    cursor: pointer;
-                }
-                .dual-range-input::-moz-range-thumb {
-                    pointer-events: auto;
-                    width: 16px;
-                    height: 16px;
-                    border-radius: 50%;
-                    background: #ffffff;
-                    border: 2px solid ${allColor};
-                    cursor: pointer;
-                }
-            `}</style>
         </div>
     );
 };

@@ -1,4 +1,3 @@
-// src/data/constants.ts
 import type { DatasetFilterState } from '../filters/dataSetFilters';
 
 // 1. Colors
@@ -24,9 +23,9 @@ export type ChartType =
     | 'pHeatmapH'
     | 'radialChartBM'
     | 'radialChartPM'
+    | 'radialChartPTM'
     | 'radialChartBH'
     | 'radialChartPH'
-    | 'radialChartPTM'
     | 'radialChartPTH';
 
 export interface ChartOption {
@@ -45,9 +44,9 @@ export const CHART_OPTIONS: readonly ChartOption[] = [
     { key: 'bubble', label: 'Bubble Plot Chart', modalTitle: 'Bubble Plot' },
     { key: 'radialChartBM', label: 'M: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'M_b', noScroll: true },
     { key: 'radialChartPM', label: 'M: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'M_p', noScroll: true },
+    { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartBH', label: 'H: Radial - Feed Time', modalTitle: 'Radial Chart', requiredFilter: 'H_b', noScroll: true },
     { key: 'radialChartPH', label: 'H: Radial - Pump Time', modalTitle: 'Radial Chart - Time', requiredFilter: 'H_p', noScroll: true },
-    { key: 'radialChartPTM', label: 'M: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'M_p', noScroll: true },
     { key: 'radialChartPTH', label: 'H: Radial - Pump Oz', modalTitle: 'Radial Chart - Oz', requiredFilter: 'H_p', noScroll: true },
     { key: 'bHeatmapM', label: 'M: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'M_b', noScroll: true },
     { key: 'bHeatmapH', label: 'H: Feed - Heatmap', modalTitle: 'HeatMap', requiredFilter: 'H_b', noScroll: true },

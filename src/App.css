@@ -54,7 +54,7 @@
 .page-title {
   margin: 0;
   font-size: clamp(1.2rem, 2.2vw, 1.5rem);
-  font-weight: 700;
+  font-weight: 500;
   color: rgb(71, 85, 105);
 }
 
@@ -71,7 +71,7 @@
 
 .header-section-heading {
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 500;
   margin-bottom: 10px;
   text-transform: uppercase;
   color: rgb(71, 85, 105);

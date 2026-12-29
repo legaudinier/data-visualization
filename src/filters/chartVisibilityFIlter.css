@@ -1,0 +1,114 @@
+.chart-visibility-filter {
+  --accent-color: #6366f1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.chart-visibility-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 175px;
+  padding: 8px 12px 8px 0;
+  background-color: transparent;
+  border: none;
+  color: rgb(71, 85, 105);
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chart-visibility-chevron {
+  flex-shrink: 0;
+  transform: rotate(0deg);
+  transition: transform 0.15s ease;
+}
+
+.chart-visibility-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.chart-visibility-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 12px 0;
+  background-color: #ffffff;
+}
+
+.chart-visibility-group + .chart-visibility-group {
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.chart-visibility-group-heading {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-color);
+  padding: 0 4px 4px 0;
+}
+
+.chart-visibility-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: rgb(71, 85, 105);
+  cursor: pointer;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+.chart-visibility-option.is-disabled {
+  color: #94a3b8;
+}
+
+.chart-visibility-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border: 1.5px solid rgb(148, 163, 184);
+  border-radius: 3px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.chart-visibility-checkbox:checked {
+  background-color: var(--checkbox-color, var(--accent-color));
+  border-color: var(--checkbox-color, var(--accent-color));
+}
+
+.chart-visibility-checkbox:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 1.5px;
+}
+
+.chart-visibility-checkbox:focus-visible {
+  outline: 2px solid var(--checkbox-color, var(--accent-color));
+  outline-offset: 2px;
+}
+
+.chart-visibility-option.is-disabled .chart-visibility-checkbox:checked {
+  background-color: #94a3b8;
+  border-color: #94a3b8;
+}

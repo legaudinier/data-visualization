@@ -64,7 +64,7 @@ export const TimeRangeFilter = ({
             <div
                 style={{
                     fontSize: "14px",
-                    fontWeight: 600,
+                    fontWeight: 500,
                     marginBottom: "12px",
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
@@ -183,7 +183,7 @@ export const TimeRangeFilter = ({
                             <span
                                 style={{
                                     fontSize: "9px",
-                                    fontWeight: isNoonOrMidnight ? 600 : 400,
+                                    fontWeight: 500,
                                     color: "rgb(100, 116, 139)",
                                     marginTop: "2px",
                                 }}
@@ -201,7 +201,7 @@ export const TimeRangeFilter = ({
                     display: "flex",
                     justifyContent: "space-between",
                     fontSize: "11px",
-                    fontWeight: 600,
+                    fontWeight: 500,
                     marginTop: "6px",
                     letterSpacing: "0.03em",
                     color: "rgb(71, 85, 105)",

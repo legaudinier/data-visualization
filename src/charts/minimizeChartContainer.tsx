@@ -90,7 +90,7 @@ export const MinimizeChartContainer = ({
                     <span
                         style={{
                             fontSize: "15px",
-                            fontWeight: 600,
+                            fontWeight: 500,
                             color: "rgb(71, 85, 105)",
                             textTransform: "uppercase",
                         }}

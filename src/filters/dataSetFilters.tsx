@@ -71,7 +71,46 @@ const filterGroups: FilterGroup[] = [
   },
 ];
 
-interface CustomCheckboxProps {
+const checkboxStyles = `
+  .dataset-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    background-color: #ffffff;
+    border: 1.5px solid rgb(148, 163, 184);
+    border-radius: 3px;
+    box-sizing: border-box;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .dataset-checkbox:checked,
+  .dataset-checkbox:indeterminate {
+    background-color: var(--cb-color);
+    border-color: var(--cb-color);
+  }
+  .dataset-checkbox:checked::after {
+    content: "";
+    width: 4px;
+    height: 8px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 1.5px;
+  }
+  .dataset-checkbox:indeterminate::after {
+    content: "";
+    width: 8px;
+    height: 2px;
+    background-color: #ffffff;
+    border-radius: 1px;
+  }
+  .dataset-checkbox:focus-visible {
+    outline: 2px solid var(--cb-color);
+    outline-offset: 2px;
+  }
+`;
+
+interface NativeCheckboxProps {
   checked: boolean;
   indeterminate?: boolean;
   ariaLabel: string;
@@ -80,7 +119,7 @@ interface CustomCheckboxProps {
   onChange: () => void;
 }
 
-const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
+const NativeCheckbox: React.FC<NativeCheckboxProps> = ({
   checked,
   indeterminate = false,
   ariaLabel,
@@ -96,90 +135,26 @@ const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
     }
   }, [indeterminate]);
 
-  const isFilled = checked || indeterminate;
-
   return (
-    <span
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: `${size}px`,
-        height: `${size}px`,
-        flexShrink: 0,
-      }}
-    >
-      <input
-        ref={inputRef}
-        type="checkbox"
-        checked={checked}
-        aria-checked={indeterminate ? 'mixed' : checked}
-        aria-label={ariaLabel}
-        onChange={onChange}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          margin: 0,
-          opacity: 0,
-          cursor: 'pointer',
-        }}
-      />
-      <span
-        aria-hidden="true"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+    <input
+      ref={inputRef}
+      type="checkbox"
+      className="dataset-checkbox"
+      checked={checked}
+      aria-checked={indeterminate ? 'mixed' : checked}
+      aria-label={ariaLabel}
+      onChange={onChange}
+      style={
+        {
           width: `${size}px`,
           height: `${size}px`,
-          borderRadius: '3px',
-          backgroundColor: isFilled ? accentColor : '#ffffff',
-          border: isFilled
-            ? `1.5px solid ${accentColor}`
-            : '1.5px solid rgb(148, 163, 184)',
-          boxSizing: 'border-box',
-          pointerEvents: 'none',
-          transition: 'background-color 120ms ease, border-color 120ms ease',
-        }}
-      >
-        {indeterminate ? (
-          <svg
-            width={size - 4}
-            height={size - 4}
-            viewBox="0 0 12 12"
-            fill="none"
-          >
-            <line
-              x1="2.5"
-              y1="6"
-              x2="9.5"
-              y2="6"
-              stroke="#ffffff"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : checked ? (
-          <svg
-            width={size - 4}
-            height={size - 4}
-            viewBox="0 0 12 12"
-            fill="none"
-          >
-            <polyline
-              points="2 6.2 4.8 9 10 3"
-              stroke="#ffffff"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : null}
-      </span>
-    </span>
+          margin: 0,
+          cursor: 'pointer',
+          flexShrink: 0,
+          '--cb-color': accentColor,
+        } as React.CSSProperties
+      }
+    />
   );
 };
 
@@ -223,14 +198,14 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
           alignItems: 'center',
           gap: '10px',
           cursor: 'pointer',
-          fontSize: '15px',
+          fontSize: '12px',
           color: 'rgb(71, 85, 105)',
           marginBottom: '10px',
           userSelect: 'none',
           fontWeight: 500,
         }}
       >
-        <CustomCheckbox
+        <NativeCheckbox
           checked={isAllChecked}
           indeterminate={isIndeterminate}
           ariaLabel={group.parentAriaLabel}
@@ -264,12 +239,12 @@ const NestedCheckboxGroup: React.FC<NestedCheckboxGroupProps> = ({
                 alignItems: 'center',
                 gap: '9px',
                 cursor: 'pointer',
-                fontSize: '14px',
+                fontSize: '12px',
                 fontWeight: 500,
                 userSelect: 'none',
               }}
             >
-              <CustomCheckbox
+              <NativeCheckbox
                 checked={selected[child.key]}
                 ariaLabel={child.ariaLabel}
                 accentColor={childAccentColor}
@@ -298,12 +273,13 @@ export const DatasetFilters = ({
       style={{
         width: '100%',
         fontSize: '14px',
-        fontWeight: 600,
+        fontWeight: 500,
         textTransform: 'uppercase',
         letterSpacing: '0.05em',
         color: 'rgb(71, 85, 105)',
       }}
     >
+      <style>{checkboxStyles}</style>
       {subtitle}
       <div
         style={{

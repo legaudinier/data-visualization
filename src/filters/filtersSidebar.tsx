@@ -68,7 +68,7 @@ export const FilterSidebar = ({
                 <span
                     style={{
                         fontSize: '16px',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         textTransform: 'uppercase',
                         color: 'rgb(71, 85, 105)',
                     }}
@@ -84,7 +84,6 @@ export const FilterSidebar = ({
                     style={{
                         padding: '4px 10px',
                         fontSize: '12px',
-                        fontWeight: 600,
                         borderRadius: '6px',
                         border: isDefaultState
                             ? '1px solid rgb(203, 213, 225)'
@@ -93,6 +92,7 @@ export const FilterSidebar = ({
                         color: isDefaultState ? 'rgb(148, 163, 184)' : allColor,
                         cursor: isDefaultState ? 'not-allowed' : 'pointer',
                         transition: 'background-color 150ms ease, color 150ms ease, border-color 150ms ease',
+                        fontFamily: "Tahoma, Verdana, sans-serif",
                     }}
                 >
                     Reset All

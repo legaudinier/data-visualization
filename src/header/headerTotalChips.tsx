@@ -115,7 +115,7 @@ export const HeaderTotalChips = ({
                 <h2
                     style={{
                         fontSize: '16px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                         color: 'rgb(71, 85, 105)',
@@ -135,7 +135,7 @@ export const HeaderTotalChips = ({
                     style={{
                         margin: '0 0 12px 0',
                         fontSize: '16px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         color: accentColor,
                         cursor: canShowHeaderGallons ? 'pointer' : 'default',
                     }}
@@ -156,7 +156,7 @@ export const HeaderTotalChips = ({
                     gridTemplateColumns: 'repeat(2, 1fr)',
                     gap: '6px',
                     fontSize: '12px',
-                    fontWeight: 600,
+                    fontWeight: 500,
                 }}
             >
                 {items.map((item) => {

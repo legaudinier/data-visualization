@@ -1,0 +1,142 @@
+.date-range-filter {
+  --accent-color: #6366f1;
+}
+
+.date-range-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.date-range-label {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgb(71, 85, 105);
+}
+
+.date-range-mode-group {
+  display: inline-flex;
+  background-color: #f1f5f9;
+  border-radius: 6px;
+  padding: 2px;
+  border: 1px solid #e2e8f0;
+}
+
+.date-range-mode-btn {
+  padding: 2px 7px;
+  font-size: 12px;
+  text-transform: capitalize;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #64748b;
+  transition: all 150ms ease;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+
+.date-range-mode-btn.is-active {  font-family: Tahoma, Verdana, sans-serif;
+  border-color: var(--accent-color);
+  background-color: #ffffff;
+  color: var(--accent-color);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.date-range-slider-container {
+  position: relative;
+  height: 24px;
+}
+
+.date-range-track {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 4px;
+  border-radius: 2px;
+}
+
+.date-range-track-bg {
+  width: 100%;
+  background-color: #e2e8f0;
+}
+
+.date-range-track-fill {
+  background-color: var(--accent-color);
+}
+
+.date-range-track-full {
+  width: 100%;
+  background-color: var(--accent-color);
+}
+
+.dual-range-input {
+  position: absolute;
+  width: 100%;
+  top: 0;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dual-range-input--dual {
+  pointer-events: none;
+}
+
+.dual-range-input--exact {
+  z-index: 4;
+}
+
+.dual-range-input::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-color);
+  cursor: pointer;
+}
+
+.dual-range-input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-color);
+  cursor: pointer;
+}
+
+.date-range-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
+  letter-spacing: 0.05em;
+  color: rgb(71, 85, 105);
+}
+
+.date-range-footer--exact {
+  align-items: center;
+  letter-spacing: normal;
+}
+
+.date-range-step-btn {
+  border: none;
+  background: none;
+  padding: 0 4px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.date-range-step-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
