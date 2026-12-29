@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { allColor } from "../data/constants";
-import "./DataRangeFilter.css";
+import "./dataRangeFilter.css";
 
 type DataRangeFilterProps = {
     min: number;
