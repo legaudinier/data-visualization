@@ -91,7 +91,6 @@ export const AllEventsTab = ({
                 display: "flex",
                 flexDirection: "row",
                 flexWrap: "wrap",
-                gap: "20px",
                 width: "100%",
             }}
         >
